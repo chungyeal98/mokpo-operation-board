@@ -1,4 +1,3 @@
-
 const KOMPAS_API_URL =
   "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
 
@@ -6,9 +5,223 @@ const KMA_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus";
 
 let scheduleCache = { expires: 0, data: null };
+let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
 
+// =============================================
+// 목포운항관리센터 관리 선박 38척
+// =============================================
+
+const FLEET = [
+  {
+    company: "씨월드고속훼리(주)",
+    name: "퀸제누비아",
+    aliases: ["퀸제누비아"]
+  },
+  {
+    company: "씨월드고속훼리(주)",
+    name: "퀸제누비아2",
+    aliases: ["퀸제누비아2"]
+  },
+  {
+    company: "씨월드고속훼리(주)",
+    name: "퀸메리",
+    aliases: ["퀸메리"]
+  },
+  {
+    company: "씨월드고속훼리(주)",
+    name: "산타모니카",
+    aliases: ["산타모니카"]
+  },
+
+  {
+    company: "㈜남해고속",
+    name: "뉴엔젤",
+    aliases: ["뉴엔젤"]
+  },
+  {
+    company: "㈜남해고속",
+    name: "뉴퀸",
+    aliases: ["뉴퀸"]
+  },
+  {
+    company: "㈜남해고속",
+    name: "뉴돌핀",
+    aliases: ["뉴돌핀"]
+  },
+
+  {
+    company: "㈜동양훼리",
+    name: "썬라이즈호",
+    aliases: ["썬라이즈호", "썬라이즈"]
+  },
+
+  {
+    company: "(합)대흥",
+    name: "대흥고속카페리",
+    aliases: ["대흥고속카페리"]
+  },
+
+  {
+    company: "비금농협",
+    name: "섬드리비금농협고속페리",
+    aliases: ["섬드리비금농협고속페리"]
+  },
+
+  {
+    company: "(유)해진해운",
+    name: "해진고속카페리",
+    aliases: ["해진고속카페리"]
+  },
+  {
+    company: "(유)해진해운",
+    name: "뉴드림",
+    aliases: ["뉴드림"]
+  },
+
+  {
+    company: "(유)신진해운",
+    name: "퍼스트엔젤",
+    aliases: ["퍼스트엔젤"]
+  },
+  {
+    company: "(유)신진해운",
+    name: "우도랜드1호",
+    aliases: ["우도랜드1호", "우도랜드"]
+  },
+  {
+    company: "(유)신진해운",
+    name: "영광사랑",
+    aliases: ["영광사랑"]
+  },
+  {
+    company: "(유)신진해운",
+    name: "엔젤호",
+    aliases: ["엔젤호", "엔젤"]
+  },
+
+  {
+    company: "(재)신안교통재단",
+    name: "천사1",
+    aliases: ["천사1", "천사1호"]
+  },
+  {
+    company: "(재)신안교통재단",
+    name: "천사2",
+    aliases: ["천사2", "천사2호"]
+  },
+  {
+    company: "(재)신안교통재단",
+    name: "천사3",
+    aliases: ["천사3", "천사3호"]
+  },
+  {
+    company: "(재)신안교통재단",
+    name: "슬로시티",
+    aliases: ["슬로시티", "슬로시티호"]
+  },
+  {
+    company: "(재)신안교통재단",
+    name: "슬로시티3",
+    aliases: ["슬로시티3", "슬로시티3호"]
+  },
+  {
+    company: "(재)신안교통재단",
+    name: "슬로시티5",
+    aliases: ["슬로시티5", "슬로시티5호"]
+  },
+  {
+    company: "(재)신안교통재단",
+    name: "슬로시티6",
+    aliases: ["슬로시티6", "슬로시티6호"]
+  },
+
+  {
+    company: "도초농협",
+    name: "도초카훼리",
+    aliases: ["도초카훼리", "도초카페리"]
+  },
+
+  {
+    company: "에이치엘해운",
+    name: "한림페리11",
+    aliases: ["한림페리11", "한림페리11호"]
+  },
+
+  {
+    company: "서진도농협",
+    name: "가사페리",
+    aliases: ["가사페리", "가사페리호"]
+  },
+  {
+    company: "서진도농협",
+    name: "새섬두레",
+    aliases: ["새섬두레", "새섬두레호"]
+  },
+  {
+    company: "서진도농협",
+    name: "새섬관매",
+    aliases: ["새섬관매", "새섬관매호"]
+  },
+
+  {
+    company: "신안군",
+    name: "섬사랑3",
+    aliases: ["섬사랑3", "섬사랑3호"]
+  },
+  {
+    company: "신안군",
+    name: "섬사랑6",
+    aliases: ["섬사랑6", "섬사랑6호"],
+    routeMustContain: ["도초", "우이"]
+  },
+  {
+    company: "신안군",
+    name: "섬사랑11",
+    aliases: ["섬사랑11", "섬사랑11호"]
+  },
+  {
+    company: "신안군",
+    name: "섬사랑17",
+    aliases: ["섬사랑17", "섬사랑17호"]
+  },
+  {
+    company: "신안군",
+    name: "섬사랑15",
+    aliases: ["섬사랑15", "섬사랑15호"]
+  },
+
+  {
+    company: "㈜해광운수",
+    name: "섬사랑9",
+    aliases: ["섬사랑9", "섬사랑9호"]
+  },
+  {
+    company: "㈜해광운수",
+    name: "섬사랑10",
+    aliases: ["섬사랑10", "섬사랑10호"]
+  },
+  {
+    company: "㈜해광운수",
+    name: "섬사랑12",
+    aliases: ["섬사랑12", "섬사랑12호"]
+  },
+  {
+    company: "㈜해광운수",
+    name: "섬사랑13",
+    aliases: ["섬사랑13", "섬사랑13호"]
+  },
+  {
+    company: "㈜해광운수",
+    name: "섬사랑16",
+    aliases: ["섬사랑16", "섬사랑16호"]
+  }
+];
+
+// =============================================
 // 목포운항관리센터 관리 해역
+// =============================================
+
 const WEATHER_AREAS = [
   {
     group: "전남서해앞바다",
@@ -54,6 +267,10 @@ const WEATHER_AREAS = [
     ]
   }
 ];
+
+// =============================================
+// 공통 함수
+// =============================================
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -139,73 +356,267 @@ async function callExternalApi(apiUrl) {
   return payload;
 }
 
-// --------------------------------------------------
-// KOMPAS 운항정보
-// --------------------------------------------------
+// =============================================
+// KOMPAS 전체 페이지 조회
+// =============================================
 
-async function fetchKompasSchedule(env, requestUrl) {
-  if (
-    scheduleCache.data &&
-    Date.now() < scheduleCache.expires &&
-    !requestUrl.searchParams.has("refresh")
-  ) {
-    return scheduleCache.data;
-  }
-
+async function fetchAllKompasRows(env, requestUrl) {
   const serviceKey = String(env.KOMPAS_SERVICE_KEY || "").trim();
 
   if (!serviceKey) {
     throw new Error("KOMPAS_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   }
 
-  const apiUrl = new URL(KOMPAS_API_URL);
+  const date = requestUrl.searchParams.get("rlvtYmd") || koreaDate();
+  const numOfRows = 100;
+  const allRows = [];
 
-  const allowedParams = [
-    "pageNo",
-    "numOfRows",
-    "dataType",
-    "filters",
-    "rlvtYmd",
-    "psnshpNm"
-  ];
+  let totalCount = 0;
+  let pageNo = 1;
 
-  for (const key of allowedParams) {
-    const value = requestUrl.searchParams.get(key);
+  // API 전체 건수를 기준으로 페이지를 순차 조회
+  while (pageNo <= 50) {
+    const apiUrl = new URL(KOMPAS_API_URL);
 
-    if (value !== null && value !== "") {
-      apiUrl.searchParams.set(key, value);
+    apiUrl.searchParams.set("serviceKey", serviceKey);
+    apiUrl.searchParams.set("pageNo", String(pageNo));
+    apiUrl.searchParams.set("numOfRows", String(numOfRows));
+    apiUrl.searchParams.set("dataType", "JSON");
+    apiUrl.searchParams.set("rlvtYmd", date);
+
+    const payload = await callExternalApi(apiUrl.toString());
+    const rows = rowsFromPayload(payload);
+
+    if (pageNo === 1) {
+      totalCount = Number(
+        payload?.response?.body?.totalCount || rows.length
+      );
     }
+
+    allRows.push(...rows);
+
+    if (
+      rows.length === 0 ||
+      allRows.length >= totalCount ||
+      rows.length < numOfRows
+    ) {
+      break;
+    }
+
+    pageNo++;
   }
 
-  if (!apiUrl.searchParams.has("pageNo")) {
-    apiUrl.searchParams.set("pageNo", "1");
-  }
-
-  if (!apiUrl.searchParams.has("numOfRows")) {
-    apiUrl.searchParams.set("numOfRows", "100");
-  }
-
-  apiUrl.searchParams.set("dataType", "JSON");
-
-  if (!apiUrl.searchParams.has("rlvtYmd")) {
-    apiUrl.searchParams.set("rlvtYmd", koreaDate());
-  }
-
-  apiUrl.searchParams.set("serviceKey", serviceKey);
-
-  const payload = await callExternalApi(apiUrl.toString());
-
-  scheduleCache = {
-    expires: Date.now() + 60000,
-    data: payload
+  return {
+    date,
+    totalCount,
+    fetchedCount: allRows.length,
+    rows: allRows
   };
-
-  return payload;
 }
 
-// --------------------------------------------------
+// =============================================
+// 선박명 매칭 및 상태 변환
+// =============================================
+
+function normalizeShipName(value) {
+  return String(value || "")
+    .replace(/\s+/g, "")
+    .replace(/[·ㆍ\-_.()（）]/g, "")
+    .replace(/호$/, "")
+    .toLowerCase();
+}
+
+function getApiShipName(row) {
+  return String(
+    row.psnshp_nm ||
+    row.ship_nm ||
+    row.vsl_nm ||
+    ""
+  ).trim();
+}
+
+function getApiRoute(row) {
+  return String(
+    row.lcns_seawy_nm ||
+    row.nvg_seawy_nm ||
+    ""
+  ).trim();
+}
+
+function matchesFleetShip(ship, row) {
+  const apiName = normalizeShipName(getApiShipName(row));
+
+  if (!apiName) return false;
+
+  const nameMatched = ship.aliases.some(alias =>
+    normalizeShipName(alias) === apiName
+  );
+
+  if (!nameMatched) return false;
+
+  // 섬사랑6은 도초-우이 항로만 허용
+  if (ship.routeMustContain) {
+    const route = getApiRoute(row).replace(/\s+/g, "");
+
+    return ship.routeMustContain.every(word =>
+      route.includes(word)
+    );
+  }
+
+  return true;
+}
+
+function getApiStatus(row) {
+  const value = String(row.nvg_se_nm || "").trim();
+
+  if (value.includes("통제")) {
+    return {
+      status: "운항통제",
+      reason: String(
+        row.cntrl_rsn_nm ||
+        row.cnls_etc_rsn ||
+        "운항통제"
+      ).trim()
+    };
+  }
+
+  if (value.includes("비운")) {
+    return {
+      status: "비운항",
+      reason: String(
+        row.nnavi_rsn_nm ||
+        row.cnls_etc_rsn ||
+        "비운항"
+      ).trim()
+    };
+  }
+
+  return {
+    status: "운항 중",
+    reason: ""
+  };
+}
+
+function getScheduleTime(row) {
+  return `${row.rlvt_ymd || ""}${row.sail_tm || ""}`;
+}
+
+function buildShipStatus(ship, rows) {
+  const matchedRows = rows.filter(row =>
+    matchesFleetShip(ship, row)
+  );
+
+  if (!matchedRows.length) {
+    return {
+      company: ship.company,
+      name: ship.name,
+      route: "",
+      launch: "",
+      tonnage: "",
+      capacity: "",
+      status: "비운항",
+      reason: "금일 운항일정 없음",
+      schedule_count: 0
+    };
+  }
+
+  const sorted = [...matchedRows].sort((a, b) =>
+    getScheduleTime(a).localeCompare(getScheduleTime(b))
+  );
+
+  const route = sorted
+    .map(getApiRoute)
+    .find(Boolean) || "";
+
+  const statuses = matchedRows.map(getApiStatus);
+
+  // 한 선박의 여러 항차 중 통제가 하나라도 있으면 통제로 표시
+  const control = statuses.find(item =>
+    item.status === "운항통제"
+  );
+
+  const allStopped = statuses.every(item =>
+    item.status === "비운항"
+  );
+
+  let finalStatus;
+  let finalReason;
+
+  if (control) {
+    finalStatus = "운항통제";
+    finalReason = [
+      ...new Set(
+        statuses
+          .filter(item => item.status === "운항통제")
+          .map(item => item.reason)
+          .filter(Boolean)
+      )
+    ].join(" / ");
+  } else if (allStopped) {
+    finalStatus = "비운항";
+    finalReason = [
+      ...new Set(
+        statuses.map(item => item.reason).filter(Boolean)
+      )
+    ].join(" / ");
+  } else {
+    finalStatus = "운항 중";
+    finalReason = "";
+  }
+
+  return {
+    company: ship.company,
+    name: ship.name,
+    route,
+    launch: "",
+    tonnage: "",
+    capacity: "",
+    status: finalStatus,
+    reason: finalReason,
+    schedule_count: matchedRows.length
+  };
+}
+
+// =============================================
+// 현황판용 38척 데이터
+// =============================================
+
+async function fetchShipBoard(env, requestUrl) {
+  if (
+    shipCache.data &&
+    Date.now() < shipCache.expires &&
+    !requestUrl.searchParams.has("refresh")
+  ) {
+    return shipCache.data;
+  }
+
+  const schedule = await fetchAllKompasRows(env, requestUrl);
+
+  const ships = FLEET.map(ship =>
+    buildShipStatus(ship, schedule.rows)
+  );
+
+  const result = {
+    success: true,
+    date: schedule.date,
+    updated_at: new Date().toISOString(),
+    total_count: ships.length,
+    kompas_total_count: schedule.totalCount,
+    kompas_fetched_count: schedule.fetchedCount,
+    ships
+  };
+
+  shipCache = {
+    expires: Date.now() + 60000,
+    data: result
+  };
+
+  return result;
+}
+
+// =============================================
 // 기상청 특보현황 원본 조회
-// --------------------------------------------------
+// =============================================
 
 async function fetchKmaWeather(env, requestUrl) {
   if (
@@ -260,9 +671,9 @@ async function fetchKmaWeather(env, requestUrl) {
   return result;
 }
 
-// --------------------------------------------------
+// =============================================
 // 관리 해역별 특보 분류
-// --------------------------------------------------
+// =============================================
 
 function extractAreaWarnings(weather) {
   const source = weather.warnings?.[0] || {};
@@ -282,7 +693,7 @@ function extractAreaWarnings(weather) {
 
   const currentNotices = currentLines.map(line => {
     const match = line.match(
-      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/ 
+      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/
     );
 
     if (!match) return null;
@@ -333,9 +744,9 @@ function extractAreaWarnings(weather) {
   };
 }
 
-// --------------------------------------------------
+// =============================================
 // Cloudflare Worker
-// --------------------------------------------------
+// =============================================
 
 export default {
   async fetch(request, env) {
@@ -360,15 +771,40 @@ export default {
         worker: "connected",
         kompasKey: Boolean(env.KOMPAS_SERVICE_KEY),
         weatherKey: Boolean(env.WEATHER_SERVICE_KEY),
+        fleetCount: FLEET.length,
         time: new Date().toISOString()
       });
     }
 
-    // KOMPAS 운항정보
+    // 현황판 전용 선박 데이터
+    if (path === "/api/ships") {
+      try {
+        const result = await fetchShipBoard(env, url);
+        return json(result);
+      } catch (error) {
+        console.error("KOMPAS 선박 현황 조회 오류:", error);
+
+        return json({
+          success: false,
+          message: "KOMPAS 선박 현황 조회에 실패했습니다.",
+          detail: error.message,
+          ships: []
+        }, 502);
+      }
+    }
+
+    // KOMPAS 전체 운항정보 원본 조회
     if (path === "/api/kompas") {
       try {
-        const result = await fetchKompasSchedule(env, url);
-        return json(result);
+        const result = await fetchAllKompasRows(env, url);
+
+        return json({
+          success: true,
+          date: result.date,
+          total_count: result.totalCount,
+          fetched_count: result.fetchedCount,
+          items: result.rows
+        });
       } catch (error) {
         console.error("KOMPAS API 오류:", error);
 
