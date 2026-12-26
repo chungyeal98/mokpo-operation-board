@@ -3,7 +3,7 @@ const KOMPAS_API_URL =
   "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
 
 const WEATHER_API_URL =
-  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnStatus";
+  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -18,22 +18,32 @@ function json(data, status = 200) {
   });
 }
 
-// 한국 기준 오늘 날짜 YYYYMMDD
-function getTodayKST() {
-  return new Intl.DateTimeFormat("en-CA", {
+// 한국 기준 날짜 YYYYMMDD
+function getKSTDate(daysAgo = 0) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Seoul",
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
-  })
-    .format(new Date())
-    .replaceAll("-", "");
+  }).formatToParts(new Date());
+
+  const year = Number(parts.find(p => p.type === "year").value);
+  const month = Number(parts.find(p => p.type === "month").value);
+  const day = Number(parts.find(p => p.type === "day").value);
+
+  const date = new Date(Date.UTC(year, month - 1, day - daysAgo));
+
+  return [
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, "0"),
+    String(date.getUTCDate()).padStart(2, "0")
+  ].join("");
 }
 
 // 외부 API 호출
-async function callApi(url, cacheSeconds = 30) {
+async function callApi(apiUrl, cacheSeconds = 30) {
   try {
-    const response = await fetch(url, {
+    const response = await fetch(apiUrl, {
       method: "GET",
       headers: {
         Accept: "application/json"
@@ -51,13 +61,12 @@ async function callApi(url, cacheSeconds = 30) {
         success: false,
         message: "외부 API 요청에 실패했습니다.",
         upstreamStatus: response.status,
-        detail: body.slice(0, 2000)
+        detail: body.slice(0, 3000)
       }, 502);
     }
 
     try {
-      const data = JSON.parse(body);
-      return json(data);
+      return json(JSON.parse(body));
     } catch {
       return new Response(body, {
         status: 200,
@@ -127,7 +136,6 @@ export default {
         "psnshpNm"
       ];
 
-      // 화면에서 전달한 허용 파라미터만 반영
       for (const key of allowedParams) {
         const value = url.searchParams.get(key);
 
@@ -148,10 +156,10 @@ export default {
       apiUrl.searchParams.set("dataType", "JSON");
 
       if (!apiUrl.searchParams.has("rlvtYmd")) {
-        apiUrl.searchParams.set("rlvtYmd", getTodayKST());
+        apiUrl.searchParams.set("rlvtYmd", getKSTDate());
       }
 
-      // 인증키는 Cloudflare Secret에서 가져옴
+      // 인증키는 Cloudflare Secret 사용
       apiUrl.searchParams.set(
         "serviceKey",
         env.KOMPAS_SERVICE_KEY
@@ -171,10 +179,22 @@ export default {
 
       const apiUrl = new URL(WEATHER_API_URL);
 
+      // 최근 7일 특보 조회
       apiUrl.searchParams.set("pageNo", "1");
       apiUrl.searchParams.set("numOfRows", "100");
       apiUrl.searchParams.set("dataType", "JSON");
 
+      apiUrl.searchParams.set(
+        "fromTmFc",
+        getKSTDate(7)
+      );
+
+      apiUrl.searchParams.set(
+        "toTmFc",
+        getKSTDate(0)
+      );
+
+      // 인증키는 Cloudflare Secret 사용
       apiUrl.searchParams.set(
         "ServiceKey",
         env.WEATHER_SERVICE_KEY
@@ -183,7 +203,7 @@ export default {
       return await callApi(apiUrl.toString(), 60);
     }
 
-    // 4. 기존 index.html 및 정적 파일
+    // 4. 기존 index.html 및 정적 파일 연결
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
