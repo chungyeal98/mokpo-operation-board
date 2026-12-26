@@ -4,403 +4,586 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>목포운항관리센터 실시간 운항현황판</title>
+<title>목포운항관리센터 여객선 운항 현황판</title>
+
 <style>
-:root{
- --bg:#061a3b;
- --panel:#092957;
- --blue:#087de0;
- --cyan:#19c9ff;
- --green:#18ec83;
- --lime:#b5ef35;
- --red:#ff4565;
- --yellow:#ffe52c;
- --white:#f4f8ff;
- --muted:#a9c5e8;
+:root {
+  --bg:#06172d;
+  --panel:#0b2745;
+  --line:#294b6d;
+  --blue:#1675c5;
+  --green:#b5e85a;
+  --red:#f04460;
+  --white:#f4f8ff;
 }
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{
- font-family:"Malgun Gothic","Noto Sans KR",sans-serif;
- background:#061a3b;color:var(--white);
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  color:var(--white);
+  font-family:"Malgun Gothic",sans-serif;
+  background:var(--bg);
+  overflow:hidden;
 }
-.dashboard{
- width:100vw;height:100vh;min-height:600px;
- display:flex;flex-direction:column;
- padding:12px 16px 10px;gap:10px;
- position:relative;overflow:hidden;
- background:
- radial-gradient(ellipse at 80% 22%,#07569b 0%,transparent 37%),
- radial-gradient(ellipse at 12% 35%,#073d79 0%,transparent 35%),
- linear-gradient(180deg,#061d48 0%,#062b60 45%,#03142f 100%);
+
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    linear-gradient(90deg,rgba(3,17,36,.91),rgba(3,17,36,.72)),
+    url("mokpo-harbor.jpg") center/cover no-repeat;
 }
-.dashboard:before{
- content:"";position:absolute;inset:0;pointer-events:none;
- opacity:.17;
- background:
- repeating-linear-gradient(165deg,transparent 0 50px,
- #1689d9 51px,transparent 53px 100px);
+
+body::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(
+    180deg,
+    rgba(5,24,48,.15),
+    rgba(3,15,32,.65)
+  );
 }
-.sea{
- position:absolute;top:105px;left:0;right:0;height:110px;
- pointer-events:none;opacity:.7;
- background:
- linear-gradient(180deg,transparent,#0870b6 55%,#061a3b),
- repeating-linear-gradient(175deg,transparent 0 15px,
- #3bafff 16px,transparent 18px 30px);
+
+header {
+  height:95px;
+  padding:17px 35px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #315477;
+  background:rgba(5,25,49,.86);
 }
-.bridge{
- position:absolute;top:92px;left:2%;width:40%;height:100px;
- opacity:.38;pointer-events:none;
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:18px;
 }
-.bridge:before{
- content:"";position:absolute;left:0;right:0;top:68px;
- height:3px;background:#6bcaff;
- box-shadow:0 0 14px #28baff;
+
+.brand-mark {
+  width:55px;
+  height:55px;
+  border-radius:12px;
+  background:linear-gradient(145deg,#1687db,#073d75);
+  display:grid;
+  place-items:center;
+  font-size:27px;
 }
-.bridge:after{
- content:"";position:absolute;left:42%;top:0;width:4px;height:70px;
- background:#73cfff;transform:skew(-10deg);
- box-shadow:100px 0 #73cfff;
+
+.brand-name {
+  font-size:25px;
+  font-weight:800;
 }
-.ship-art{
- position:absolute;right:3%;top:93px;width:230px;height:90px;
- opacity:.48;pointer-events:none;
+
+.brand-sub {
+  font-size:12px;
+  color:#9bb8d5;
+  margin-top:5px;
 }
-.ship-art svg{width:100%;height:100%}
-header{
- height:72px;flex-shrink:0;position:relative;z-index:1;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 16px;border-bottom:2px solid #0789dc;
- background:linear-gradient(90deg,#09234cdd,#061b3ddd);
- border-radius:8px;
- box-shadow:0 4px 22px #00102e;
+
+.header-info {
+  display:flex;
+  align-items:center;
+  gap:30px;
 }
-.brand{display:flex;align-items:center;gap:16px;font-weight:800}
-.logo{font-size:30px;letter-spacing:2px;color:#d7f5ff}
-.brand-name{font-size:22px;border-left:2px solid #4c9bda;padding-left:16px}
-.head-title{
- position:absolute;left:50%;transform:translateX(-50%);
- font-size:clamp(23px,2.2vw,38px);font-weight:900;
- white-space:nowrap;text-shadow:0 0 16px #168cff;
+
+.header-stat {
+  text-align:center;
+  min-width:100px;
 }
-.head-right{display:flex;align-items:center;gap:15px;font-size:15px;color:#d8e9ff}
-.live{color:var(--green);font-weight:800}
-.live:before{content:"●";margin-right:7px}
-.summary{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:10px;position:relative;z-index:1;flex-shrink:0;
+
+.header-stat strong {
+  display:block;
+  font-size:27px;
+  color:#62c6ff;
 }
-.summary-card{
- height:112px;border:2px solid var(--cyan);
- border-radius:14px;background:linear-gradient(120deg,#092957ee,#061b43ee);
- box-shadow:0 0 15px #008dff36,inset 0 0 20px #0b64ad33;
- display:flex;align-items:center;padding:12px 22px;gap:20px;
+
+.header-stat span {
+  font-size:12px;
+  color:#a9c3df;
 }
-.summary-icon{
- width:75px;height:70px;display:grid;place-items:center;
- font-size:49px;border-right:2px solid #3caaff;padding-right:17px;
+
+.screen-label {
+  padding:10px 19px;
+  border:1px solid #3277ae;
+  border-radius:7px;
+  background:#123b63;
+  font-weight:700;
 }
-.summary-info{flex:1}
-.summary-label{font-size:21px;font-weight:800;color:#dceaff}
-.summary-value{font-size:42px;font-weight:900;line-height:1.15}
-.summary-value small{font-size:21px}
-.total .summary-value{color:#fff}
-.active .summary-value{color:var(--green)}
-.idle .summary-value{color:var(--lime)}
-.control .summary-value{color:var(--red)}
-.board-grid{
- flex:1;min-height:0;display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:10px;position:relative;z-index:1;
+
+main {
+  padding:20px 30px 0;
+  height:calc(100vh - 160px);
+  display:flex;
+  flex-direction:column;
 }
-.board{
- min-width:0;display:flex;flex-direction:column;
- border:2px solid #12aafa;border-radius:12px;
- overflow:hidden;background:#061c43eF;
- box-shadow:0 0 16px #007bdb38;
+
+.summary {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:19px;
 }
-.board-head{
- height:53px;flex-shrink:0;padding:0 18px;
- display:flex;align-items:center;gap:12px;
- background:linear-gradient(90deg,#0873d4,#073a80);
- border-bottom:1px solid #32baff;
- font-size:clamp(17px,1.45vw,25px);font-weight:900;
- white-space:nowrap;
+
+.summary-card {
+  height:88px;
+  padding:12px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:rgba(10,43,75,.91);
+  border:1px solid #345a7d;
+  border-radius:9px;
 }
-.tv{font-size:28px;color:white}
-.operator{font-size:clamp(13px,1.05vw,19px);overflow:hidden;text-overflow:ellipsis}
-.table-wrap{flex:1;min-height:0;overflow:hidden}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-th{
- height:42px;background:#092c60;color:#dcecff;
- font-size:clamp(13px,1.05vw,18px);font-weight:900;
- border-bottom:1px solid #1876bb;
+
+.summary-card span {
+  font-size:17px;
+  color:#d4e5f6;
+  font-weight:700;
 }
-td{
- height:43px;text-align:center;padding:3px 5px;
- border-bottom:1px solid #145184;
- border-right:1px solid #12416f;
- font-size:clamp(13px,1.1vw,19px);font-weight:700;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+
+.summary-card strong {
+  font-size:34px;
 }
-tr:last-child td{border-bottom:0}
-th:nth-child(1){width:16%}
-th:nth-child(2){width:27%}
-th:nth-child(3){width:23%}
-th:nth-child(4){width:17%}
-th:nth-child(5){width:17%}
-td:nth-child(2){font-weight:900}
-.status{
- display:inline-block;border-radius:20px;padding:5px 10px;
- font-size:clamp(12px,.95vw,17px);font-weight:900;color:#06172b;
+
+.operating strong { color:#42e5a0; }
+.control strong { color:#ff6179; }
+.stopped strong { color:var(--green); }
+
+.list-area {
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+  background:rgba(5,25,48,.91);
+  border:1px solid #315477;
+  border-radius:10px;
 }
-.normal .status{background:var(--green)}
-.idle-row{background:#a5d93638}
-.idle-row .status{background:var(--lime)}
-.control-row{background:#ed31564b}
-.control-row .status{background:var(--red);color:white}
-.remark{font-size:clamp(11px,.85vw,15px);white-space:normal}
-.weather{
- height:55px;flex-shrink:0;position:relative;z-index:1;
- display:flex;align-items:center;gap:17px;
- border:1px solid #078ee5;border-radius:10px;
- padding:0 18px;background:linear-gradient(90deg,#092958,#061a3d);
- box-shadow:0 0 14px #007bdb38;
- overflow:hidden;
+
+.list-heading {
+  height:57px;
+  padding:0 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:linear-gradient(90deg,#10416e,#0b2a4b);
+  border-bottom:1px solid #315477;
 }
-.weather-title{font-size:19px;font-weight:900;white-space:nowrap}
-.weather-icon{font-size:27px}
-.weather-divider{height:28px;width:2px;background:#2986c9}
-.weather-content{
- flex:1;display:flex;align-items:center;justify-content:center;
- gap:18px;font-size:clamp(13px,1.05vw,18px);
- white-space:nowrap;overflow:hidden;
+
+.list-heading strong {
+  font-size:21px;
 }
-.weather-item{display:flex;align-items:center;gap:12px}
-.weather-type{color:var(--yellow);font-weight:900}
-.weather-place{color:#edf6ff}
-.weather-time{color:#b9d8f6}
-.weather-dots{display:flex;gap:8px;align-items:center}
-.dot{width:9px;height:9px;border-radius:50%;background:#285b94}
-.dot.on{background:#13caff;box-shadow:0 0 9px #13caff}
-.footer-label{font-size:12px;color:#7da9d4}
-@media(max-width:900px){
- .head-title{display:none}
- .summary-card{padding:8px;gap:8px}
- .summary-icon{width:45px;font-size:28px}
- .summary-value{font-size:27px}
- .board-head{padding:0 8px}
- td{padding:2px;font-size:11px}
- .status{font-size:10px;padding:4px}
+
+.list-heading span {
+  font-size:13px;
+  color:#9ec9ed;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+
+thead {
+  background:rgba(19,59,94,.95);
+}
+
+th {
+  height:49px;
+  font-size:15px;
+  color:#c7def5;
+  border-bottom:1px solid #345a7d;
+}
+
+td {
+  height:54px;
+  padding:5px 10px;
+  text-align:center;
+  font-size:16px;
+  font-weight:600;
+  border-bottom:1px solid rgba(79,116,151,.24);
+}
+
+td.ship {
+  font-size:19px;
+  font-weight:800;
+  color:white;
+}
+
+td.route {
+  color:#b9dfff;
+}
+
+td.status {
+  font-weight:800;
+}
+
+tr.status-control {
+  background:rgba(240,68,96,.25);
+  box-shadow:inset 5px 0 #f04460;
+}
+
+tr.status-stopped {
+  background:rgba(181,232,90,.20);
+  box-shadow:inset 5px 0 #b5e85a;
+}
+
+tr.status-operating {
+  background:rgba(23,91,79,.12);
+}
+
+.status-control td.status { color:#ff7187; }
+.status-stopped td.status { color:#c9f477; }
+.status-operating td.status { color:#54e6a8; }
+
+.company-row td {
+  height:34px;
+  padding-left:22px;
+  text-align:left;
+  background:rgba(19,66,106,.85);
+  color:#83c8ff;
+  font-size:14px;
+}
+
+.empty {
+  height:180px;
+  color:#9bb8d5;
+  font-size:18px;
+}
+
+footer {
+  position:fixed;
+  bottom:0;
+  height:65px;
+  left:0;
+  right:0;
+  display:flex;
+  align-items:center;
+  padding:0 30px;
+  gap:22px;
+  background:rgba(4,20,40,.97);
+  border-top:2px solid #2675b2;
+}
+
+.weather-title {
+  flex-shrink:0;
+  color:#79c9ff;
+  font-weight:800;
+  font-size:17px;
+}
+
+.weather-content {
+  flex:1;
+  font-size:17px;
+  font-weight:700;
+  text-align:center;
+}
+
+.weather-content strong {
+  color:#ffdb69;
+  margin-right:15px;
+}
+
+.weather-page {
+  font-size:12px;
+  color:#91b8d8;
+  min-width:55px;
+  text-align:right;
+}
+
+@media(max-height:850px) {
+  td { height:43px; font-size:14px; }
+  td.ship { font-size:16px; }
+  main { padding-top:13px; }
+  .summary-card { height:72px; }
 }
 </style>
 </head>
+
 <body>
-<div class="dashboard">
- <div class="sea"></div>
- <div class="bridge"></div>
 
- <div class="ship-art">
-  <svg viewBox="0 0 260 100" fill="none">
-   <path d="M15 62 L238 62 L217 85 L43 85 Z" fill="#d9efff"/>
-   <path d="M65 61 L75 36 L185 36 L207 61" fill="#c5e7ff"/>
-   <path d="M94 36 L104 17 L165 17 L181 36" fill="#f1f8ff"/>
-   <path d="M116 17 L119 7 L151 7 L156 17" fill="#fff"/>
-   <g fill="#174e85">
-    <rect x="85" y="43" width="12" height="7"/>
-    <rect x="106" y="43" width="12" height="7"/>
-    <rect x="127" y="43" width="12" height="7"/>
-    <rect x="148" y="43" width="12" height="7"/>
-    <rect x="169" y="43" width="12" height="7"/>
-   </g>
-   <path d="M10 88 Q45 78 80 88 T150 88 T250 88" stroke="#54caff" stroke-width="3"/>
-  </svg>
- </div>
-
- <header>
+<header>
   <div class="brand">
-   <span class="logo">KOMSA</span>
-   <span class="brand-name">목포운항관리센터</span>
+    <div class="brand-mark">⚓</div>
+    <div>
+      <div class="brand-name">목포운항관리센터</div>
+      <div class="brand-sub">KOREA MARITIME TRANSPORTATION SAFETY AUTHORITY</div>
+    </div>
   </div>
-  <div class="head-title">전체 여객선 운항 현황</div>
-  <div class="head-right">
-   <span class="live">실시간 운항 현황</span>
-   <span id="clock">--:--:--</span>
-  </div>
- </header>
 
- <section class="summary">
-  <div class="summary-card total">
-   <div class="summary-icon">🚢</div>
-   <div class="summary-info">
-    <div class="summary-label">전체 선박</div>
-    <div class="summary-value"><span id="totalShips">0</span><small> 척</small></div>
-    <div style="font-size:17px;color:#8edcff;font-weight:800" id="routeCount">26항로</div>
-   </div>
+  <div class="header-info">
+    <div class="header-stat">
+      <strong id="totalShips">0척</strong>
+      <span>전체 선박</span>
+    </div>
+    <div class="header-stat">
+      <strong id="totalRoutes">0항로</strong>
+      <span>면허항로</span>
+    </div>
+    <div class="screen-label" id="screenLabel">TV 1</div>
   </div>
-  <div class="summary-card active">
-   <div class="summary-icon">✓</div>
-   <div class="summary-info">
-    <div class="summary-label">운항 중</div>
-    <div class="summary-value"><span id="activeShips">0</span><small> 척</small></div>
-   </div>
-  </div>
-  <div class="summary-card idle">
-   <div class="summary-icon">◈</div>
-   <div class="summary-info">
-    <div class="summary-label">비운항</div>
-    <div class="summary-value"><span id="idleShips">0</span><small> 척</small></div>
-   </div>
-  </div>
-  <div class="summary-card control">
-   <div class="summary-icon">!</div>
-   <div class="summary-info">
-    <div class="summary-label">운항통제</div>
-    <div class="summary-value"><span id="controlShips">0</span><small> 척</small></div>
-   </div>
-  </div>
- </section>
+</header>
 
- <main class="board-grid" id="boards"></main>
+<main>
 
- <section class="weather">
-  <span class="weather-icon">📢</span>
-  <span class="weather-title">기상특보 현황</span>
-  <div class="weather-divider"></div>
-  <div class="weather-content" id="weatherContent"></div>
-  <div class="weather-dots" id="weatherDots"></div>
-  <span style="font-size:20px;color:#9acbff">Ⅱ</span>
- </section>
- <div class="footer-label">목포운항관리센터 · 실시간 여객선 운항상황 모니터링</div>
-</div>
+  <section class="summary">
+    <div class="summary-card operating">
+      <span>운항 중</span>
+      <strong id="operatingCount">0척</strong>
+    </div>
+
+    <div class="summary-card control">
+      <span>운항통제</span>
+      <strong id="controlCount">0척</strong>
+    </div>
+
+    <div class="summary-card stopped">
+      <span>비운항</span>
+      <strong id="stoppedCount">0척</strong>
+    </div>
+  </section>
+
+  <section class="list-area">
+    <div class="list-heading">
+      <strong>여객선 운항 현황</strong>
+      <span>목포운항관리센터 관할 여객선</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">선박명</th>
+          <th style="width:20%">면허항로</th>
+          <th style="width:15%">진수일자</th>
+          <th style="width:13%">총톤수</th>
+          <th style="width:13%">여객정원</th>
+          <th style="width:17%">운항상태·사유</th>
+        </tr>
+      </thead>
+      <tbody id="shipList"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <div class="weather-title">기상특보 현황</div>
+  <div class="weather-content" id="weatherText">
+    현재 표시할 기상특보가 없습니다.
+  </div>
+  <div class="weather-page" id="weatherPage"></div>
+</footer>
 
 <script>
-// 시안 확인용 예시 데이터입니다.
-// 실제 선박정보 및 KOMPAS API 연동 시 교체합니다.
-const groups=[
- {
-  tv:"TV 1",
-  name:"씨월드 · 남해 · 동양 · 신진",
-  ships:[
-   ["14:30","퀸제누비아","목포-제주","정상","-"],
-   ["14:40","퀸제누비아2","목포-제주","정상","-"],
-   ["14:50","퀸메리","목포-제주","정상","-"],
-   ["15:00","산타모니카","진도-제주","정상","-"],
-   ["15:10","뉴엔젤","목포-홍도","통제","기상악화"],
-   ["15:20","뉴엔젤2","목포-홍도","정상","-"],
-   ["15:30","퍼플교","목포-홍도","정상","-"],
-   ["15:40","골드스텔라","목포-흑산","비운항","선박검사"]
+// =====================================
+// TV별 선사 그룹
+// =====================================
+
+const TV_GROUPS = {
+  1: [
+    "씨월드고속훼리(주)",
+    "㈜남해고속",
+    "㈜동양훼리",
+    "(유)신진해운"
+  ],
+  2: [
+    "(재)신안교통재단",
+    "신안군"
+  ],
+  3: [
+    "비금농협",
+    "도초농협",
+    "㈜해광운수",
+    "(유)해진해운"
   ]
- },
- {
-  tv:"TV 2",
-  name:"신안교통재단 · 신안군",
-  ships:[
-   ["14:40","섬사랑1","목포-도초","정상","-"],
-   ["14:50","섬사랑2","목포-도초","정상","-"],
-   ["15:00","섬사랑3","목포-비금","정상","-"],
-   ["15:10","섬사랑6","도초-우이","정상","-"],
-   ["15:20","신안카훼리","목포-암태","비운항","정비중"],
-   ["15:30","신안드림호","목포-자은","정상","-"],
-   ["15:40","신안페리","목포-흑산","통제","1항차 통제"],
-   ["15:50","신안누리호","목포-도초","정상","-"]
-  ]
- },
- {
-  tv:"TV 3",
-  name:"해광 · 해진 · 비금 · 도초",
-  ships:[
-   ["14:30","도초카훼리","도초-우이","정상","-"],
-   ["14:40","하의카훼리","하의-신의","정상","-"],
-   ["14:50","흑산카훼리","흑산-홍도","비운항","정비중"],
-   ["15:00","비금카훼리","비금-목포","정상","-"],
-   ["15:10","신안해진호","흑산-목포","정상","-"],
-   ["15:20","해광페리","목포-흑산","정상","-"],
-   ["15:30","해진페리","목포-비금","정상","-"],
-   ["15:40","팔금카훼리","팔금-목포","정상","-"]
-  ]
- }
+};
+
+// =====================================
+// 선박 자료
+// 기존 실제 상황판 자료를 이곳에 입력
+// =====================================
+
+const SHIP_DATA = [
+  // {
+  //   company: "씨월드고속훼리(주)",
+  //   name: "선박명",
+  //   route: "목포-제주",
+  //   launch: "2020.09.",
+  //   tonnage: "00,000",
+  //   capacity: "000",
+  //   status: "운항 중",
+  //   reason: ""
+  // }
 ];
 
-const weatherAlerts=[
- {type:"풍랑주의보",place:"서해남부북쪽안쪽먼바다",time:"발효 중"},
- {type:"풍랑 예비특보",place:"서해남부남쪽안쪽먼바다",time:"발표 현황"},
- {type:"기상특보",place:"현재 등록된 특보 확인 필요",time:"연동 준비"}
+// =====================================
+// 기상특보 자료
+// 실제 기상청 API 연결 시 이 배열에 반영
+// =====================================
+
+let WEATHER_DATA = [
+  // { type:"풍랑 예비특보", area:"해역명", time:"발표 예정시간" },
+  // { type:"풍랑주의보", area:"해역명", time:"발효시간" }
 ];
 
-function renderBoards(){
- const root=document.getElementById("boards");
- root.innerHTML=groups.map(group=>`
-  <section class="board">
-   <div class="board-head">
-    <span class="tv">${group.tv}</span>
-    <span style="color:#7bcaff">│</span>
-    <span class="operator">${group.name}</span>
-   </div>
-   <div class="table-wrap">
-    <table>
-     <thead><tr>
-      <th>시간</th><th>선박명</th><th>면허항로</th><th>상태</th><th>비고</th>
-     </tr></thead>
-     <tbody>
-      ${group.ships.map(s=>{
-       const cls=s[3]==="통제"?"control-row":
-                 s[3]==="비운항"?"idle-row":"normal";
-       const label=s[3]==="정상"?"운항 중":s[3];
-       return `<tr class="${cls}">
-        <td>${s[0]}</td>
-        <td>${s[1]}</td>
-        <td>${s[2]}</td>
-        <td><span class="status">${label}</span></td>
-        <td class="remark">${s[4]}</td>
-       </tr>`;
-      }).join("")}
-     </tbody>
-    </table>
-   </div>
-  </section>
- `).join("");
+// =====================================
+// TV 화면 자동 구분
+// 주소: ?screen=1 / ?screen=2 / ?screen=3
+// =====================================
 
- const all=groups.flatMap(g=>g.ships);
- document.getElementById("totalShips").textContent=all.length;
- document.getElementById("activeShips").textContent=
-  all.filter(s=>s[3]==="정상").length;
- document.getElementById("idleShips").textContent=
-  all.filter(s=>s[3]==="비운항").length;
- document.getElementById("controlShips").textContent=
-  all.filter(s=>s[3]==="통제").length;
- // 실제 데이터에서는 전체 면허항로를 중복 제거해 계산합니다.
- const routes=new Set(all.map(s=>s[2]).filter(Boolean));
- document.getElementById("routeCount").textContent=
-  routes.size+"항로";
+const params = new URLSearchParams(location.search);
+const screen = Math.min(3, Math.max(1,
+  Number(params.get("screen")) || 1
+));
+
+document.getElementById("screenLabel").textContent =
+  "TV " + screen;
+
+// =====================================
+// 운항 현황 표시
+// =====================================
+
+function renderBoard() {
+  const companies = TV_GROUPS[screen];
+
+  const ships = SHIP_DATA.filter(s =>
+    companies.includes(s.company)
+  );
+
+  const uniqueRoutes = new Set(
+    ships.map(s => s.route).filter(Boolean)
+  );
+
+  document.getElementById("totalShips").textContent =
+    SHIP_DATA.length + "척";
+
+  document.getElementById("totalRoutes").textContent =
+    new Set(SHIP_DATA.map(s => s.route).filter(Boolean)).size
+    + "항로";
+
+  document.getElementById("operatingCount").textContent =
+    SHIP_DATA.filter(s => s.status === "운항 중").length + "척";
+
+  document.getElementById("controlCount").textContent =
+    SHIP_DATA.filter(s => s.status === "운항통제").length + "척";
+
+  document.getElementById("stoppedCount").textContent =
+    SHIP_DATA.filter(s => s.status === "비운항").length + "척";
+
+  const tbody = document.getElementById("shipList");
+  tbody.innerHTML = "";
+
+  if (!ships.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td class="empty" colspan="6">
+          선박 자료를 입력하면 운항 현황이 표시됩니다.
+        </td>
+      </tr>`;
+    return;
+  }
+
+  companies.forEach(company => {
+    const group = ships.filter(s => s.company === company);
+    if (!group.length) return;
+
+    const heading = document.createElement("tr");
+    heading.className = "company-row";
+    heading.innerHTML =
+      `<td colspan="6">${company}</td>`;
+    tbody.appendChild(heading);
+
+    group.forEach(ship => {
+      const tr = document.createElement("tr");
+
+      if (ship.status === "운항통제") {
+        tr.className = "status-control";
+      } else if (ship.status === "비운항") {
+        tr.className = "status-stopped";
+      } else {
+        tr.className = "status-operating";
+      }
+
+      const statusText = ship.status === "운항 중"
+        ? "운항 중"
+        : ship.status === "운항통제"
+          ? "통제 · " + (ship.reason || "사유 확인")
+          : ship.status === "비운항"
+            ? "비운항 · " + (ship.reason || "")
+            : ship.status || "확인 필요";
+
+      [
+        ship.name,
+        ship.route,
+        ship.launch,
+        ship.tonnage ? ship.tonnage + "톤" : "—",
+        ship.capacity ? ship.capacity + "명" : "—",
+        statusText
+      ].forEach((value, i) => {
+        const td = document.createElement("td");
+        td.textContent = value || "—";
+
+        if (i === 0) td.className = "ship";
+        if (i === 1) td.className = "route";
+        if (i === 5) td.className = "status";
+
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+  });
 }
 
-let weatherIndex=0;
-function renderWeather(){
- const a=weatherAlerts[weatherIndex];
- document.getElementById("weatherContent").innerHTML=`
-  <div class="weather-item">
-   <span class="weather-type">${a.type}</span>
-   <span class="weather-place">${a.place}</span>
-   <span class="weather-time">(${a.time})</span>
-  </div>`;
- document.getElementById("weatherDots").innerHTML=
-  weatherAlerts.map((x,i)=>
-   `<span class="dot ${i===weatherIndex?"on":""}"></span>`
-  ).join("");
- weatherIndex=(weatherIndex+1)%weatherAlerts.length;
+// =====================================
+// 기상특보 자동 순환
+// =====================================
+
+let weatherIndex = 0;
+
+function renderWeather() {
+  const text = document.getElementById("weatherText");
+  const page = document.getElementById("weatherPage");
+
+  if (!WEATHER_DATA.length) {
+    text.textContent = "현재 표시할 기상특보가 없습니다.";
+    page.textContent = "";
+    return;
+  }
+
+  const item = WEATHER_DATA[weatherIndex];
+
+  text.innerHTML = "";
+
+  const strong = document.createElement("strong");
+  strong.textContent = item.type;
+
+  const span = document.createElement("span");
+  span.textContent = item.area + " · " + item.time;
+
+  text.append(strong, span);
+
+  page.textContent =
+    `${weatherIndex + 1} / ${WEATHER_DATA.length}`;
 }
-function updateClock(){
- const now=new Date();
- document.getElementById("clock").textContent=
-  now.toLocaleString("ko-KR",{hour12:false});
-}
-renderBoards();
+
+setInterval(() => {
+  if (!WEATHER_DATA.length) return;
+
+  weatherIndex =
+    (weatherIndex + 1) % WEATHER_DATA.length;
+
+  renderWeather();
+}, 8000);
+
+renderBoard();
 renderWeather();
-updateClock();
-setInterval(renderWeather,6000);
-setInterval(updateClock,1000);
+
 </script>
 </body>
 </html>
