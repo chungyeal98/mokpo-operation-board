@@ -5,18 +5,56 @@ const KOMPAS_API_URL =
 const KMA_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus";
 
-// 캐시
-let scheduleCache = {
-  expires: 0,
-  data: null
-};
+let scheduleCache = { expires: 0, data: null };
+let weatherCache = { expires: 0, data: null };
 
-let weatherCache = {
-  expires: 0,
-  data: null
-};
+// 목포운항관리센터 관리 해역
+const WEATHER_AREAS = [
+  {
+    group: "전남서해앞바다",
+    areas: [
+      {
+        name: "전남북부서해앞바다",
+        aliases: ["전남북부서해앞바다", "서해남부전해상"]
+      },
+      {
+        name: "전남중부서해앞바다",
+        aliases: ["전남중부서해앞바다", "서해남부전해상"]
+      },
+      {
+        name: "전남남부서해앞바다",
+        aliases: ["전남남부서해앞바다", "서해남부전해상"]
+      }
+    ]
+  },
+  {
+    group: "서해남부먼바다",
+    areas: [
+      {
+        name: "서해남부북쪽안쪽먼바다",
+        aliases: ["서해남부북쪽안쪽먼바다", "서해남부전해상"]
+      },
+      {
+        name: "서해남부남쪽안쪽먼바다",
+        aliases: ["서해남부남쪽안쪽먼바다", "서해남부전해상"]
+      }
+    ]
+  },
+  {
+    group: "남해서부해상",
+    areas: [
+      {
+        name: "전남서부남해앞바다",
+        aliases: ["전남서부남해앞바다", "남해서부앞바다"]
+      },
+      {
+        name: "남해서부서쪽먼바다",
+        aliases: ["남해서부서쪽먼바다"]
+      }
+    ]
+  }
+];
 
-// JSON 응답
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
     status,
@@ -27,7 +65,6 @@ function json(data, status = 200) {
   });
 }
 
-// 한국 기준 날짜
 function koreaDate() {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
@@ -41,38 +78,26 @@ function koreaDate() {
   return `${p.year}${p.month}${p.day}`;
 }
 
-// 응답 데이터 배열 변환
 function rowsFromPayload(payload) {
   let node = payload;
 
   for (const key of ["response", "body", "items"]) {
-    if (
-      node &&
-      typeof node === "object" &&
-      key in node
-    ) {
+    if (node && typeof node === "object" && key in node) {
       node = node[key];
     }
   }
 
-  if (
-    node &&
-    typeof node === "object" &&
-    "item" in node
-  ) {
+  if (node && typeof node === "object" && "item" in node) {
     node = node.item;
   }
 
   if (node == null) return [];
-
   if (Array.isArray(node)) return node;
-
   if (typeof node === "object") return [node];
 
   return [];
 }
 
-// 외부 API 공통 호출
 async function callExternalApi(apiUrl) {
   const response = await fetch(apiUrl, {
     method: "GET",
@@ -95,13 +120,10 @@ async function callExternalApi(apiUrl) {
   try {
     payload = JSON.parse(raw.replace(/^\uFEFF/, ""));
   } catch {
-    throw new Error(
-      "외부 API 응답을 JSON으로 해석하지 못했습니다."
-    );
+    throw new Error("외부 API 응답을 JSON으로 해석하지 못했습니다.");
   }
 
   const header = payload?.response?.header || {};
-
   const code = String(header.resultCode || "");
   const message = String(header.resultMsg || "");
 
@@ -130,14 +152,10 @@ async function fetchKompasSchedule(env, requestUrl) {
     return scheduleCache.data;
   }
 
-  const serviceKey = String(
-    env.KOMPAS_SERVICE_KEY || ""
-  ).trim();
+  const serviceKey = String(env.KOMPAS_SERVICE_KEY || "").trim();
 
   if (!serviceKey) {
-    throw new Error(
-      "KOMPAS_SERVICE_KEY Secret이 등록되어 있지 않습니다."
-    );
+    throw new Error("KOMPAS_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   }
 
   const apiUrl = new URL(KOMPAS_API_URL);
@@ -186,7 +204,7 @@ async function fetchKompasSchedule(env, requestUrl) {
 }
 
 // --------------------------------------------------
-// 기상청 특보현황
+// 기상청 특보현황 원본 조회
 // --------------------------------------------------
 
 async function fetchKmaWeather(env, requestUrl) {
@@ -198,35 +216,28 @@ async function fetchKmaWeather(env, requestUrl) {
     return weatherCache.data;
   }
 
-  const serviceKey = String(
-    env.WEATHER_SERVICE_KEY || ""
-  ).trim();
+  const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
 
   if (!serviceKey) {
-    throw new Error(
-      "WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다."
-    );
+    throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   }
 
   const apiUrl = new URL(KMA_API_URL);
 
-  // 지난번 밴드 도우미에서 사용한 요청 방식
   apiUrl.searchParams.set("serviceKey", serviceKey);
   apiUrl.searchParams.set("pageNo", "1");
   apiUrl.searchParams.set("numOfRows", "100");
   apiUrl.searchParams.set("dataType", "JSON");
 
   const payload = await callExternalApi(apiUrl.toString());
-
   const rows = rowsFromPayload(payload);
 
   const result = {
     success: true,
     updated_at: new Date().toISOString(),
-
-    total_count:
-      Number(payload?.response?.body?.totalCount || rows.length),
-
+    total_count: Number(
+      payload?.response?.body?.totalCount || rows.length
+    ),
     warnings: rows.map(item => ({
       title: item.t1 || item.title || "",
       affected_area: item.t2 || "",
@@ -238,7 +249,6 @@ async function fetchKmaWeather(env, requestUrl) {
       other: item.other || "",
       raw: item
     })),
-
     raw: payload
   };
 
@@ -251,6 +261,79 @@ async function fetchKmaWeather(env, requestUrl) {
 }
 
 // --------------------------------------------------
+// 관리 해역별 특보 분류
+// --------------------------------------------------
+
+function extractAreaWarnings(weather) {
+  const source = weather.warnings?.[0] || {};
+
+  const currentText = source.current_status || "";
+  const preliminaryText = source.preliminary_status || "";
+
+  const currentLines = currentText
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  const preliminaryLines = preliminaryText
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  const currentNotices = currentLines.map(line => {
+    const match = line.match(
+      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/ 
+    );
+
+    if (!match) return null;
+
+    return {
+      level: match[1],
+      target: match[2],
+      text: line
+    };
+  }).filter(Boolean);
+
+  const preliminaryNotices = preliminaryLines.map(line => ({
+    level: "예비특보",
+    target: line,
+    text: line
+  }));
+
+  const result = WEATHER_AREAS.map(group => ({
+    group: group.group,
+    areas: group.areas.map(area => {
+      const current = currentNotices.filter(notice =>
+        area.aliases.some(alias => notice.target.includes(alias))
+      );
+
+      const preliminary = preliminaryNotices.filter(notice =>
+        area.aliases.some(alias => notice.target.includes(alias))
+      );
+
+      return {
+        name: area.name,
+        current_status: current.length
+          ? current.map(item => item.level)
+          : "특보 없음",
+        preliminary_status: preliminary.length
+          ? preliminary.map(item => item.text)
+          : [],
+        current_details: current.map(item => item.text),
+        preliminary_details: preliminary.map(item => item.text)
+      };
+    })
+  }));
+
+  return {
+    success: true,
+    updated_at: weather.updated_at,
+    source: "기상청 특보현황 조회서비스",
+    areas: result
+  };
+}
+
+// --------------------------------------------------
 // Cloudflare Worker
 // --------------------------------------------------
 
@@ -259,7 +342,6 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // GET 이외의 API 요청 차단
     if (
       path.startsWith("/api/") &&
       request.method !== "GET"
@@ -270,7 +352,7 @@ export default {
       }, 405);
     }
 
-    // 1. 서버 연결 상태
+    // 서버 연결 상태
     if (path === "/api/health") {
       return json({
         success: true,
@@ -282,13 +364,11 @@ export default {
       });
     }
 
-    // 2. KOMPAS 운항정보
+    // KOMPAS 운항정보
     if (path === "/api/kompas") {
       try {
         const result = await fetchKompasSchedule(env, url);
-
         return json(result);
-
       } catch (error) {
         console.error("KOMPAS API 오류:", error);
 
@@ -300,13 +380,28 @@ export default {
       }
     }
 
-    // 3. 기상청 특보현황
+    // 관리 해역별 기상특보
+    if (path === "/api/weather/areas") {
+      try {
+        const weather = await fetchKmaWeather(env, url);
+        return json(extractAreaWarnings(weather));
+      } catch (error) {
+        console.error("기상청 해역별 특보 분류 오류:", error);
+
+        return json({
+          success: false,
+          message: "해역별 기상특보 조회에 실패했습니다.",
+          detail: error.message,
+          areas: []
+        }, 502);
+      }
+    }
+
+    // 기상청 특보 원본
     if (path === "/api/weather") {
       try {
         const result = await fetchKmaWeather(env, url);
-
         return json(result);
-
       } catch (error) {
         console.error("기상청 API 오류:", error);
 
@@ -319,7 +414,7 @@ export default {
       }
     }
 
-    // 4. 기존 HTML 및 정적 파일 연결
+    // 기존 HTML 및 정적 파일
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
