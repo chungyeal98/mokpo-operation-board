@@ -3,7 +3,7 @@ const KOMPAS_API_URL =
   "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
 
 const WEATHER_API_URL =
-  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
+  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnList";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -43,16 +43,7 @@ function getKSTDate(daysAgo = 0) {
 // 외부 API 호출
 async function callApi(apiUrl, cacheSeconds = 30) {
   try {
-    const response = await fetch(apiUrl, {
-      method: "GET",
-      headers: {
-        Accept: "application/json"
-      },
-      cf: {
-        cacheTtl: cacheSeconds,
-        cacheEverything: true
-      }
-    });
+    const response = await fetch(apiUrl);
 
     const body = await response.text();
 
@@ -92,7 +83,6 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // API 요청은 GET만 허용
     if (
       path.startsWith("/api/") &&
       request.method !== "GET"
@@ -126,7 +116,6 @@ export default {
 
       const apiUrl = new URL(KOMPAS_API_URL);
 
-      // KOMPAS 공식 요청변수만 허용
       const allowedParams = [
         "pageNo",
         "numOfRows",
@@ -144,7 +133,6 @@ export default {
         }
       }
 
-      // 기본 요청값
       if (!apiUrl.searchParams.has("pageNo")) {
         apiUrl.searchParams.set("pageNo", "1");
       }
@@ -159,7 +147,6 @@ export default {
         apiUrl.searchParams.set("rlvtYmd", getKSTDate());
       }
 
-      // 인증키는 Cloudflare Secret 사용
       apiUrl.searchParams.set(
         "serviceKey",
         env.KOMPAS_SERVICE_KEY
@@ -168,7 +155,7 @@ export default {
       return await callApi(apiUrl.toString(), 30);
     }
 
-    // 3. 기상청 기상특보
+    // 3. 기상청 기상특보 목록
     if (path === "/api/weather") {
       if (!env.WEATHER_SERVICE_KEY) {
         return json({
@@ -179,11 +166,20 @@ export default {
 
       const apiUrl = new URL(WEATHER_API_URL);
 
-      // 최근 7일 특보 조회
+      // 기상청 공식 요청변수
+      apiUrl.searchParams.set(
+        "ServiceKey",
+        env.WEATHER_SERVICE_KEY
+      );
+
       apiUrl.searchParams.set("pageNo", "1");
       apiUrl.searchParams.set("numOfRows", "100");
       apiUrl.searchParams.set("dataType", "JSON");
 
+      // 목포운항관리센터 관할 전라남도
+      apiUrl.searchParams.set("stnId", "156");
+
+      // 최근 7일 발표자료
       apiUrl.searchParams.set(
         "fromTmFc",
         getKSTDate(7)
@@ -194,16 +190,10 @@ export default {
         getKSTDate(0)
       );
 
-      // 인증키는 Cloudflare Secret 사용
-      apiUrl.searchParams.set(
-        "ServiceKey",
-        env.WEATHER_SERVICE_KEY
-      );
-
       return await callApi(apiUrl.toString(), 60);
     }
 
-    // 4. 기존 index.html 및 정적 파일 연결
+    // 4. 기존 정적 파일 연결
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
