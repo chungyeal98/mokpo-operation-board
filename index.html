@@ -383,7 +383,7 @@ footer {
 <footer>
   <div class="weather-title">기상특보 현황</div>
   <div class="weather-content" id="weatherText">
-    현재 표시할 기상특보가 없습니다.
+    기상특보 정보를 확인하고 있습니다.
   </div>
   <div class="weather-page" id="weatherPage"></div>
 </footer>
@@ -417,12 +417,11 @@ const TV_GROUPS = {
 
 // =====================================
 // 2. 선박 자료
-// 실제 자료 입력 위치
 // =====================================
 
 const SHIP_DATA = [
 
-  // 입력 예시
+  // 실제 선박 자료 입력 위치
   // {
   //   company: "씨월드고속훼리(주)",
   //   name: "퀸제누비아",
@@ -437,22 +436,7 @@ const SHIP_DATA = [
 ];
 
 // =====================================
-// 3. 기상특보 자료
-// =====================================
-
-let WEATHER_DATA = [
-
-  // 입력 예시
-  // {
-  //   type: "풍랑 예비특보",
-  //   area: "서해남부북쪽안쪽먼바다",
-  //   time: "발표 예정"
-  // }
-
-];
-
-// =====================================
-// 4. TV별 화면 구분
+// 3. TV별 화면 구분
 // =====================================
 
 const params = new URLSearchParams(window.location.search);
@@ -469,19 +453,17 @@ document.getElementById("screenLabel").textContent =
   "TV " + screen;
 
 // =====================================
-// 5. 운항 현황 표시
+// 4. 운항 현황 표시
 // =====================================
 
 function renderBoard() {
 
-  // 현재 TV에 배정된 선사만 추출
   const companies = TV_GROUPS[screen];
 
   const ships = SHIP_DATA.filter(ship =>
     companies.includes(ship.company)
   );
 
-  // 현재 TV 소속 선박 기준으로 집계
   document.getElementById("totalShips").textContent =
     ships.length + "척";
 
@@ -507,6 +489,7 @@ function renderBoard() {
   tbody.innerHTML = "";
 
   if (!ships.length) {
+
     tbody.innerHTML = `
       <tr>
         <td class="empty" colspan="6">
@@ -514,10 +497,10 @@ function renderBoard() {
         </td>
       </tr>
     `;
+
     return;
   }
 
-  // 선사별 목록 표시
   companies.forEach(company => {
 
     const group = ships.filter(ship =>
@@ -530,8 +513,12 @@ function renderBoard() {
 
     heading.className = "company-row";
 
-    heading.innerHTML =
-      `<td colspan="6">${company}</td>`;
+    const headingCell = document.createElement("td");
+
+    headingCell.colSpan = 6;
+    headingCell.textContent = company;
+
+    heading.appendChild(headingCell);
 
     tbody.appendChild(heading);
 
@@ -591,10 +578,159 @@ function renderBoard() {
 }
 
 // =====================================
-// 6. 기상특보 자동 순환
+// 5. 기상특보 데이터
 // =====================================
 
+let WEATHER_DATA = [];
+
 let weatherIndex = 0;
+
+let weatherLoading = false;
+
+// =====================================
+// 6. 기상특보 데이터 변환
+// =====================================
+
+function makeWeatherItems(data) {
+
+  const result = [];
+
+  if (!data || !Array.isArray(data.areas)) {
+    return result;
+  }
+
+  data.areas.forEach(group => {
+
+    (group.areas || []).forEach(area => {
+
+      const current = Array.isArray(area.current_status)
+        ? area.current_status
+        : area.current_status
+          ? [area.current_status]
+          : [];
+
+      const preliminary = Array.isArray(area.preliminary_status)
+        ? area.preliminary_status
+        : area.preliminary_status
+          ? [area.preliminary_status]
+          : [];
+
+      // 예비특보 우선
+      preliminary.forEach(item => {
+
+        const warning = String(item).trim();
+
+        if (!warning || warning === "특보 없음") return;
+
+        result.push({
+          priority: 1,
+          type: warning.includes("예비특보")
+            ? warning
+            : "풍랑 예비특보",
+          area: area.name,
+          time: "예비특보 발표"
+        });
+
+      });
+
+      // 현재 풍랑특보
+      current.forEach(status => {
+
+        const warning = String(status).trim();
+
+        if (
+          warning !== "풍랑주의보" &&
+          warning !== "풍랑경보"
+        ) return;
+
+        result.push({
+          priority: 2,
+          type: warning,
+          area: area.name,
+          time: "현재 발효 중"
+        });
+
+      });
+
+    });
+
+  });
+
+  // 같은 해역·같은 특보 중복 제거
+  const unique = result.filter((item, index, array) =>
+    array.findIndex(other =>
+      other.type === item.type &&
+      other.area === item.area
+    ) === index
+  );
+
+  // 예비특보 먼저 표시
+  unique.sort((a, b) => a.priority - b.priority);
+
+  return unique;
+}
+
+// =====================================
+// 7. 기상특보 API 조회
+// =====================================
+
+async function loadWeather() {
+
+  if (weatherLoading) return;
+
+  weatherLoading = true;
+
+  const text = document.getElementById("weatherText");
+  const page = document.getElementById("weatherPage");
+
+  try {
+
+    const response = await fetch(
+      "/api/weather/areas?refresh=1",
+      {
+        method: "GET",
+        cache: "no-store"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("HTTP 오류 " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(
+        data.detail || data.message || "특보 조회 실패"
+      );
+    }
+
+    WEATHER_DATA = makeWeatherItems(data);
+
+    weatherIndex = 0;
+
+    renderWeather();
+
+  } catch (error) {
+
+    console.error("기상특보 API 오류:", error);
+
+    text.textContent =
+      "기상특보 정보를 불러오지 못했습니다.";
+
+    page.textContent = "";
+
+  } finally {
+
+    weatherLoading = false;
+
+  }
+
+}
+
+// =====================================
+// 8. 기상특보 화면 표시
+// =====================================
 
 function renderWeather() {
 
@@ -603,11 +739,16 @@ function renderWeather() {
 
   if (!WEATHER_DATA.length) {
 
-    text.textContent = "현재 표시할 기상특보가 없습니다.";
+    text.textContent =
+      "현재 관리 해역에 표시할 풍랑특보가 없습니다.";
 
     page.textContent = "";
 
     return;
+  }
+
+  if (weatherIndex >= WEATHER_DATA.length) {
+    weatherIndex = 0;
   }
 
   const item = WEATHER_DATA[weatherIndex];
@@ -620,7 +761,8 @@ function renderWeather() {
 
   const span = document.createElement("span");
 
-  span.textContent = item.area + " · " + item.time;
+  span.textContent =
+    item.area + " · " + item.time;
 
   text.append(strong, span);
 
@@ -628,6 +770,10 @@ function renderWeather() {
     `${weatherIndex + 1} / ${WEATHER_DATA.length}`;
 
 }
+
+// =====================================
+// 9. 특보 자동 순환
+// =====================================
 
 setInterval(() => {
 
@@ -641,11 +787,22 @@ setInterval(() => {
 }, 8000);
 
 // =====================================
-// 7. 최초 실행
+// 10. 3분마다 기상특보 자동 갱신
+// =====================================
+
+setInterval(() => {
+
+  loadWeather();
+
+}, 180000);
+
+// =====================================
+// 11. 최초 실행
 // =====================================
 
 renderBoard();
-renderWeather();
+
+loadWeather();
 
 </script>
 
