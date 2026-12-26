@@ -41,10 +41,9 @@ function getKSTDate(daysAgo = 0) {
 }
 
 // 외부 API 호출
-async function callApi(apiUrl, cacheSeconds = 30) {
+async function callApi(apiUrl) {
   try {
     const response = await fetch(apiUrl);
-
     const body = await response.text();
 
     if (!response.ok) {
@@ -83,6 +82,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // GET 요청만 허용
     if (
       path.startsWith("/api/") &&
       request.method !== "GET"
@@ -152,7 +152,7 @@ export default {
         env.KOMPAS_SERVICE_KEY
       );
 
-      return await callApi(apiUrl.toString(), 30);
+      return await callApi(apiUrl.toString());
     }
 
     // 3. 기상청 기상특보 목록
@@ -166,12 +166,13 @@ export default {
 
       const apiUrl = new URL(WEATHER_API_URL);
 
-      // 기상청 공식 요청변수
+      // 인증키
       apiUrl.searchParams.set(
         "ServiceKey",
         env.WEATHER_SERVICE_KEY
       );
 
+      // 기본 요청변수
       apiUrl.searchParams.set("pageNo", "1");
       apiUrl.searchParams.set("numOfRows", "100");
       apiUrl.searchParams.set("dataType", "JSON");
@@ -179,10 +180,10 @@ export default {
       // 목포운항관리센터 관할 전라남도
       apiUrl.searchParams.set("stnId", "156");
 
-      // 최근 7일 발표자료
+      // 최근 6일 조회
       apiUrl.searchParams.set(
         "fromTmFc",
-        getKSTDate(7)
+        getKSTDate(6)
       );
 
       apiUrl.searchParams.set(
@@ -190,7 +191,7 @@ export default {
         getKSTDate(0)
       );
 
-      return await callApi(apiUrl.toString(), 60);
+      return await callApi(apiUrl.toString());
     }
 
     // 4. 기존 정적 파일 연결
