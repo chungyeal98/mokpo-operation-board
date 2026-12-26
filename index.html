@@ -19,8 +19,13 @@
 
 * { box-sizing:border-box; }
 
-body {
+html, body {
+  width:100%;
+  height:100%;
   margin:0;
+}
+
+body {
   color:var(--white);
   font-family:"Malgun Gothic",sans-serif;
   background:var(--bg);
@@ -312,7 +317,9 @@ footer {
     <div class="brand-mark">⚓</div>
     <div>
       <div class="brand-name">목포운항관리센터</div>
-      <div class="brand-sub">KOREA MARITIME TRANSPORTATION SAFETY AUTHORITY</div>
+      <div class="brand-sub">
+        KOREA MARITIME TRANSPORTATION SAFETY AUTHORITY
+      </div>
     </div>
   </div>
 
@@ -351,7 +358,9 @@ footer {
   <section class="list-area">
     <div class="list-heading">
       <strong>여객선 운항 현황</strong>
-      <span>목포운항관리센터 관할 여객선</span>
+      <span id="companyDescription">
+        목포운항관리센터 관할 여객선
+      </span>
     </div>
 
     <table>
@@ -380,8 +389,9 @@ footer {
 </footer>
 
 <script>
+
 // =====================================
-// TV별 선사 그룹
+// 1. TV별 선사 그룹
 // =====================================
 
 const TV_GROUPS = {
@@ -391,10 +401,12 @@ const TV_GROUPS = {
     "㈜동양훼리",
     "(유)신진해운"
   ],
+
   2: [
     "(재)신안교통재단",
     "신안군"
   ],
+
   3: [
     "비금농협",
     "도초농협",
@@ -404,101 +416,127 @@ const TV_GROUPS = {
 };
 
 // =====================================
-// 선박 자료
-// 기존 실제 상황판 자료를 이곳에 입력
+// 2. 선박 자료
+// 실제 자료 입력 위치
 // =====================================
 
 const SHIP_DATA = [
+
+  // 입력 예시
   // {
   //   company: "씨월드고속훼리(주)",
-  //   name: "선박명",
+  //   name: "퀸제누비아",
   //   route: "목포-제주",
   //   launch: "2020.09.",
-  //   tonnage: "00,000",
-  //   capacity: "000",
+  //   tonnage: "27,391",
+  //   capacity: "1,284",
   //   status: "운항 중",
   //   reason: ""
   // }
+
 ];
 
 // =====================================
-// 기상특보 자료
-// 실제 기상청 API 연결 시 이 배열에 반영
+// 3. 기상특보 자료
 // =====================================
 
 let WEATHER_DATA = [
-  // { type:"풍랑 예비특보", area:"해역명", time:"발표 예정시간" },
-  // { type:"풍랑주의보", area:"해역명", time:"발효시간" }
+
+  // 입력 예시
+  // {
+  //   type: "풍랑 예비특보",
+  //   area: "서해남부북쪽안쪽먼바다",
+  //   time: "발표 예정"
+  // }
+
 ];
 
 // =====================================
-// TV 화면 자동 구분
-// 주소: ?screen=1 / ?screen=2 / ?screen=3
+// 4. TV별 화면 구분
 // =====================================
 
-const params = new URLSearchParams(location.search);
-const screen = Math.min(3, Math.max(1,
-  Number(params.get("screen")) || 1
-));
+const params = new URLSearchParams(window.location.search);
+
+const requestedScreen = Number(params.get("screen"));
+
+const screen = [1, 2, 3].includes(requestedScreen)
+  ? requestedScreen
+  : 1;
+
+document.body.dataset.screen = screen;
 
 document.getElementById("screenLabel").textContent =
   "TV " + screen;
 
 // =====================================
-// 운항 현황 표시
+// 5. 운항 현황 표시
 // =====================================
 
 function renderBoard() {
+
+  // 현재 TV에 배정된 선사만 추출
   const companies = TV_GROUPS[screen];
 
-  const ships = SHIP_DATA.filter(s =>
-    companies.includes(s.company)
+  const ships = SHIP_DATA.filter(ship =>
+    companies.includes(ship.company)
   );
 
-  const uniqueRoutes = new Set(
-    ships.map(s => s.route).filter(Boolean)
-  );
-
+  // 현재 TV 소속 선박 기준으로 집계
   document.getElementById("totalShips").textContent =
-    SHIP_DATA.length + "척";
+    ships.length + "척";
 
   document.getElementById("totalRoutes").textContent =
-    new Set(SHIP_DATA.map(s => s.route).filter(Boolean)).size
-    + "항로";
+    new Set(
+      ships.map(ship => ship.route).filter(Boolean)
+    ).size + "항로";
 
   document.getElementById("operatingCount").textContent =
-    SHIP_DATA.filter(s => s.status === "운항 중").length + "척";
+    ships.filter(ship => ship.status === "운항 중").length + "척";
 
   document.getElementById("controlCount").textContent =
-    SHIP_DATA.filter(s => s.status === "운항통제").length + "척";
+    ships.filter(ship => ship.status === "운항통제").length + "척";
 
   document.getElementById("stoppedCount").textContent =
-    SHIP_DATA.filter(s => s.status === "비운항").length + "척";
+    ships.filter(ship => ship.status === "비운항").length + "척";
+
+  document.getElementById("companyDescription").textContent =
+    companies.join(" · ");
 
   const tbody = document.getElementById("shipList");
+
   tbody.innerHTML = "";
 
   if (!ships.length) {
     tbody.innerHTML = `
       <tr>
         <td class="empty" colspan="6">
-          선박 자료를 입력하면 운항 현황이 표시됩니다.
+          해당 TV에 배정된 선박 자료가 없습니다.
         </td>
-      </tr>`;
+      </tr>
+    `;
     return;
   }
 
+  // 선사별 목록 표시
   companies.forEach(company => {
-    const group = ships.filter(s => s.company === company);
+
+    const group = ships.filter(ship =>
+      ship.company === company
+    );
+
     if (!group.length) return;
 
     const heading = document.createElement("tr");
+
     heading.className = "company-row";
+
     heading.innerHTML =
       `<td colspan="6">${company}</td>`;
+
     tbody.appendChild(heading);
 
     group.forEach(ship => {
+
       const tr = document.createElement("tr");
 
       if (ship.status === "운항통제") {
@@ -509,50 +547,66 @@ function renderBoard() {
         tr.className = "status-operating";
       }
 
-      const statusText = ship.status === "운항 중"
-        ? "운항 중"
-        : ship.status === "운항통제"
-          ? "통제 · " + (ship.reason || "사유 확인")
-          : ship.status === "비운항"
-            ? "비운항 · " + (ship.reason || "")
-            : ship.status || "확인 필요";
+      let statusText = "";
 
-      [
+      if (ship.status === "운항 중") {
+        statusText = "운항 중";
+      } else if (ship.status === "운항통제") {
+        statusText = "통제 · " + (ship.reason || "사유 확인");
+      } else if (ship.status === "비운항") {
+        statusText = "비운항 · " + (ship.reason || "");
+      } else {
+        statusText = ship.status || "확인 필요";
+      }
+
+      const values = [
         ship.name,
         ship.route,
         ship.launch,
         ship.tonnage ? ship.tonnage + "톤" : "—",
         ship.capacity ? ship.capacity + "명" : "—",
         statusText
-      ].forEach((value, i) => {
+      ];
+
+      values.forEach((value, index) => {
+
         const td = document.createElement("td");
+
         td.textContent = value || "—";
 
-        if (i === 0) td.className = "ship";
-        if (i === 1) td.className = "route";
-        if (i === 5) td.className = "status";
+        if (index === 0) td.className = "ship";
+        if (index === 1) td.className = "route";
+        if (index === 5) td.className = "status";
 
         tr.appendChild(td);
+
       });
 
       tbody.appendChild(tr);
+
     });
+
   });
+
 }
 
 // =====================================
-// 기상특보 자동 순환
+// 6. 기상특보 자동 순환
 // =====================================
 
 let weatherIndex = 0;
 
 function renderWeather() {
+
   const text = document.getElementById("weatherText");
   const page = document.getElementById("weatherPage");
 
   if (!WEATHER_DATA.length) {
+
     text.textContent = "현재 표시할 기상특보가 없습니다.";
+
     page.textContent = "";
+
     return;
   }
 
@@ -561,29 +615,39 @@ function renderWeather() {
   text.innerHTML = "";
 
   const strong = document.createElement("strong");
+
   strong.textContent = item.type;
 
   const span = document.createElement("span");
+
   span.textContent = item.area + " · " + item.time;
 
   text.append(strong, span);
 
   page.textContent =
     `${weatherIndex + 1} / ${WEATHER_DATA.length}`;
+
 }
 
 setInterval(() => {
+
   if (!WEATHER_DATA.length) return;
 
   weatherIndex =
     (weatherIndex + 1) % WEATHER_DATA.length;
 
   renderWeather();
+
 }, 8000);
+
+// =====================================
+// 7. 최초 실행
+// =====================================
 
 renderBoard();
 renderWeather();
 
 </script>
+
 </body>
 </html>
