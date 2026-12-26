@@ -18,13 +18,25 @@ function json(data, status = 200) {
   });
 }
 
+// 한국 기준 오늘 날짜 YYYYMMDD
+function getTodayKST() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  })
+    .format(new Date())
+    .replaceAll("-", "");
+}
+
 // 외부 API 호출
 async function callApi(url, cacheSeconds = 30) {
   try {
     const response = await fetch(url, {
       method: "GET",
       headers: {
-        "Accept": "application/json"
+        Accept: "application/json"
       },
       cf: {
         cacheTtl: cacheSeconds,
@@ -72,17 +84,17 @@ export default {
     const path = url.pathname;
 
     // API 요청은 GET만 허용
-    if (path.startsWith("/api/") && request.method !== "GET") {
+    if (
+      path.startsWith("/api/") &&
+      request.method !== "GET"
+    ) {
       return json({
         success: false,
         message: "GET 요청만 허용됩니다."
       }, 405);
     }
 
-    // =====================================
     // 1. 연결 상태 확인
-    // =====================================
-
     if (path === "/api/health") {
       return json({
         success: true,
@@ -94,10 +106,7 @@ export default {
       });
     }
 
-    // =====================================
     // 2. KOMPAS 운항정보
-    // =====================================
-
     if (path === "/api/kompas") {
       if (!env.KOMPAS_SERVICE_KEY) {
         return json({
@@ -108,36 +117,50 @@ export default {
 
       const apiUrl = new URL(KOMPAS_API_URL);
 
-      // 화면에서 전달한 조회조건 전달
-      for (const [key, value] of url.searchParams.entries()) {
-        if (
-          key.toLowerCase() === "servicekey" ||
-          key.toLowerCase() === "service_key"
-        ) {
-          continue;
-        }
+      // KOMPAS 공식 요청변수만 허용
+      const allowedParams = [
+        "pageNo",
+        "numOfRows",
+        "dataType",
+        "filters",
+        "rlvtYmd",
+        "psnshpNm"
+      ];
 
-        apiUrl.searchParams.set(key, value);
+      // 화면에서 전달한 허용 파라미터만 반영
+      for (const key of allowedParams) {
+        const value = url.searchParams.get(key);
+
+        if (value !== null && value !== "") {
+          apiUrl.searchParams.set(key, value);
+        }
       }
 
-      // 인증키 설정
+      // 기본 요청값
+      if (!apiUrl.searchParams.has("pageNo")) {
+        apiUrl.searchParams.set("pageNo", "1");
+      }
+
+      if (!apiUrl.searchParams.has("numOfRows")) {
+        apiUrl.searchParams.set("numOfRows", "100");
+      }
+
+      apiUrl.searchParams.set("dataType", "JSON");
+
+      if (!apiUrl.searchParams.has("rlvtYmd")) {
+        apiUrl.searchParams.set("rlvtYmd", getTodayKST());
+      }
+
+      // 인증키는 Cloudflare Secret에서 가져옴
       apiUrl.searchParams.set(
         "serviceKey",
         env.KOMPAS_SERVICE_KEY
       );
 
-      // 기본 응답 형식
-      if (!apiUrl.searchParams.has("type")) {
-        apiUrl.searchParams.set("type", "json");
-      }
-
       return await callApi(apiUrl.toString(), 30);
     }
 
-    // =====================================
     // 3. 기상청 기상특보
-    // =====================================
-
     if (path === "/api/weather") {
       if (!env.WEATHER_SERVICE_KEY) {
         return json({
@@ -160,10 +183,7 @@ export default {
       return await callApi(apiUrl.toString(), 60);
     }
 
-    // =====================================
     // 4. 기존 index.html 및 정적 파일
-    // =====================================
-
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
