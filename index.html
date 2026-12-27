@@ -133,12 +133,15 @@ html,body{
 @keyframes megaphonePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 .weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
-.weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
-.weather-top{display:contents}
-.weather-area{font-size:clamp(12.5px,1.1vw,16.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
-.weather-type{font-size:clamp(11.5px,.98vw,14.5px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
+.weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:10px;padding:0 6px;white-space:nowrap;overflow:hidden}
+.weather-top{display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:46%}
+.weather-area{font-size:clamp(12.5px,1.05vw,16px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.weather-badges{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.weather-type{font-size:clamp(10.5px,.88vw,13px);font-weight:900;color:#172b00;background:var(--yellow);padding:2px 8px;border-radius:999px;flex:0 0 auto}
+.weather-type.warning-gale{background:#ff3d52;color:#fff}
+.weather-type.preliminary{background:#7ad1ff;color:#04244a}
 .weather-type-empty{background:#dce6ef;color:#40566d;border:1px solid #b8cbdc}
-.weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11px,.92vw,13.5px);font-weight:800;overflow:hidden}
+.weather-times{display:flex;gap:10px;color:#e6f4ff;font-size:clamp(10.5px,.86vw,13px);font-weight:800;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .weather-times strong{color:var(--yellow);margin-right:3px}
 .weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:13.5px;font-weight:800}
 .weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -281,6 +284,12 @@ const WEATHER_TARGET_AREAS = [
   "전남서부남해앞바다",
   "남해서부서쪽먼바다"
 ];
+
+const WARNING_ORDER = {
+  "풍랑경보": 1,
+  "풍랑주의보": 2,
+  "풍랑 예비특보": 3
+};
 
 const params = new URLSearchParams(location.search);
 const requestedScreen = Number(params.get("screen")) || 1;
@@ -504,12 +513,12 @@ function formatWeatherTime(v){
 }
 function getWeatherDetails(area){
   const result=[];
-  const typeMap=new Map();
+  const seen=new Map();
 
   function add(item,defaultType){
     if(typeof item==="string"){
       const type=item.trim()||defaultType;
-      if(type&&!typeMap.has(type)){typeMap.set(type,true);result.push({type,announce:"",start:"",end:""});}
+      if(type&&!seen.has(type)){seen.set(type,true);result.push({type,announce:"",start:"",end:""});}
       return;
     }
     if(!item||typeof item!=="object")return;
@@ -521,8 +530,15 @@ function getWeatherDetails(area){
       start:formatWeatherTime(getValue(item,["start_time","startTime","start","effective_time","tm_ef","tmEf","발효시각"],"")),
       end:formatWeatherTime(getValue(item,["end_time","endTime","release_time","clear_time","tm_ed","tmEd","해제시각"],""))
     };
-    const key=[type,detail.announce,detail.start,detail.end].join("|");
-    if(!typeMap.has(key)){typeMap.set(key,true);result.push(detail);}
+    if(!seen.has(type)){
+      seen.set(type,detail);
+      result.push(detail);
+    }else{
+      const prev=seen.get(type);
+      if(!prev.announce&&detail.announce)prev.announce=detail.announce;
+      if(!prev.start&&detail.start)prev.start=detail.start;
+      if(!prev.end&&detail.end)prev.end=detail.end;
+    }
   }
   function addItems(value,defaultType){
     if(value===undefined||value===null||value==="")return;
@@ -539,17 +555,25 @@ function getWeatherDetails(area){
     });
   }
 
-  addItems(getValue(area,["preliminary_details","preliminaryDetails","preliminary"],[]),"풍랑 예비특보");
   addItems(getValue(area,["current_details","currentDetails","warnings"],[]),"풍랑주의보");
-  readStatus(getValue(area,["preliminary_status","preliminaryStatus"],""),"풍랑 예비특보");
+  addItems(getValue(area,["preliminary_details","preliminaryDetails","preliminary"],[]),"풍랑 예비특보");
   readStatus(getValue(area,["current_status","currentStatus","status"],""),"풍랑주의보");
-  return result;
+  readStatus(getValue(area,["preliminary_status","preliminaryStatus"],""),"풍랑 예비특보");
+
+  return result.sort((a,b)=>(WARNING_ORDER[a.type]||99)-(WARNING_ORDER[b.type]||99));
+}
+
+function getBadgeClass(type){
+  if(type==="풍랑경보")return "warning-gale";
+  if(type==="풍랑 예비특보")return "preliminary";
+  if(type==="특보 없음"||type==="현재 발표된 해상특보 없음"||type==="정보 없음")return "weather-type-empty";
+  return "";
 }
 
 function renderWeather(){
   const track=document.getElementById("weatherTrack");
   const weatherTitle=document.getElementById("weatherTitle");
-  const hasActiveAlert=weatherData.some(item=>item.type&&!["특보 없음","현재 발표된 해상특보 없음","정보 없음"].includes(item.type));
+  const hasActiveAlert=weatherData.some(item=>item.alerts.some(a=>!["특보 없음","현재 발표된 해상특보 없음","정보 없음"].includes(a.type)));
   weatherTitle?.classList.toggle("has-alert",hasActiveAlert);
 
   if(!weatherData.length){
@@ -559,19 +583,26 @@ function renderWeather(){
   }
 
   const html=weatherData.map(item=>{
-    const empty=item.type==="특보 없음"||item.type==="현재 발표된 해상특보 없음";
-    const unknown=item.type==="정보 없음";
+    const badgesHtml=item.alerts.map(a=>
+      `<span class="weather-type ${getBadgeClass(a.type)}">${escapeHtml(a.type)}</span>`
+    ).join("");
+    const timesHtml=item.alerts
+      .filter(a=>a.announce||a.start||a.end)
+      .map(a=>{
+        const parts=[];
+        if(a.announce)parts.push(`<strong>발표</strong>${escapeHtml(a.announce)}`);
+        if(a.start)parts.push(`<strong>발효</strong>${escapeHtml(a.start)}`);
+        if(a.end)parts.push(`<strong>해제</strong>${escapeHtml(a.end)}`);
+        return `<span>${item.alerts.length>1?`[${escapeHtml(a.type.replace("풍랑 ",""))}] `:""}${parts.join(" · ")}</span>`;
+      }).join("");
+
     return `
       <div class="weather-slide">
         <div class="weather-top">
           <div class="weather-area">${escapeHtml(item.area)}</div>
-          <div class="weather-type ${empty||unknown?"weather-type-empty":""}">${escapeHtml(item.type)}</div>
+          <div class="weather-badges">${badgesHtml}</div>
         </div>
-        <div class="weather-times">
-          <span><strong>발표</strong>${escapeHtml(item.announce||"-")}</span>
-          <span><strong>발효</strong>${escapeHtml(item.start||"-")}</span>
-          <span><strong>해제</strong>${escapeHtml(item.end||"-")}</span>
-        </div>
+        <div class="weather-times">${timesHtml||"<span>-</span>"}</div>
       </div>`;
   }).join("");
 
@@ -620,11 +651,10 @@ async function loadWeather(){
     WEATHER_TARGET_AREAS.forEach(target=>{
       const foundArea=areaMap.get(normalize(target));
       const details=foundArea?getWeatherDetails(foundArea):[];
-      if(details.length){
-        details.forEach(d=>nextWeather.push({area:target,type:d.type,announce:d.announce||"",start:d.start||"",end:d.end||""}));
-      }else{
-        nextWeather.push({area:target,type:"특보 없음",announce:"",start:"",end:""});
-      }
+      nextWeather.push({
+        area:target,
+        alerts:details.length?details:[{type:"특보 없음",announce:"",start:"",end:""}]
+      });
     });
     if(JSON.stringify(weatherData)!==JSON.stringify(nextWeather)){
       weatherData=nextWeather;
