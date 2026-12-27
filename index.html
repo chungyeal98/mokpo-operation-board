@@ -11,10 +11,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;color:var(--ink);background:#d8edff}
 body{background:radial-gradient(ellipse at 50% 0%,#eaf7ff 0%,#c8e5fa 55%,#9fc9eb 100%)}
-.board{width:100%;height:100dvh;min-height:560px;padding:10px 14px 8px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
-.header{flex:0 0 clamp(76px,9.5vh,104px);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 16px;background:linear-gradient(90deg,rgba(3,30,68,.98) 0%,rgba(5,49,94,.92) 47%,rgba(3,32,69,.40) 100%),url("https://upload.wikimedia.org/wikipedia/commons/a/a4/Mokpo_Bridge01_night_scene_2015-04-27%282%29.jpg") center 47%/cover no-repeat;border:2px solid #168ee5;border-radius:12px;box-shadow:0 3px 10px #164b7733;color:white;min-width:0}
+.board{position:relative;isolation:isolate;width:100%;height:100dvh;min-height:560px;padding:10px 14px 8px;display:flex;flex-direction:column;gap:7px;overflow:hidden}.board::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:clamp(165px,22vh,220px);background:linear-gradient(90deg,rgba(2,27,61,.82) 0%,rgba(3,39,79,.50) 55%,rgba(2,30,65,.20) 100%),url("mokpo-harbor-selected.jpg") center 48%/cover no-repeat}
+.header{position:relative;z-index:1;flex:0 0 clamp(76px,9.5vh,104px);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 16px;background:linear-gradient(90deg,rgba(2,27,61,.52) 0%,rgba(3,39,79,.25) 58%,rgba(2,30,65,.08) 100%);border:2px solid #168ee5;border-radius:12px;box-shadow:0 3px 10px #164b7733;color:white;min-width:0}
 .brand{display:flex;align-items:center;gap:17px;min-width:0}
-.brand-logo{display:block;width:210px;max-width:22vw;height:auto;max-height:72px;object-fit:contain;background:#fff;padding:4px 7px;border-radius:4px}
+.brand-logo{display:block;width:210px;max-width:22vw;height:auto;max-height:72px;object-fit:contain;background:transparent;padding:0;border-radius:0;filter:drop-shadow(0 1px 3px #00152f99)}
 .brand-divider{height:52px;width:2px;background:#c7eaff;opacity:.9;flex:0 0 2px}
 .brand-title{font-size:clamp(23px,2.2vw,39px);font-weight:900;letter-spacing:-1.7px;white-space:nowrap;text-shadow:0 2px 5px #00152f}
 .header-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
@@ -24,7 +24,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#eaf7ff 0%,#c8e5fa 55%,#9fc9eb
 .date{font-size:.78em;color:#d7ecff;margin-bottom:3px}
 .refresh-label{font-size:12px;font-weight:800;white-space:nowrap;color:#eaf7ff;border-left:1px solid #5d9dcc;padding-left:11px}
 .screen-label{padding:9px 12px;border:1px solid #77caff;border-radius:9px;background:#0b65b8;font-size:16px;font-weight:900;white-space:nowrap}
-.summary{flex:0 0 clamp(76px,10.5vh,112px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:57%;margin-top:-1px;position:relative;z-index:1}
+.summary{position:relative;z-index:1;flex:0 0 clamp(76px,10.5vh,112px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:57%;margin-top:-1px;position:relative;z-index:1}
 .summary-card{padding:8px 17px;border:2px solid #168ee5;border-radius:11px;background:linear-gradient(135deg,#06366e,#05234f);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 3px 8px #073c6d30}
 .summary-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center}.summary-icon svg{width:100%;height:100%;display:block}.summary-label{font-size:clamp(14px,1.25vw,21px);font-weight:900;white-space:nowrap}
 .summary-value{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
