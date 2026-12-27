@@ -1,0 +1,1 @@
+기존 index.html 교체 후 komsa-logo-transparent.png 및 mokpo-harbor-selected.jpg를 저장소 최상위에 추가하세요. worker.js와 wrangler.jsonc는 변경하지 않습니다.
