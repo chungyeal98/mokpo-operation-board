@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -126,7 +125,23 @@ html,body{
   background:linear-gradient(95deg,#043166 0%,#0758a6 58%,#053973 100%);
   border:2px solid #188ee2;border-radius:10px;color:#fff;overflow:hidden;
 }
-.weather-title{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:clamp(14px,1.15vw,19px);font-weight:900;white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55)}
+.weather-title{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  font-size:clamp(14px,1.15vw,19px);font-weight:900;white-space:nowrap;
+  padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
+}
+.weather-icon{
+  width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;
+  color:#ffd824;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
+}
+.weather-icon svg{width:100%;height:100%;display:block}
+.weather-title.has-alert .weather-icon{
+  animation:megaphonePulse 1.8s ease-in-out infinite;
+}
+@keyframes megaphonePulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.14)}
+}
 .weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
 .weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
@@ -212,7 +227,17 @@ html,body{
 </main>
 
 <footer class="footer">
-  <div class="weather-title">◀ 기상특보 현황</div>
+  <div class="weather-title" id="weatherTitle">
+    <span class="weather-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 10v4a1 1 0 0 0 1 1h2.5l5.5 4V5L6.5 9H4a1 1 0 0 0-1 1Z" fill="currentColor"/>
+        <path d="M15.5 8.5a4.5 4.5 0 0 1 0 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M18.5 6a8 8 0 0 1 0 12" stroke="#9ce6ff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M6.5 15l1.2 4.5a1 1 0 0 0 1 .7h1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>기상특보 현황</span>
+  </div>
   <div class="weather-slider"><div class="weather-track" id="weatherTrack"><div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div></div></div>
   <div class="weather-count" id="weatherCount"><strong>0</strong> / 0</div>
   <div class="footer-slogan">안전한 바다, 행복한 국민</div>
@@ -508,6 +533,12 @@ function getWeatherDetails(area){
 
 function renderWeather(){
   const track=document.getElementById("weatherTrack");
+  const weatherTitle=document.getElementById("weatherTitle");
+  const hasActiveAlert=weatherData.some(
+    item=>item.type&&!["특보 없음","현재 발표된 해상특보 없음","정보 없음"].includes(item.type)
+  );
+  weatherTitle?.classList.toggle("has-alert",hasActiveAlert);
+
   if(!weatherData.length){
     track.innerHTML='<div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>';
     document.getElementById("weatherCount").innerHTML="<strong>0</strong> / 0";
