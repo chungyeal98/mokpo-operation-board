@@ -5,7 +5,6 @@ const KOMPAS_API_URL =
 const KMA_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus";
 
-let scheduleCache = { expires: 0, data: null };
 let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
 
@@ -72,7 +71,7 @@ const FLEET = [
 ];
 
 // =============================================
-// 목포운항관리센터 관리 해역
+// 목포운항관리센터 관리 해역 9개
 // =============================================
 
 const WEATHER_AREAS = [
@@ -191,9 +190,10 @@ function getScheduleMinutes(row) {
     return hour * 60 + minute;
   }
 
-  const digits = raw.replace(/\D/g, "").padStart(4, "0");
-
+  let digits = raw.replace(/\D/g, "");
   if (!digits) return null;
+
+  digits = digits.padStart(4, "0");
 
   const hour = Number(digits.slice(0, 2));
   const minute = Number(digits.slice(2, 4));
@@ -442,9 +442,9 @@ function getApiStatus(row) {
 // =============================================
 
 function buildShipStatus(ship, rows) {
-  const matchedRows = rows.filter(row =>
-    matchesFleetShip(ship, row)
-  );
+  const matchedRows = rows
+    .filter(row => matchesFleetShip(ship, row))
+    .sort(compareScheduleRows);
 
   if (!matchedRows.length) {
     return {
@@ -460,54 +460,63 @@ function buildShipStatus(ship, rows) {
     };
   }
 
-  const sorted = [...matchedRows].sort(compareScheduleRows);
-
-  const route = sorted
+  const route = matchedRows
     .map(getApiRoute)
     .find(Boolean) || "";
 
   const today = koreaDate();
   const nowMinutes = getKoreaMinutesNow();
 
-  // 현재 시각 기준으로 적용할 항차 선택
-  // 첫 항차 전에는 첫 항차를 적용하고,
-  // 이후에는 출항시간이 지난 가장 최근 항차를 적용
-  let currentIndex = 0;
+  // 현재 시각까지 출항시간이 도래한 마지막 항차를 선택한다.
+  // 첫 항차 전에는 첫 항차를 미리 표시한다.
+  let currentIndex = -1;
+  let firstTodayIndex = -1;
+  let lastPastIndex = -1;
 
-  for (let i = 0; i < sorted.length; i++) {
-    const row = sorted[i];
+  matchedRows.forEach((row, index) => {
     const rowDate = String(row.rlvt_ymd || today);
     const rowMinutes = getScheduleMinutes(row);
 
     if (rowDate < today) {
-      currentIndex = i;
-      continue;
+      lastPastIndex = index;
+      return;
     }
 
-    if (rowDate === today && rowMinutes !== null) {
-      if (rowMinutes <= nowMinutes) {
-        currentIndex = i;
-      }
+    if (rowDate > today) return;
+
+    if (firstTodayIndex === -1) {
+      firstTodayIndex = index;
     }
+
+    if (rowMinutes === null || rowMinutes <= nowMinutes) {
+      currentIndex = index;
+    }
+  });
+
+  if (currentIndex === -1) {
+    currentIndex = firstTodayIndex !== -1
+      ? firstTodayIndex
+      : lastPastIndex;
   }
 
-  const currentRow = sorted[currentIndex];
+  if (currentIndex === -1) {
+    currentIndex = 0;
+  }
+
+  const currentRow = matchedRows[currentIndex];
   const currentStatus = getApiStatus(currentRow);
 
-  // 현재 항차까지의 통제 이력만 표시
-  // 아직 시간이 되지 않은 미래 항차의 통제는 표시하지 않음
-  const controlHistory = sorted
+  // 현재 항차까지의 통제 이력만 표시한다.
+  // 아직 시간이 오지 않은 미래 항차의 통제는 미리 노출하지 않는다.
+  const controlHistory = matchedRows
     .slice(0, currentIndex + 1)
     .map((row, index) => {
       const status = getApiStatus(row);
 
-      if (status.status !== "운항통제") {
-        return null;
-      }
+      if (status.status !== "운항통제") return null;
 
       const time = formatSailTime(row);
       const port = String(row.oport_nm || "").trim();
-
       const departure = port
         ? `${time} ${port}출항`
         : `${time} 출항`;
@@ -525,10 +534,7 @@ function buildShipStatus(ship, rows) {
     const currentReason = currentStatus.reason || "비운항";
 
     finalReason = controlHistory.length
-      ? [
-          ...controlHistory,
-          `현재 항차 비운항-${currentReason}`
-        ].join(" / ")
+      ? [...controlHistory, `현재 항차 비운항-${currentReason}`].join(" / ")
       : currentReason;
   } else {
     finalStatus = "운항 중";
@@ -634,8 +640,6 @@ async function fetchKmaWeather(env, requestUrl) {
     raw: payload
   };
 
-  // 기상청 원본 특보를 3분간 캐시
-  // refresh=1 요청 시 캐시를 건너뜀
   weatherCache = {
     expires: Date.now() + 180000,
     data: result
@@ -664,10 +668,9 @@ function extractAreaWarnings(weather) {
     .map(line => line.trim())
     .filter(Boolean);
 
-  // 현재 발효 중인 풍랑주의보·풍랑경보 추출
   const currentNotices = currentLines.map(line => {
     const match = line.match(
-      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/ 
+      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/
     );
 
     if (!match) return null;
@@ -679,7 +682,6 @@ function extractAreaWarnings(weather) {
     };
   }).filter(Boolean);
 
-  // 예비특보 추출
   const preliminaryNotices = preliminaryLines.map(line => ({
     level: "예비특보",
     target: line,
@@ -688,39 +690,29 @@ function extractAreaWarnings(weather) {
 
   const result = WEATHER_AREAS.map(group => ({
     group: group.group,
-
     areas: group.areas.map(area => {
-      // 해당 해역명이 실제 특보 대상 문자열에 포함되는지 확인
       const current = currentNotices.filter(notice =>
-        area.aliases.some(alias =>
-          notice.target.includes(alias)
-        )
+        area.aliases.some(alias => notice.target.includes(alias))
       );
 
       const preliminary = preliminaryNotices.filter(notice =>
-        area.aliases.some(alias =>
-          notice.target.includes(alias)
-        )
+        area.aliases.some(alias => notice.target.includes(alias))
       );
 
       return {
         name: area.name,
-
         current_status: current.length
-          ? [...new Set(current.map(item => item.level))]
+          ? current.map(item => item.level)
           : "특보 없음",
-
         preliminary_status: preliminary.length
           ? preliminary.map(item => item.text)
           : [],
-
         current_details: current.map(item => ({
           type: item.level,
           text: item.text,
           announce_time: source.status_time || "",
           start_time: source.effective_time || ""
         })),
-
         preliminary_details: preliminary.map(item => ({
           type: item.level,
           text: item.text,
@@ -758,7 +750,6 @@ export default {
       }, 405);
     }
 
-    // 서버 연결 상태
     if (path === "/api/health") {
       return json({
         success: true,
@@ -771,7 +762,6 @@ export default {
       });
     }
 
-    // 현황판 전용 선박 데이터
     if (path === "/api/ships") {
       try {
         const result = await fetchShipBoard(env, url);
@@ -788,7 +778,6 @@ export default {
       }
     }
 
-    // KOMPAS 전체 운항정보 원본 조회
     if (path === "/api/kompas") {
       try {
         const result = await fetchAllKompasRows(env, url);
@@ -811,7 +800,6 @@ export default {
       }
     }
 
-    // 관리 해역별 기상특보
     if (path === "/api/weather/areas") {
       try {
         const weather = await fetchKmaWeather(env, url);
@@ -828,7 +816,6 @@ export default {
       }
     }
 
-    // 기상청 특보 원본
     if (path === "/api/weather") {
       try {
         const result = await fetchKmaWeather(env, url);
@@ -845,7 +832,6 @@ export default {
       }
     }
 
-    // 기존 HTML 및 정적 파일
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
