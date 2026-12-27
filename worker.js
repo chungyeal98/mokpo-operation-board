@@ -426,9 +426,9 @@ function extractReleaseNotice(text) {
   const lines = normalized.split(/\n/);
   for (const line of lines) {
     const cleaned = line.replace(/^[\sㅇ•·\-*※]+/, "");
-    const m = cleaned.match(/해제\s*예고\s*[:：]?\s*([^\n]+)/i);
+    const m = cleaned.match(/해제\s*(?:예고|예정)\s*[:：]?\s*([^\n]+)/i);
     if (m && m[1]) {
-      return m[1].replace(/\s+/g, " ").trim().slice(0, 52);
+      return m[1].replace(/\s+/g, " ").trim().slice(0, 60);
     }
   }
   return "";
@@ -593,7 +593,6 @@ function getAreaHistoryDetails(historyRows, area) {
 
   if (!matched.length) return [];
 
-  // 해역 기준 가장 최근 전문의 상태가 해제/종료면 이력도 비움
   const latestRow = matched[matched.length - 1];
   const latestEnd = historyEnd(latestRow);
   const latestAllEnd = historyAllEnd(latestRow);
@@ -722,7 +721,6 @@ function extractAreaWarnings(weather) {
     const target = areaResults.get(area.name);
     const historyDetails = getAreaHistoryDetails(historyRows, area);
 
-    // getPwnStatus에 현재 등급이 명시된 경우, 그보다 오래된 상위 등급(대치/하향 잔류)은 제외
     const filteredHistory = hasStatusSnapshot && target.statusLevels.size > 0
       ? historyDetails.filter(h => target.statusLevels.has(h.type))
       : historyDetails;
@@ -826,6 +824,38 @@ export default {
           info: weather.warning_history_info, rows: weather.warning_history
         });
       } catch (error) { return json({ success: false, message: "기상특보 이력 조회에 실패했습니다.", detail: error.message }, 502); }
+    }
+    if (path === "/api/weather/debug") {
+      try {
+        const weather = await fetchKmaWeather(env, url);
+        const extracted = extractAreaWarnings(weather);
+        const southWestArea = WEATHER_AREA_LIST.find(a => a.name === "남해서부서쪽먼바다");
+        const southWestHistory = (weather.warning_history || [])
+          .filter(row => historyAreaMatches(row, southWestArea) && historyWarningType(row) === "6")
+          .sort((a, b) => historySortValue(b).localeCompare(historySortValue(a)))
+          .slice(0, 5);
+
+        return json({
+          success: true,
+          status_count: weather.warnings?.length || 0,
+          status_samples: (weather.warnings || []).map(w => ({
+            t1: w.title,
+            t2: w.affected_area,
+            t3: w.effective_time,
+            t5: w.status_time,
+            t6: w.current_status,
+            t7: w.preliminary_status,
+            t4_notice: extractReleaseNotice(w.content),
+            other_notice: extractReleaseNotice(w.other),
+            t4_preview: String(w.content || "").slice(0, 400),
+            other_preview: String(w.other || "").slice(0, 400)
+          })),
+          south_west_sea_history: southWestHistory,
+          extracted_areas: extracted.areas
+        });
+      } catch (error) {
+        return json({ success: false, message: "디버그 조회 실패", detail: error.message }, 502);
+      }
     }
     return json({ success: false, message: "Not Found" }, 404);
   }
