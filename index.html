@@ -248,23 +248,23 @@ html,body{
 
 <script>
 const TV_GROUPS = {
-  1:["씨월드고속훼리(주)","㈜남해고속","㈜동양훼리","(유)해진해운"],
+  1:["씨월드고속훼리(주)","(주)남해고속","㈜동양훼리","(유)해진해운"],
   2:["(재)신안교통재단","신안군"],
-  3:["(유)신진해운","㈜해광운수","(합)대흥","비금농협","도초농협"]
+  3:["(유)신진해운","(주)해광운수","(합)대흥","비금농업협동조합","도초농업협동조합"]
 };
 
 const COMPANY_LOGOS = {
   "씨월드고속훼리(주)":"logos/seaworld.png",
-  "㈜남해고속":"logos/namhae.png",
+  "(주)남해고속":"logos/namhae.png",
   "㈜동양훼리":"logos/dongyang.png",
   "(유)신진해운":"logos/shinjin.png",
   "(재)신안교통재단":"logos/shinan-foundation.png",
   "신안군":"logos/shinan-county.png",
-  "㈜해광운수":"logos/haekwang.png",
+  "(주)해광운수":"logos/haekwang.png",
   "(유)해진해운":"logos/haejin.png",
   "(합)대흥":"logos/daehung.png",
-  "비금농협":"logos/bigeum.png",
-  "도초농협":"logos/docho.png"
+  "비금농업협동조합":"logos/bigeum.png",
+  "도초농업협동조합":"logos/docho.png"
 };
 
 const EXCLUDED_SHIPS = [
@@ -402,9 +402,17 @@ function renderBoard(){
   const displayShips=allShips.filter(s=>companies.some(c=>normalize(c)===normalize(s.company)));
   const container=document.getElementById("companySections");
   const companyShortNames={
-    "씨월드고속훼리(주)":"씨월드고속훼리(주)","㈜남해고속":"남해고속","㈜동양훼리":"동양훼리","(유)신진해운":"신진해운",
-    "(재)신안교통재단":"신안교통재단","신안군":"신안군","㈜해광운수":"해광운수","(유)해진해운":"해진해운",
-    "(합)대흥":"대흥","비금농협":"비금농협","도초농협":"도초농협"
+    "씨월드고속훼리(주)":"씨월드고속훼리(주)",
+    "(주)남해고속":"(주)남해고속",
+    "㈜동양훼리":"동양훼리",
+    "(유)신진해운":"(유)신진해운",
+    "(재)신안교통재단":"(재)신안교통재단",
+    "신안군":"신안군",
+    "(주)해광운수":"(주)해광운수",
+    "(유)해진해운":"(유)해진해운",
+    "(합)대흥":"대흥",
+    "비금농업협동조합":"비금농업협동조합",
+    "도초농업협동조합":"도초농업협동조합"
   };
 
   let html="";
