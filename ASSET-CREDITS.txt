@@ -1,0 +1,9 @@
+현황판 배경 이미지 출처
+- 파일명: Mokpo Bridge01 night scene 2015-04-27(2).jpg
+- 촬영/저작자: Mar del Este
+- 출처: Wikimedia Commons https://commons.wikimedia.org/wiki/File:Mokpo_Bridge01_night_scene_2015-04-27(2).jpg
+- 라이선스: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+- 사용 방식: CSS 배경 이미지로 사용, 어두운 오버레이 적용
+
+공단 로고
+- 사용자 제공 원본 공단로고최종.webp를 komsa-logo.webp로 복사하여 사용.
