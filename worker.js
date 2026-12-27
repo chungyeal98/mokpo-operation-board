@@ -1,3 +1,4 @@
+
 const KOMPAS_API_URL =
   "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
 
@@ -70,8 +71,8 @@ const FLEET = [
 ];
 
 // =============================================
-// 목포운항관리센터 관리 해역 7개
-// 바깥먼바다 2개 해역 제외
+// 관리 해역 정확히 7개
+// 바깥먼바다 2개 제외
 // =============================================
 
 const WEATHER_AREAS = [
@@ -98,6 +99,13 @@ const WEATHER_AREAS = [
     ]
   }
 ];
+
+const WEATHER_AREA_LIST = WEATHER_AREAS.flatMap(group =>
+  group.areas.map(area => ({
+    ...area,
+    group: group.group
+  }))
+);
 
 // =============================================
 // 공통 함수
@@ -559,6 +567,175 @@ async function fetchShipBoard(env, requestUrl) {
 }
 
 // =============================================
+// 기상청 시간 처리 함수
+// =============================================
+
+function normalizeWeatherText(value) {
+  return String(value || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/\r/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+// YYYYMMDDHHmm, YYYY-MM-DD HH:mm,
+// YYYY.MM.DD. HH:mm, YYYY년 MM월 DD일 HH시 mm분 등을 처리
+function formatKmaDateTime(value) {
+  const raw = String(value || "").trim();
+
+  if (!raw) return "";
+
+  let match = raw.match(
+    /(\d{4})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?\s*(\d{1,2})\s*시?\s*(\d{1,2})?\s*분?/
+  );
+
+  if (match) {
+    const [, year, month, day, hour, minute = "00"] = match;
+
+    return `${year}.${String(month).padStart(2, "0")}.${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  }
+
+  match = raw.match(
+    /(\d{4})[-./]?(\d{2})[-./]?(\d{2})[ T]?(\d{2}):?(\d{2})/
+  );
+
+  if (match) {
+    const [, year, month, day, hour, minute] = match;
+
+    return `${year}.${month}.${day} ${hour}:${minute}`;
+  }
+
+  return "";
+}
+
+function findDateTime(value) {
+  const text = normalizeWeatherText(value);
+
+  if (!text) return "";
+
+  const patterns = [
+    /\d{4}\s*[년./-]\s*\d{1,2}\s*[월./-]\s*\d{1,2}\s*일?\s*\d{1,2}\s*시?\s*\d{1,2}\s*분?/,
+    /\d{4}[-./]?\d{2}[-./]?\d{2}[ T]?\d{2}:?\d{2}/
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+
+    if (match) {
+      const formatted = formatKmaDateTime(match[0]);
+
+      if (formatted) return formatted;
+    }
+  }
+
+  return "";
+}
+
+function getFirstValue(row, keys) {
+  for (const key of keys) {
+    const value = row?.[key];
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== ""
+    ) {
+      return String(value).trim();
+    }
+  }
+
+  return "";
+}
+
+// 발표시각은 TM_FC 계열 또는 제목에서만 추출한다.
+// T5(status_time)는 발표시각으로 사용하지 않는다.
+function getAnnouncementTime(row) {
+  const direct = getFirstValue(row, [
+    "tmFc",
+    "tm_fc",
+    "TM_FC",
+    "announcement_time",
+    "announce_time"
+  ]);
+
+  const directTime = findDateTime(direct) || formatKmaDateTime(direct);
+
+  if (directTime) return directTime;
+
+  const title = getFirstValue(row, [
+    "t1",
+    "title",
+    "wrn_title"
+  ]);
+
+  return findDateTime(title);
+}
+
+// 발효시각은 TM_EF 계열 또는 t3의 실제 발효 정보에서 추출한다.
+function getEffectiveTime(row, line = "") {
+  const direct = getFirstValue(row, [
+    "tmEf",
+    "tm_ef",
+    "TM_EF",
+    "effective_time",
+    "start_time"
+  ]);
+
+  const directTime = findDateTime(direct) || formatKmaDateTime(direct);
+
+  if (directTime) return directTime;
+
+  const lineTime = findDateTime(line);
+
+  if (lineTime) return lineTime;
+
+  const effective = getFirstValue(row, [
+    "t3",
+    "effective_time",
+    "start_time"
+  ]);
+
+  return findDateTime(effective);
+}
+
+// 해제시각은 TM_ED 또는 명시적인 해제 정보가 있을 때만 사용한다.
+function getReleaseTime(row, line = "") {
+  const direct = getFirstValue(row, [
+    "tmEd",
+    "tm_ed",
+    "TM_ED",
+    "end_time",
+    "release_time",
+    "clear_time"
+  ]);
+
+  const directTime = findDateTime(direct) || formatKmaDateTime(direct);
+
+  if (directTime) return directTime;
+
+  const combined = [
+    line,
+    row?.t4,
+    row?.other
+  ].map(normalizeWeatherText).join("\n");
+
+  const releaseLines = combined
+    .split(/\n/)
+    .filter(text => /해제|종료|해소/.test(text));
+
+  for (const releaseLine of releaseLines) {
+    const time = findDateTime(releaseLine);
+
+    if (time) return time;
+  }
+
+  return "";
+}
+
+// =============================================
 // 기상청 특보현황 원본 조회
 // =============================================
 
@@ -587,39 +764,29 @@ async function fetchKmaWeather(env, requestUrl) {
   const payload = await callExternalApi(apiUrl.toString());
   const rows = rowsFromPayload(payload);
 
-  const warnings = rows.map(item => ({
-    title: item.t1 || item.title || "",
-    affected_area: item.t2 || item.affected_area || "",
-    effective_time: item.t3 || item.effective_time || "",
-    content: item.t4 || item.content || "",
-    status_time: item.t5 || item.status_time || "",
-    current_status: item.t6 || item.current_status || "",
-    preliminary_status: item.t7 || item.preliminary_status || "",
-    announcement_time:
-      item.tmFc ||
-      item.tm_fc ||
-      item.TM_FC ||
-      item.announce_time ||
-      item.announcement_time ||
-      "",
-    end_time:
-      item.tmEd ||
-      item.tm_ed ||
-      item.TM_ED ||
-      item.end_time ||
-      item.release_time ||
-      "",
-    other: item.other || "",
-    raw: item
-  }));
-
   const result = {
     success: true,
     updated_at: new Date().toISOString(),
     total_count: Number(
       payload?.response?.body?.totalCount || rows.length
     ),
-    warnings,
+    warnings: rows.map(item => ({
+      title: item.t1 || item.title || "",
+      affected_area: item.t2 || "",
+      effective_time: item.t3 || "",
+      content: item.t4 || "",
+      status_time: item.t5 || "",
+      current_status: item.t6 || "",
+      preliminary_status: item.t7 || "",
+      other: item.other || "",
+
+      // 원본에 TM_FC / TM_EF / TM_ED가 존재하면 그대로 보존
+      tmFc: item.tmFc || item.tm_fc || item.TM_FC || "",
+      tmEf: item.tmEf || item.tm_ef || item.TM_EF || "",
+      tmEd: item.tmEd || item.tm_ed || item.TM_ED || "",
+
+      raw: item
+    })),
     raw: payload
   };
 
@@ -632,219 +799,70 @@ async function fetchKmaWeather(env, requestUrl) {
 }
 
 // =============================================
-// 기상특보 시각·문자열 처리
+// 특보 종류 판별
 // =============================================
 
-function weatherText(value) {
-  if (value === undefined || value === null) return "";
+function getWarningLevel(text, preliminary = false) {
+  const value = normalizeWeatherText(text);
 
-  if (typeof value === "string" || typeof value === "number") {
-    return String(value);
+  if (preliminary || /예비특보/.test(value)) {
+    return "풍랑 예비특보";
   }
 
-  if (Array.isArray(value)) {
-    return value.map(weatherText).join("\n");
+  if (/풍랑경보/.test(value)) {
+    return "풍랑경보";
   }
 
-  if (typeof value === "object") {
-    return Object.values(value).map(weatherText).join("\n");
-  }
-
-  return "";
-}
-
-function normalizeWeatherText(value) {
-  return String(value || "")
-    .replace(/\s+/g, "")
-    .replace(/[·ㆍ,，.。:：()（）［］【】]/g, "");
-}
-
-function parseWeatherTimestamp(value) {
-  const text = String(value || "").trim();
-  if (!text) return "";
-
-  // YYYYMMDDHHmm
-  const compact = text.match(/(?:19|20)\d{10}/);
-  if (compact) return compact[0];
-
-  // YYYY.MM.DD HH:mm 또는 YYYY-MM-DD HH:mm
-  const separated = text.match(
-    /((?:19|20)\d{2})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?\s*(\d{1,2})[:시]\s*(\d{1,2})/
-  );
-
-  if (separated) {
-    return (
-      separated[1] +
-      separated[2].padStart(2, "0") +
-      separated[3].padStart(2, "0") +
-      separated[4].padStart(2, "0") +
-      separated[5].padStart(2, "0")
-    );
+  if (/풍랑주의보/.test(value)) {
+    return "풍랑주의보";
   }
 
   return "";
 }
 
-function getAnnouncementTime(source) {
-  const direct =
-    source.announcement_time ||
-    source.tm_fc ||
-    source.tmFc ||
-    source.TM_FC ||
-    "";
-
-  const parsedDirect = parseWeatherTimestamp(direct);
-  if (parsedDirect) return parsedDirect;
-
-  // 제목에 포함된 발표시각 추출
-  const title = String(source.title || "");
-  const parsedTitle = parseWeatherTimestamp(title);
-
-  if (parsedTitle) return parsedTitle;
-
-  // 제목에 날짜가 분리된 형태로 들어오는 경우
-  const titleDate = title.match(
-    /((?:19|20)\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\s*(\d{1,2})[:시]\s*(\d{1,2})/
-  );
-
-  if (titleDate) {
-    return (
-      titleDate[1] +
-      titleDate[2].padStart(2, "0") +
-      titleDate[3].padStart(2, "0") +
-      titleDate[4].padStart(2, "0") +
-      titleDate[5].padStart(2, "0")
-    );
-  }
-
-  return "";
-}
-
-function getAreaSpecificTime(value, areaName) {
-  const text = weatherText(value);
-  if (!text.trim()) return "";
-
-  const lines = text
-    .split(/\r?\n/)
+function splitWeatherLines(value) {
+  return normalizeWeatherText(value)
+    .split(/\n/)
     .map(line => line.trim())
     .filter(Boolean);
-
-  const normalizedArea = normalizeWeatherText(areaName);
-
-  // 해당 해역명이 포함된 줄의 시각을 우선 사용
-  for (const line of lines) {
-    if (normalizeWeatherText(line).includes(normalizedArea)) {
-      const timestamp = parseWeatherTimestamp(line);
-      if (timestamp) return timestamp;
-    }
-  }
-
-  // 해역명이 없이 시각만 내려오는 경우에 한해 단일 시각 사용
-  const allTimes = [...new Set(
-    (text.match(/(?:19|20)\d{10}/g) || [])
-  )];
-
-  if (allTimes.length === 1) return allTimes[0];
-
-  const separatedTimes = [];
-  const regex =
-    /((?:19|20)\d{2}[.\-/]\s*\d{1,2}[.\-/]\s*\d{1,2}\s*\d{1,2}[:시]\s*\d{1,2})/g;
-
-  let match;
-  while ((match = regex.exec(text)) !== null) {
-    const parsed = parseWeatherTimestamp(match[1]);
-    if (parsed) separatedTimes.push(parsed);
-  }
-
-  const uniqueTimes = [...new Set(separatedTimes)];
-  return uniqueTimes.length === 1 ? uniqueTimes[0] : "";
 }
 
-function getReleaseTime(source, areaName) {
-  const direct =
-    source.end_time ||
-    source.tm_ed ||
-    source.tmEd ||
-    source.TM_ED ||
-    source.release_time ||
-    "";
-
-  const directTime = parseWeatherTimestamp(direct);
-  if (directTime) return directTime;
-
-  const text = [
-    weatherText(source.content),
-    weatherText(source.other),
-    weatherText(source.raw?.t4),
-    weatherText(source.raw?.other)
-  ].join("\n");
-
-  const lines = text.split(/\r?\n/);
-  const normalizedArea = normalizeWeatherText(areaName);
-
-  for (const line of lines) {
-    const normalizedLine = normalizeWeatherText(line);
-
-    if (
-      normalizedLine.includes(normalizedArea) ||
-      normalizedLine.includes("해제") ||
-      normalizedLine.includes("종료")
-    ) {
-      if (
-        normalizedLine.includes("해제") ||
-        normalizedLine.includes("종료")
-      ) {
-        const time = parseWeatherTimestamp(line);
-        if (time) return time;
-      }
-    }
-  }
-
-  return "";
-}
-
-function lineContainsArea(line, area) {
-  const normalizedLine = normalizeWeatherText(line);
+function areaMentioned(text, area) {
+  const normalized = normalizeWeatherText(text)
+    .replace(/\s+/g, "");
 
   return area.aliases.some(alias =>
-    normalizedLine.includes(normalizeWeatherText(alias))
+    normalized.includes(alias.replace(/\s+/g, ""))
   );
 }
 
-function getNoticeLines(value) {
-  return weatherText(value)
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .filter(Boolean);
-}
-
-function detectCurrentNotice(line) {
-  const match = line.match(
-    /(?:^|[\s※○●oO])\s*(풍랑경보|풍랑주의보)\s*[:：]?\s*(.*)/i
-  );
-
-  if (match) {
-    return {
-      type: match[1],
-      text: line
-    };
-  }
-
-  return null;
-}
-
-function detectPreliminaryNotice(line) {
-  if (!line.includes("예비특보")) return null;
+function makeWeatherDetail(row, level, text, sourceType) {
+  const announcement = getAnnouncementTime(row);
+  const effective = getEffectiveTime(row, text);
+  const release = getReleaseTime(row, text);
 
   return {
-    type: "풍랑 예비특보",
-    text: line
+    type: level,
+    text: normalizeWeatherText(text) || level,
+    announce_time: announcement,
+    start_time: effective,
+    end_time: release,
+    source_type: sourceType
   };
+}
+
+function detailKey(item) {
+  return [
+    item.type,
+    item.announce_time,
+    item.start_time,
+    item.end_time,
+    item.text
+  ].join("|");
 }
 
 // =============================================
 // 관리 해역별 특보 분류
-// 모든 KMA 응답 행을 대상으로 처리
 // =============================================
 
 function extractAreaWarnings(weather) {
@@ -852,133 +870,213 @@ function extractAreaWarnings(weather) {
     ? weather.warnings
     : [];
 
-  const result = WEATHER_AREAS.map(group => ({
-    group: group.group,
-    areas: group.areas.map(area => {
-      const currentDetails = [];
-      const preliminaryDetails = [];
+  // 7개 해역 각각 독립적으로 결과를 보관한다.
+  const areaResults = new Map();
 
-      const seen = new Set();
+  for (const area of WEATHER_AREA_LIST) {
+    areaResults.set(area.name, {
+      name: area.name,
+      currentDetails: [],
+      preliminaryDetails: []
+    });
+  }
 
-      function addNotice(targetList, notice, source, areaName) {
-        const announceTime = getAnnouncementTime(source);
+  // 중요: 첫 번째 행만 읽지 않고 모든 기상청 응답 행을 확인한다.
+  for (const row of warningRows) {
+    const affectedArea = normalizeWeatherText(
+      row.affected_area || row.raw?.t2 || ""
+    );
 
-        const startTime = getAreaSpecificTime(
-          source.effective_time || source.raw?.t3 || "",
-          areaName
+    const currentLines = splitWeatherLines(
+      row.current_status || row.raw?.t6 || ""
+    );
+
+    const preliminaryLines = splitWeatherLines(
+      row.preliminary_status || row.raw?.t7 || ""
+    );
+
+    const contentLines = splitWeatherLines(
+      row.content || row.raw?.t4 || ""
+    );
+
+    const effectiveLines = splitWeatherLines(
+      row.effective_time || row.raw?.t3 || ""
+    );
+
+    // 현재 특보와 예비특보 원문을 각각 처리한다.
+    const noticeGroups = [
+      {
+        lines: currentLines,
+        preliminary: false,
+        sourceType: "current"
+      },
+      {
+        lines: preliminaryLines,
+        preliminary: true,
+        sourceType: "preliminary"
+      }
+    ];
+
+    for (const noticeGroup of noticeGroups) {
+      for (const line of noticeGroup.lines) {
+        const level = getWarningLevel(
+          line,
+          noticeGroup.preliminary
         );
 
-        const endTime = getReleaseTime(source, areaName);
+        if (!level) continue;
 
-        const detail = {
-          type: notice.type,
-          text: notice.text || "",
-          announce_time: announceTime,
-          start_time: startTime,
-          end_time: endTime
-        };
+        for (const area of WEATHER_AREA_LIST) {
+          // 해당 해역이 특보 대상 문구에 실제 포함되어 있는지 확인
+          const lineHasArea = areaMentioned(line, area);
+          const affectedHasArea = areaMentioned(affectedArea, area);
 
-        const key = [
-          detail.type,
-          detail.announce_time,
-          detail.start_time,
-          detail.end_time
-        ].join("|");
+          // t6/t7의 해당 해역 문구 또는 t2의 영향 해역으로 확인
+          if (!lineHasArea && !affectedHasArea) continue;
 
-        if (seen.has(key)) return;
+          const detail = makeWeatherDetail(
+            row,
+            level,
+            line,
+            noticeGroup.sourceType
+          );
 
-        seen.add(key);
-        targetList.push(detail);
+          // t3에 해역별 발효시각이 별도 줄로 있는 경우 보완
+          if (!detail.start_time) {
+            const matchingEffectiveLine = effectiveLines.find(
+              effectiveLine => areaMentioned(effectiveLine, area)
+            );
+
+            if (matchingEffectiveLine) {
+              detail.start_time = findDateTime(matchingEffectiveLine);
+            }
+          }
+
+          const target = areaResults.get(area.name);
+
+          if (noticeGroup.preliminary) {
+            target.preliminaryDetails.push(detail);
+          } else {
+            target.currentDetails.push(detail);
+          }
+        }
       }
+    }
 
-      // KMA 응답의 첫 번째 행만이 아니라 모든 행을 확인
-      for (const source of warningRows) {
-        const currentLines = getNoticeLines(source.current_status);
-        const preliminaryLines = getNoticeLines(source.preliminary_status);
+    // t6/t7에 해역명이 포함되지 않고 t2에 영향 해역만 명시된 형식 보완
+    // 단, t2에 해당 해역이 실제로 포함된 경우에만 적용한다.
+    const currentAllText = currentLines.join("\n");
+    const preliminaryAllText = preliminaryLines.join("\n");
 
-        // 현재 발효 중인 풍랑주의보·풍랑경보
-        for (const line of currentLines) {
-          const notice = detectCurrentNotice(line);
-          if (!notice) continue;
+    for (const area of WEATHER_AREA_LIST) {
+      if (!areaMentioned(affectedArea, area)) continue;
 
-          if (!lineContainsArea(line, area)) continue;
+      const target = areaResults.get(area.name);
 
-          addNotice(currentDetails, notice, source, area.name);
-        }
+      if (
+        target.currentDetails.length === 0 &&
+        /풍랑경보|풍랑주의보/.test(currentAllText)
+      ) {
+        const level = getWarningLevel(currentAllText);
 
-        // 풍랑 예비특보
-        for (const line of preliminaryLines) {
-          const notice = detectPreliminaryNotice(line);
-          if (!notice) continue;
-
-          if (!lineContainsArea(line, area)) continue;
-
-          addNotice(preliminaryDetails, notice, source, area.name);
-        }
-
-        // 일부 응답은 t2에 해역, t1에 특보 종류가 들어오는 경우가 있어 보완
-        const affectedArea = weatherText(source.affected_area);
-        const title = weatherText(source.title);
-
-        const combinedText = `${affectedArea}\n${title}`;
-
-        if (
-          area.aliases.some(alias =>
-            normalizeWeatherText(combinedText).includes(
-              normalizeWeatherText(alias)
+        if (level) {
+          target.currentDetails.push(
+            makeWeatherDetail(
+              row,
+              level,
+              `${level} : ${area.name}`,
+              "current"
             )
-          )
-        ) {
-          const titleText = `${title} ${weatherText(source.content)}`;
-
-          if (titleText.includes("풍랑경보") || titleText.includes("풍랑주의보")) {
-            const type = titleText.includes("풍랑경보")
-              ? "풍랑경보"
-              : "풍랑주의보";
-
-            const notice = {
-              type,
-              text: title || `${type} : ${area.name}`
-            };
-
-            // 같은 공고가 이미 현재 상태에 있으면 중복 추가하지 않음
-            const alreadyExists = currentDetails.some(item =>
-              item.type === type &&
-              item.announce_time === getAnnouncementTime(source)
-            );
-
-            if (!alreadyExists) {
-              addNotice(currentDetails, notice, source, area.name);
-            }
-          }
-
-          if (titleText.includes("예비특보")) {
-            const notice = {
-              type: "풍랑 예비특보",
-              text: title || `풍랑 예비특보 : ${area.name}`
-            };
-
-            const alreadyExists = preliminaryDetails.some(item =>
-              item.announce_time === getAnnouncementTime(source)
-            );
-
-            if (!alreadyExists) {
-              addNotice(preliminaryDetails, notice, source, area.name);
-            }
-          }
+          );
         }
       }
+
+      if (
+        target.preliminaryDetails.length === 0 &&
+        /예비특보|풍랑/.test(preliminaryAllText)
+      ) {
+        target.preliminaryDetails.push(
+          makeWeatherDetail(
+            row,
+            "풍랑 예비특보",
+            `풍랑 예비특보 : ${area.name}`,
+            "preliminary"
+          )
+        );
+      }
+    }
+
+    // t4에 특보 종류와 해역이 함께 적힌 경우도 확인한다.
+    for (const line of contentLines) {
+      const level = getWarningLevel(line);
+
+      if (!level) continue;
+
+      for (const area of WEATHER_AREA_LIST) {
+        if (!areaMentioned(line, area)) continue;
+
+        const target = areaResults.get(area.name);
+
+        const detail = makeWeatherDetail(
+          row,
+          level,
+          line,
+          "content"
+        );
+
+        if (level === "풍랑 예비특보") {
+          target.preliminaryDetails.push(detail);
+        } else {
+          target.currentDetails.push(detail);
+        }
+      }
+    }
+  }
+
+  // 중복 제거 및 화면 표시용 구조 생성
+  const result = WEATHER_AREAS.map(group => ({
+    group: group.group,
+
+    areas: group.areas.map(area => {
+      const source = areaResults.get(area.name);
+
+      const currentMap = new Map();
+      for (const detail of source.currentDetails) {
+        currentMap.set(detailKey(detail), detail);
+      }
+
+      const preliminaryMap = new Map();
+      for (const detail of source.preliminaryDetails) {
+        preliminaryMap.set(detailKey(detail), detail);
+      }
+
+      const currentDetails = [...currentMap.values()];
+      const preliminaryDetails = [...preliminaryMap.values()];
 
       return {
         name: area.name,
+
         current_status: currentDetails.length
           ? [...new Set(currentDetails.map(item => item.type))]
           : "특보 없음",
-        preliminary_status: preliminaryDetails.length
-          ? preliminaryDetails.map(item => item.text)
-          : [],
-        current_details: currentDetails,
-        preliminary_details: preliminaryDetails
+
+        preliminary_status: preliminaryDetails.map(item => item.text),
+
+        current_details: currentDetails.map(item => ({
+          type: item.type,
+          text: item.text,
+          announce_time: item.announce_time,
+          start_time: item.start_time,
+          end_time: item.end_time
+        })),
+
+        preliminary_details: preliminaryDetails.map(item => ({
+          type: item.type,
+          text: item.text,
+          announce_time: item.announce_time,
+          start_time: item.start_time,
+          end_time: item.end_time
+        }))
       };
     })
   }));
@@ -987,6 +1085,7 @@ function extractAreaWarnings(weather) {
     success: true,
     updated_at: weather.updated_at,
     source: "기상청 특보현황 조회서비스",
+    total_area_count: 7,
     areas: result
   };
 }
@@ -1018,6 +1117,7 @@ export default {
         kompasKey: Boolean(env.KOMPAS_SERVICE_KEY),
         weatherKey: Boolean(env.WEATHER_SERVICE_KEY),
         fleetCount: FLEET.length,
+        weatherAreaCount: WEATHER_AREA_LIST.length,
         time: new Date().toISOString()
       });
     }
@@ -1071,6 +1171,7 @@ export default {
           success: false,
           message: "해역별 기상특보 조회에 실패했습니다.",
           detail: error.message,
+          total_area_count: 7,
           areas: []
         }, 502);
       }
