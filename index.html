@@ -8,13 +8,15 @@
 <style>
 :root{
   --navy:#04244a;
+  --navy-dark:#031a36;
   --blue:#0a7ce6;
   --ink:#07284f;
+  --muted:#7a96b2;
   --red:#df1a37;
   --green:#0ea84b;
   --yellow:#ffd824;
   --footer-h:54px;
-  --harbor-svg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 220' preserveAspectRatio='xMaxYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23051f42'/%3E%3Cstop offset='65%25' stop-color='%230a3d73'/%3E%3Cstop offset='100%25' stop-color='%230f5291'/%3E%3C/linearGradient%3E%3ClinearGradient id='sea' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23062b57'/%3E%3Cstop offset='100%25' stop-color='%2303152e'/%3E%3C/linearGradient%3E%3CradialGradient id='glow' cx='76%25' cy='58%25' r='34%25'%3E%3Cstop offset='0%25' stop-color='%234cc3ff' stop-opacity='.28'/%3E%3Cstop offset='100%25' stop-color='%234cc3ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1920' height='220' fill='url(%23sky)'/%3E%3Crect width='1920' height='220' fill='url(%23glow)'/%3E%3Cg opacity='.45' stroke='%2399dcff' fill='none'%3E%3Cpath d='M860 158 L1920 144' stroke-width='3.5'/%3E%3Cpath d='M1180 154 L1235 28 L1290 153' stroke-width='5'/%3E%3Cpath d='M1540 149 L1590 42 L1640 148' stroke-width='4.5'/%3E%3Cpath d='M1235 34 L1020 156 M1235 34 L1110 155 M1235 34 L1370 152 M1235 34 L1470 150' stroke-width='1' opacity='.65'/%3E%3Cpath d='M1590 48 L1430 151 M1590 48 L1510 150 M1590 48 L1710 147 M1590 48 L1840 145' stroke-width='1' opacity='.65'/%3E%3C/g%3E%3Crect y='162' width='1920' height='58' fill='url(%23sea)'/%3E%3Cg transform='translate(1150,62)'%3E%3Cpath d='M36 96 L535 96 L562 66 L0 66 Z' fill='%23eef7ff'/%3E%3Cpath d='M22 96 L558 96 L546 112 L34 112 Z' fill='%230c2a52'/%3E%3Cpath d='M68 66 L86 34 L452 34 L478 66 Z' fill='%23dceeff'/%3E%3Cpath d='M165 34 L182 14 L340 14 L356 34 Z' fill='%23ffffff'/%3E%3Crect x='235' y='2' width='18' height='12' rx='2' fill='%23ff6b4a'/%3E%3Crect x='262' y='2' width='18' height='12' rx='2' fill='%231d8fe1'/%3E%3Crect x='96' y='45' width='345' height='7' rx='3' fill='%231467b8'/%3E%3Cg fill='%23ffe98a'%3E%3Crect x='104' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='124' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='144' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='164' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='184' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='204' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='224' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='244' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='264' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='284' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='304' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='324' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='344' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='364' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='384' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='404' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='424' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='444' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='464' y='74' width='12' height='7' rx='1.5'/%3E%3Crect x='484' y='74' width='12' height='7' rx='1.5'/%3E%3C/g%3E%3C/g%3E%3Cg stroke='%2388d8ff' stroke-opacity='.35' stroke-width='2' fill='none'%3E%3Cpath d='M920 179 Q1040 173 1160 179 T1400 179 T1640 179 T1900 179'/%3E%3Cpath d='M1080 197 Q1220 191 1360 197 T1640 197 T1920 197'/%3E%3C/g%3E%3C/svg%3E");
+  --row-h:clamp(28px, 3.55vh, 42px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -28,49 +30,40 @@ html,body{
   width:100%;height:100dvh;min-height:560px;
   padding:0 14px 8px;
   display:grid;
-  grid-template-rows:68px 78px minmax(0,1fr) var(--footer-h);
+  grid-template-rows:68px 76px minmax(0,1fr) var(--footer-h);
   gap:6px;
   overflow:hidden;
 }
+/* 사진 제거: 깔끔한 딥 네이비 그라데이션 */
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
-  height:186px;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(3,20,46,.98) 0%,
-      rgba(4,28,62,.95) 45%,
-      rgba(4,34,74,.52) 72%,
-      rgba(3,24,54,.28) 100%
-    ),
-    var(--harbor-svg) right bottom/cover no-repeat;
+  height:162px;
+  background:linear-gradient(135deg,#02152e 0%,#062c5c 55%,#0a4480 100%);
+  border-bottom:2px solid #2b8fe0;
 }
 
 /* 헤더 */
 .header{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:4px 18px;
-  border-bottom:1.5px solid rgba(125,205,255,.38);
-  background:linear-gradient(180deg,rgba(3,18,40,.65),rgba(3,18,40,.12));
+  border-bottom:1.5px solid rgba(125,205,255,.32);
   color:#fff;min-width:0;
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-logo{
   display:block;width:auto;max-width:165px;height:36px;
   object-fit:contain;
-  filter:drop-shadow(0 1px 2px rgba(0,10,26,.8));
 }
-.brand-divider{height:32px;width:2px;background:rgba(218,244,255,.85);opacity:.55;flex:0 0 2px}
+.brand-divider{height:32px;width:2px;background:rgba(218,244,255,.65);flex:0 0 2px}
 .brand-title{
   font-size:clamp(21px,2vw,35px);font-weight:900;
   letter-spacing:-1.2px;white-space:nowrap;
-  text-shadow:0 1px 4px rgba(0,10,26,.65);
 }
 .header-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .header-info{
   display:flex;align-items:center;gap:9px;
-  padding:5px 12px;border:1px solid rgba(124,208,255,.68);border-radius:10px;
-  background:rgba(3,27,60,.82);
+  padding:5px 12px;border:1px solid rgba(124,208,255,.55);border-radius:10px;
+  background:rgba(2,21,46,.68);
 }
 .clock-icon{font-size:19px;line-height:1}
 .date-clock{font-size:clamp(11px,.95vw,14px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -91,7 +84,7 @@ html,body{
   width:60%;max-width:960px;height:100%;
   border:1px solid rgba(118,196,255,.45);border-radius:10px;
   background:linear-gradient(180deg,rgba(5,31,66,.92),rgba(3,19,43,.96));
-  box-shadow:0 6px 18px rgba(1,12,28,.35);
+  box-shadow:0 4px 12px rgba(1,12,28,.28);
   overflow:hidden;
 }
 .summary-card{
@@ -111,75 +104,113 @@ html,body{
 .summary-number.stopped{color:#4ee86f}
 .summary-unit{font-size:clamp(13px,1.1vw,18px);font-weight:900}
 
-/* 선사별 카드 */
-.section-title{display:none}
-.company-sections{
+/* 본문 컨테이너: 상단 공용 헤더 + 스크롤 없는 카드 목록 */
+.board-body{
   min-height:0;height:100%;
   display:flex;flex-direction:column;gap:5px;
   overflow:hidden;
 }
-.company-card{
+
+/* 공용 테이블 헤더 (1줄 통합) */
+.master-head{
+  flex:0 0 30px;
+  display:grid;
+  grid-template-columns:19% 19% 14% 14% 14% 20%;
+  align-items:center;
+  border:2px solid #167fd1;border-radius:8px;
+  background:linear-gradient(180deg,#08468f,#053166);
+  color:#eef7ff;
+  font-size:clamp(11.5px,.98vw,15px);font-weight:900;
+  text-align:center;
+  box-shadow:0 2px 6px rgba(4,34,70,.18);
+}
+.master-head > div{
+  height:100%;display:grid;place-items:center;
+  border-right:1px solid rgba(165,216,255,.32);
+}
+.master-head > div:last-child{border-right:none}
+
+/* 선사별 카드 */
+.company-sections{
   flex:1 1 auto;min-height:0;
+  display:flex;flex-direction:column;gap:6px;
+  overflow:hidden;
+}
+.company-card{
+  flex:0 0 auto; /* 억지 늘어남 방지 -> TV 1·2·3 행 높이 통일 */
   display:flex;flex-direction:column;
-  border:2px solid #167fd1;border-radius:10px;overflow:hidden;
-  background:#eef7ff;
-  box-shadow:0 2px 7px rgba(7,52,96,.16);
+  border:1.5px solid #2b89d4;border-radius:9px;overflow:hidden;
+  background:#f8fcff;
+  box-shadow:0 2px 6px rgba(7,52,96,.12);
 }
 .company-heading{
-  flex:0 0 28px;
+  flex:0 0 27px;
   display:flex;align-items:center;justify-content:space-between;
   padding:0 12px;
-  background:linear-gradient(90deg,#043474 0%,#095ab5 50%,#043474 100%);
-  color:#fff;border-bottom:1px solid #1d86d6;
+  background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
+  color:#053166;border-bottom:1.5px solid #8bc1ea;
 }
 .company-brand{display:flex;align-items:center;gap:8px;min-width:0}
-.company-badge{
-  width:32px;height:19px;border-radius:999px;flex:0 0 32px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,#2bc4ff,#0665c7);
-  border:1px solid rgba(215,244,255,.7);
-  color:#fff;font-size:12px;font-weight:900;line-height:1;
+.company-dot{
+  width:8px;height:14px;border-radius:3px;
+  background:linear-gradient(180deg,#0b72d4,#043a78);
+  flex:0 0 8px;
 }
-.company-name{font-size:clamp(14px,1.25vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-name{font-size:clamp(13.5px,1.18vw,18px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .company-count{
-  padding:1px 10px;border-radius:999px;
-  background:rgba(255,255,255,.16);border:1px solid rgba(190,234,255,.65);
-  color:#fff;font-size:clamp(12px,1.05vw,16px);font-weight:900;
+  padding:1px 9px;border-radius:999px;
+  background:#0a5eb5;color:#fff;
+  font-size:clamp(11px,.92vw,14px);font-weight:900;
+  font-variant-numeric:tabular-nums;
 }
+.company-badge{
+  padding:1px 8px;border-radius:999px;
+  font-size:clamp(10.5px,.86vw,13px);font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+.company-badge.ctrl{background:#ffe1e5;color:#b81028;border:1px solid #f29ea9}
+.company-badge.stop{background:#def7e0;color:#146c2a;border:1px solid #96dba2}
 
-.ship-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+.ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .ship-table col:nth-child(1){width:19%}
 .ship-table col:nth-child(2){width:19%}
 .ship-table col:nth-child(3){width:14%}
 .ship-table col:nth-child(4){width:14%}
-.ship-table col:nth-child(5){width:15%}
-.ship-table col:nth-child(6){width:19%}
-.ship-table thead th{
-  height:21px;
-  background:linear-gradient(180deg,#dfeffc,#b5dcf8);
-  color:#062e5b;border:1px solid #90c1e6;
-  font-size:clamp(11px,.92vw,14px);font-weight:900;text-align:center;padding:0 4px;
-}
+.ship-table col:nth-child(5){width:14%}
+.ship-table col:nth-child(6){width:20%}
+
+.ship-table tbody tr{height:var(--row-h)}
 .ship-table tbody td{
-  padding:0 6px;text-align:center;
-  border:1px solid #abd2ef;background:#f8fcff;color:#092f5c;
+  padding:0 8px;text-align:center;
+  border-top:1px solid #cfe3f5;
+  border-right:1px solid #d9eaf7;
+  background:#ffffff;color:#0a305c;
   font-size:clamp(11px,.95vw,14.5px);font-weight:800;
+  font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody tr.control-row td{background:#ffdce1;color:#8c0d22}
-.ship-table tbody tr.stopped-row td{background:#dcf6d8;color:#125925}
+.ship-table tbody td:last-child{border-right:none}
+.ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
 .ship-name{font-size:clamp(11.5px,1.02vw,15.5px)!important;font-weight:900!important}
 
+/* 상태 강조: 좌측 인디케이터 + 은은한 배경 + 칩 */
+.ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
+.ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
+.ship-table tbody tr.stopped-row td{background:#f1fbf2;color:#125925}
+.ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 5px 0 0 var(--green)}
+.ship-table tbody tr.normal-row td:first-child{box-shadow:inset 5px 0 0 #0a78ed}
+
 .status-pill{
-  display:inline-block;min-width:84px;max-width:95%;
-  padding:1px 10px;border-radius:999px;
+  display:inline-block;min-width:74px;max-width:95%;
+  padding:2px 9px;border-radius:999px;
   background:#0a78ed;color:#fff;
-  font-size:clamp(10px,.86vw,12.5px);font-weight:900;line-height:1.25;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(10px,.84vw,12.5px);font-weight:900;line-height:1.25;
+  white-space:nowrap;vertical-align:middle;
 }
 .control-row .status-pill{background:var(--red);color:#fff}
 .stopped-row .status-pill{background:var(--green);color:#fff}
-.status-reason{font-size:.78em;font-weight:800;margin-left:5px}
+.status-reason{font-size:.82em;font-weight:800;margin-left:6px;vertical-align:middle}
 
 /* 하단 기상특보 바 */
 .footer{
@@ -248,8 +279,8 @@ html,body{
         <div class="summary-label">관리 선박</div>
       </div>
       <div class="summary-value">
-        <span class="summary-sub">26항로</span>
-        <span class="summary-number" id="managedCount">38</span><span class="summary-unit">척</span>
+        <span class="summary-sub">표시</span>
+        <span class="summary-number" id="managedCount">31</span><span class="summary-unit">척</span>
       </div>
     </div>
     <div class="summary-card">
@@ -268,13 +299,19 @@ html,body{
     </div>
   </section>
 
-  <div class="section-title">
-    <h2>선사별 여객선 운항 현황</h2>
-    <span id="shipUpdate">운항정보 연결 중</span>
-  </div>
-  <section class="company-sections" id="companySections">
-    <div class="company-card"><div class="company-heading">운항정보 불러오는 중...</div></div>
-  </section>
+  <main class="board-body">
+    <div class="master-head">
+      <div>선박명</div>
+      <div>면허항로</div>
+      <div>진수일자</div>
+      <div>총톤수</div>
+      <div>여객정원</div>
+      <div>운항상태 · 사유</div>
+    </div>
+    <section class="company-sections" id="companySections">
+      <div class="company-card"><div class="company-heading">운항정보 불러오는 중...</div></div>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="weather-title">◀ 기상특보 현황</div>
@@ -298,6 +335,17 @@ const TV_GROUPS = {
   3: ["㈜해광운수", "서진도농협", "(유)해진해운", "(합)대흥", "비금농협", "도초농협", "에이치엘해운"]
 };
 
+// 제외할 선박 목록 (공백·특수문자 무시 비교)
+const EXCLUDED_SHIPS = [
+  "해진고속카페리",
+  "가사페리",
+  "새섬두레",
+  "새섬관매",
+  "한림페리11호",
+  "섬사랑9호",
+  "산타모니카"
+];
+
 const WEATHER_TARGET_AREAS = [
   "전남북부서해앞바다", "전남중부서해앞바다", "전남남부서해앞바다",
   "서해남부북쪽안쪽먼바다", "서해남부남쪽안쪽먼바다", "남해서부서쪽먼바다"
@@ -320,6 +368,10 @@ function escapeHtml(v) {
 }
 function normalize(v) {
   return String(v ?? "").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
+}
+function isExcludedShip(name) {
+  const n = normalize(name);
+  return EXCLUDED_SHIPS.some(ex => n === normalize(ex) || n.includes(normalize(ex)));
 }
 function getValue(obj, keys, fallback="") {
   for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
@@ -346,12 +398,19 @@ function getStatusClass(status) {
   if (status === "비운항") return "stopped-row";
   return "normal-row";
 }
+function formatCell(val) {
+  const s = String(val ?? "").trim();
+  if (!s || s === "-") return { text:"-", cls:"empty-val" };
+  return { text:s, cls:"" };
+}
 
 function renderBoard() {
   const companies = TV_GROUPS[currentScreen];
   const uniqueShips = new Map();
   shipData.forEach(ship => {
-    const key = normalize(ship.company) + "|" + normalize(ship.name);
+    const shipName = getValue(ship, ["name","psnshp_nm"], "");
+    if (isExcludedShip(shipName)) return;
+    const key = normalize(ship.company) + "|" + normalize(shipName);
     if (!uniqueShips.has(key)) uniqueShips.set(key, ship);
     else {
       const oldStatus = classifyStatus(uniqueShips.get(key));
@@ -361,7 +420,7 @@ function renderBoard() {
   });
 
   const allShips = Array.from(uniqueShips.values());
-  document.getElementById("managedCount").textContent = allShips.length || 38;
+  document.getElementById("managedCount").textContent = allShips.length || 0;
   document.getElementById("controlCount").textContent = allShips.filter(s => classifyStatus(s) === "운항통제").length;
   document.getElementById("stoppedCount").textContent = allShips.filter(s => classifyStatus(s) === "비운항").length;
 
@@ -377,34 +436,40 @@ function renderBoard() {
   companies.forEach(company => {
     const companyShips = displayShips.filter(s => normalize(s.company) === normalize(company));
     if (!companyShips.length) return;
+    const ctrlCnt = companyShips.filter(s => classifyStatus(s) === "운항통제").length;
+    const stopCnt = companyShips.filter(s => classifyStatus(s) === "비운항").length;
     html += `
       <article class="company-card">
         <div class="company-heading">
-          <div class="company-brand"><span class="company-badge">~</span><span class="company-name">${escapeHtml(companyShortNames[company] || company)}</span></div>
-          <span class="company-count">${companyShips.length}척</span>
+          <div class="company-brand">
+            <span class="company-dot"></span>
+            <span class="company-name">${escapeHtml(companyShortNames[company] || company)}</span>
+          </div>
+          <div class="company-meta">
+            ${ctrlCnt ? `<span class="company-badge ctrl">통제 ${ctrlCnt}</span>` : ""}
+            ${stopCnt ? `<span class="company-badge stop">비운항 ${stopCnt}</span>` : ""}
+            <span class="company-count">${companyShips.length}척</span>
+          </div>
         </div>
         <table class="ship-table">
           <colgroup><col><col><col><col><col><col></colgroup>
-          <thead><tr>
-            <th>선박명</th><th>면허항로</th><th>진수일자</th><th>총톤수</th><th>여객정원</th><th>운항상태 · 사유</th>
-          </tr></thead>
           <tbody>
             ${companyShips.map(ship => {
               const status = classifyStatus(ship);
               const rowClass = getStatusClass(status);
               const name = getValue(ship,["name","psnshp_nm"],"-");
-              const route = getValue(ship,["route","license_route","lcns_seawy_nm"],"-");
-              const launch = getValue(ship,["launch","launch_date","jinsudate"],"-");
-              const tonnage = getValue(ship,["tonnage","total_tonnage"],"-");
-              const capacity = getValue(ship,["capacity","passenger_capacity"],"-");
+              const route = formatCell(getValue(ship,["route","license_route","lcns_seawy_nm"],"-"));
+              const launch = formatCell(getValue(ship,["launch","launch_date","jinsudate"],"-"));
+              const tonnage = formatCell(getValue(ship,["tonnage","total_tonnage"],"-"));
+              const capacity = formatCell(getValue(ship,["capacity","passenger_capacity"],"-"));
               const reason = getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
               const statusLabel = status === "운항 중" ? "정상운항" : status;
               return `<tr class="${rowClass}">
                 <td class="ship-name">${escapeHtml(name)}</td>
-                <td>${escapeHtml(route || "-")}</td>
-                <td>${escapeHtml(launch || "-")}</td>
-                <td>${escapeHtml(tonnage || "-")}</td>
-                <td>${escapeHtml(capacity || "-")}</td>
+                <td class="${route.cls}">${escapeHtml(route.text)}</td>
+                <td class="${launch.cls}">${escapeHtml(launch.text)}</td>
+                <td class="${tonnage.cls}">${escapeHtml(tonnage.text)}</td>
+                <td class="${capacity.cls}">${escapeHtml(capacity.text)}</td>
                 <td><span class="status-pill">${escapeHtml(statusLabel)}</span>${reason ? `<span class="status-reason">${escapeHtml(reason)}</span>` : ""}</td>
               </tr>`;
             }).join("")}
