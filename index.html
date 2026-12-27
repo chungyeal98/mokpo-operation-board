@@ -7,435 +7,61 @@
 <title>목포운항관리센터 여객선 운항 현황판</title>
 
 <style>
-:root {
-  --bg:#06172d;
-  --panel:#0b2745;
-  --panel2:#102f50;
-  --line:#294b6d;
-  --text:#f4f8ff;
-  --muted:#a9bdd2;
-  --green:rgba(181,232,90,.19);
-  --pink:rgba(240,68,96,.20);
-}
-
-* {
-  box-sizing:border-box;
-}
-
-html,body {
-  margin:0;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  background:var(--bg);
-  color:var(--text);
-  font-family:"Malgun Gothic","맑은 고딕",sans-serif;
-}
-
-body {
-  background:
-    linear-gradient(rgba(4,19,39,.92),rgba(4,19,39,.96)),
-    url("mokpo-harbor.jpg") center/cover fixed;
-}
-
-.board {
-  width:100%;
-  height:100vh;
-  min-height:600px;
-  padding:15px 22px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-
-/* 상단 */
-
-.header {
-  flex:0 0 82px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:12px 22px;
-  background:linear-gradient(110deg,#0a3157,#09213e);
-  border:1px solid var(--line);
-  border-radius:10px;
-}
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:15px;
-}
-
-.brand-mark {
-  width:53px;
-  height:53px;
-  border-radius:10px;
-  background:linear-gradient(145deg,#1d83d4,#0c477e);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:27px;
-  font-weight:900;
-}
-
-.brand-title {
-  font-size:25px;
-  font-weight:900;
-  letter-spacing:-1px;
-}
-
-.brand-subtitle {
-  margin-top:4px;
-  font-size:11px;
-  color:#a9c7e4;
-  letter-spacing:2px;
-}
-
-.header-right {
-  display:flex;
-  align-items:center;
-  gap:22px;
-}
-
-.header-info {
-  text-align:right;
-}
-
-.date {
-  font-size:14px;
-  font-weight:700;
-}
-
-.clock {
-  margin-top:4px;
-  font-size:24px;
-  font-weight:900;
-  font-variant-numeric:tabular-nums;
-}
-
-.screen-label {
-  min-width:83px;
-  text-align:center;
-  padding:11px 15px;
-  background:#155b96;
-  border:1px solid #438bc5;
-  border-radius:8px;
-  font-size:18px;
-  font-weight:900;
-}
-
-/* 요약 카드 */
-
-.summary {
-  flex:0 0 86px;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-}
-
-.summary-card {
-  padding:12px 20px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:linear-gradient(135deg,#0d2b4b,#0a203b);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-
-.summary-label {
-  color:#b7cce0;
-  font-size:16px;
-  font-weight:700;
-}
-
-.summary-number {
-  font-size:35px;
-  font-weight:900;
-  font-variant-numeric:tabular-nums;
-}
-
-.summary-number.control {
-  color:#ff8295;
-}
-
-.summary-number.stopped {
-  color:#b5e85a;
-}
-
-.management-values {
-  display:flex;
-  align-items:baseline;
-  gap:17px;
-  white-space:nowrap;
-}
-
-.management-values span {
-  color:#ffffff;
-  font-size:30px;
-  font-weight:900;
-}
-
-/* 선박 목록 */
-
-.section-title {
-  flex:0 0 27px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:0 3px;
-}
-
-.section-title h2 {
-  margin:0;
-  font-size:19px;
-  font-weight:900;
-}
-
-.section-title span {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.table-wrap {
-  flex:1 1 auto;
-  min-height:0;
-  overflow:hidden;
-  background:rgba(8,31,55,.94);
-  border:1px solid var(--line);
-  border-radius:10px;
-}
-
-table {
-  width:100%;
-  height:auto;
-  border-collapse:collapse;
-  table-layout:fixed;
-}
-
-thead th {
-  height:39px;
-  background:#123b60;
-  color:#d9eaff;
-  font-size:14px;
-  font-weight:900;
-  border-bottom:1px solid #3b6285;
-}
-
-tbody td {
-  height:32px;
-  padding:4px 7px;
-  text-align:center;
-  font-size:13px;
-  font-weight:700;
-  border-bottom:1px solid rgba(66,105,140,.28);
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  transition:background-color .25s ease;
-}
-
-tbody tr.normal-row td {
-  background:rgba(10,35,61,.62);
-}
-
-tbody tr.control-row td {
-  background:var(--pink);
-}
-
-tbody tr.stopped-row td {
-  background:var(--green);
-}
-
-tbody tr.normal-row td:first-child {
-  border-left:3px solid transparent;
-}
-
-tbody tr.control-row td:first-child {
-  border-left:3px solid #f04460;
-}
-
-tbody tr.stopped-row td:first-child {
-  border-left:3px solid #b5e85a;
-}
-
-tbody tr.company-start td {
-  border-top:1px solid #42698c;
-}
-
-.company-cell {
-  color:#a9d9ff;
-  font-weight:900;
-  background:rgba(18,59,96,.65);
-  font-size:12px;
-}
-
-.ship-name {
-  font-size:14px;
-  font-weight:900;
-}
-
-.route {
-  color:#d3e5f7;
-}
-
-.status-cell {
-  font-weight:900;
-}
-
-.control-row .status-cell {
-  color:#ffd9df;
-}
-
-.stopped-row .status-cell {
-  color:#e5ffb7;
-}
-
-.normal-row .status-cell {
-  color:#9ed8ff;
-}
-
-.status-reason {
-  font-size:11px;
-  font-weight:700;
-}
-
-.empty {
-  color:#aabbd0;
-  padding:20px;
-}
-
-/* 기상특보 */
-
-.footer {
-  flex:0 0 91px;
-  min-height:91px;
-  display:flex;
-  align-items:center;
-  gap:17px;
-  padding:10px 17px;
-  background:#0b2745;
-  border:1px solid var(--line);
-  border-radius:9px;
-  overflow:hidden;
-}
-
-.weather-title {
-  flex:0 0 120px;
-  font-size:16px;
-  font-weight:900;
-  color:#d7eaff;
-  border-right:1px solid #34516d;
-  padding-right:12px;
-}
-
-.weather-slider {
-  flex:1;
-  height:64px;
-  overflow:hidden;
-  position:relative;
-}
-
-.weather-track {
-  width:100%;
-  transition:transform .65s ease-in-out;
-  will-change:transform;
-}
-
-.weather-slide {
-  height:64px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:7px;
-  padding:0 10px;
-}
-
-.weather-top {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-
-.weather-area {
-  font-size:16px;
-  font-weight:900;
-  color:#ffffff;
-}
-
-.weather-type {
-  color:#ffd18a;
-  font-size:13px;
-  font-weight:900;
-  white-space:nowrap;
-}
-
-.weather-times {
-  display:flex;
-  gap:20px;
-  color:#c2d6e9;
-  font-size:12px;
-  font-weight:700;
-}
-
-.weather-times strong {
-  color:#ffd18a;
-  margin-right:4px;
-}
-
-.weather-empty {
-  height:64px;
-  display:flex;
-  align-items:center;
-  color:#a9bdd2;
-  font-size:14px;
-}
-
-.weather-count {
-  flex:0 0 55px;
-  text-align:center;
-  color:#a9bdd2;
-  font-size:12px;
-  font-variant-numeric:tabular-nums;
-}
-
-.weather-count strong {
-  color:#ffffff;
-  font-size:16px;
-}
-
-/* 화면 크기 */
-
-@media(max-height:800px) {
-  .board {
-    padding:10px 16px;
-    gap:8px;
-  }
-
-  .header {
-    flex-basis:70px;
-  }
-
-  .summary {
-    flex-basis:72px;
-  }
-
-  .footer {
-    flex-basis:80px;
-    min-height:80px;
-  }
-
-  tbody td {
-    height:27px;
-    font-size:12px;
-  }
-
-  thead th {
-    height:34px;
-  }
-}
+:root{--navy:#06264b;--navy2:#0b3d70;--blue:#0878d8;--sky:#b9e3ff;--line:#80b9e8;--ink:#082b55;--muted:#52718e;--red:#e51d3c;--green:#13a64b;--yellow:#ffd21e}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;color:var(--ink);background:#d8edff}
+body{background:radial-gradient(ellipse at 50% 0%,#eaf7ff 0%,#c8e5fa 55%,#9fc9eb 100%)}
+.board{width:100%;height:100dvh;min-height:560px;padding:10px 14px 8px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.header{flex:0 0 clamp(76px,9.5vh,104px);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 16px;background:linear-gradient(90deg,rgba(3,30,68,.98) 0%,rgba(5,49,94,.92) 47%,rgba(3,32,69,.40) 100%),url("https://upload.wikimedia.org/wikipedia/commons/a/a4/Mokpo_Bridge01_night_scene_2015-04-27%282%29.jpg") center 47%/cover no-repeat;border:2px solid #168ee5;border-radius:12px;box-shadow:0 3px 10px #164b7733;color:white;min-width:0}
+.brand{display:flex;align-items:center;gap:17px;min-width:0}
+.brand-logo{display:block;width:210px;max-width:22vw;height:auto;max-height:72px;object-fit:contain;background:#fff;padding:4px 7px;border-radius:4px}
+.brand-divider{height:52px;width:2px;background:#c7eaff;opacity:.9;flex:0 0 2px}
+.brand-title{font-size:clamp(23px,2.2vw,39px);font-weight:900;letter-spacing:-1.7px;white-space:nowrap;text-shadow:0 2px 5px #00152f}
+.header-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.header-info{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid #1799f2;border-radius:11px;background:#042b58c9;box-shadow:inset 0 0 0 1px #ffffff14}
+.clock-icon{font-size:25px;line-height:1}
+.date-clock{font-size:clamp(12px,1.05vw,17px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.date{font-size:.78em;color:#d7ecff;margin-bottom:3px}
+.refresh-label{font-size:12px;font-weight:800;white-space:nowrap;color:#eaf7ff;border-left:1px solid #5d9dcc;padding-left:11px}
+.screen-label{padding:9px 12px;border:1px solid #77caff;border-radius:9px;background:#0b65b8;font-size:16px;font-weight:900;white-space:nowrap}
+.summary{flex:0 0 clamp(76px,10.5vh,112px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:57%;margin-top:-1px;position:relative;z-index:1}
+.summary-card{padding:8px 17px;border:2px solid #168ee5;border-radius:11px;background:linear-gradient(135deg,#06366e,#05234f);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 3px 8px #073c6d30}
+.summary-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center}.summary-icon svg{width:100%;height:100%;display:block}.summary-label{font-size:clamp(14px,1.25vw,21px);font-weight:900;white-space:nowrap}
+.summary-value{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.summary-number{font-size:clamp(31px,3.2vw,53px);line-height:1;font-weight:1000;font-variant-numeric:tabular-nums;color:#ffda19}
+.summary-number.control{color:#ff394e}.summary-number.stopped{color:#80ef75}
+.summary-unit{font-size:clamp(14px,1.3vw,22px);font-weight:900}
+.section-title{display:flex;align-items:center;justify-content:space-between;padding:0 4px;color:#06335f;min-height:20px;flex:0 0 20px}
+.section-title h2{font-size:clamp(14px,1.15vw,19px);font-weight:1000;margin:0}
+.section-title span{font-size:11px;color:#456b8c;font-weight:700}
+.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.company-card{flex:0 0 auto;min-height:0;border:2px solid #1685d8;border-radius:12px;overflow:hidden;background:#eff8ff;box-shadow:0 2px 6px #0b477522}
+.company-heading{height:clamp(26px,3.2vh,35px);display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 13px;background:linear-gradient(90deg,#9edaff,#c6eaff 55%,#a6dcff);color:#062e5a;border-bottom:1px solid #4da7e5}
+.company-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.company-wave{width:34px;height:22px;display:grid;place-items:center;color:#0876d4;font-size:28px;font-weight:1000;line-height:1;flex:0 0 34px}
+.company-name{font-size:clamp(15px,1.45vw,23px);font-weight:1000;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-count{min-width:58px;text-align:center;padding:2px 11px;border-radius:18px;background:#075ab4;color:#fff;font-size:clamp(14px,1.35vw,22px);font-weight:1000;line-height:1.25;box-shadow:inset 0 1px 3px #ffffff40}
+.company-card:nth-child(even) .company-count{background:#0b4b98}
+.ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.ship-table col:nth-child(1){width:20%}.ship-table col:nth-child(2){width:19%}.ship-table col:nth-child(3){width:14%}.ship-table col:nth-child(4){width:14%}.ship-table col:nth-child(5){width:14%}.ship-table col:nth-child(6){width:19%}
+.ship-table thead th{height:clamp(22px,2.7vh,29px);background:#c8e9ff;color:#073a70;border:1px solid #7dbbe9;font-size:clamp(11px,.98vw,16px);font-weight:1000;text-align:center;padding:2px 5px}
+.ship-table tbody td{height:clamp(20px,2.65vh,28px);padding:1px 6px;text-align:center;border:1px solid #a8d0ef;background:#f8fcff;color:#092f5c;font-size:clamp(11px,1vw,16px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ship-table tbody tr.control-row td{background:#ffe0e4;color:#8e1023}
+.ship-table tbody tr.stopped-row td{background:#e1f7dc;color:#155b28}
+.ship-name{font-size:clamp(12px,1.1vw,17px)!important;font-weight:1000!important}
+.status-pill{display:inline-block;min-width:92px;max-width:96%;padding:2px 10px;border-radius:20px;background:#0878ed;color:white;font-size:clamp(10px,.95vw,15px);font-weight:1000;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.control-row .status-pill{background:#e21b37;color:#fff}.stopped-row .status-pill{background:#0ca54a;color:#fff}
+.status-reason{font-size:.78em;font-weight:800;display:inline;margin-left:5px}
+.empty-row td{height:28px!important;color:#52718e!important;background:#f4faff!important}
+.footer{flex:0 0 clamp(55px,7vh,74px);display:flex;align-items:center;gap:13px;padding:7px 14px;background:linear-gradient(100deg,#063b79,#07559b 65%,#06376f);border:2px solid #087bce;border-radius:10px;color:#fff;overflow:hidden;box-shadow:0 2px 8px #073c6d30}
+.weather-title{flex:0 0 auto;font-size:clamp(14px,1.25vw,20px);font-weight:1000;white-space:nowrap;padding-right:14px;border-right:1px solid #8bc9f3}
+.weather-slider{flex:1;min-width:0;height:100%;overflow:hidden;position:relative}
+.weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
+.weather-slide{height:clamp(40px,5.4vh,58px);display:flex;align-items:center;gap:15px;padding:0 8px;white-space:nowrap;overflow:hidden}
+.weather-top{display:contents}.weather-area{font-size:clamp(13px,1.25vw,19px);font-weight:1000;overflow:hidden;text-overflow:ellipsis}.weather-type{font-size:clamp(12px,1.1vw,17px);font-weight:1000;color:#ffdf32;background:#07316a;padding:5px 12px;border-radius:18px;flex:0 0 auto}.weather-times{display:flex;gap:18px;color:#e2f2ff;font-size:clamp(11px,.95vw,15px);font-weight:800;overflow:hidden}.weather-times strong{color:#ffdf32;margin-right:5px}.weather-empty{height:100%;display:flex;align-items:center;color:#e4f3ff;font-size:14px;font-weight:800}
+.footer-slogan{flex:0 0 auto;font-size:clamp(13px,1.15vw,19px);font-weight:1000;font-style:italic;white-space:nowrap;color:#e9f6ff;padding-left:8px}.weather-count{flex:0 0 50px;text-align:center;color:#d0eaff;font-size:12px;font-variant-numeric:tabular-nums}.weather-count strong{color:#fff;font-size:17px}
+@media(max-height:850px){.board{padding:7px 10px 6px;gap:5px}.header{flex-basis:72px}.summary{flex-basis:74px}.company-sections{gap:3px}.company-heading{height:25px}.ship-table thead th{height:21px}.ship-table tbody td{height:20px}.footer{flex-basis:48px}.weather-slide{height:36px}}
+@media(max-width:1100px){.footer-slogan{display:none}.brand-logo{width:155px}.brand-title{font-size:23px}.summary{max-width:70%}.header-info{padding:7px}.screen-label{font-size:13px}}
 </style>
 </head>
 
@@ -445,89 +71,47 @@ tbody tr.company-start td {
 
   <header class="header">
     <div class="brand">
-      <div class="brand-mark">海</div>
-      <div>
-        <div class="brand-title">목포운항관리센터</div>
-        <div class="brand-subtitle">
-          PASSENGER SHIP OPERATION CONTROL
-        </div>
-      </div>
+      <img class="brand-logo" src="komsa-logo.webp" alt="한국해양교통안전공단 KOMSA 로고">
+      <div class="brand-divider"></div>
+      <div class="brand-title">목포운항관리센터 여객선 운항 현황판</div>
     </div>
-
     <div class="header-right">
       <div class="header-info">
-        <div class="date" id="todayDate">날짜 확인 중</div>
-        <div class="clock" id="clock">00:00:00</div>
+        <div class="clock-icon">◷</div>
+        <div class="date-clock">
+          <div class="date" id="todayDate">날짜 확인 중</div>
+          <div id="clock">00:00:00</div>
+        </div>
+        <div class="refresh-label">⟳ 5분마다 자동갱신</div>
       </div>
       <div class="screen-label" id="screenLabel">TV 1</div>
     </div>
   </header>
 
   <section class="summary">
-
     <div class="summary-card">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
       <div class="summary-label">관리 선박</div>
-      <div class="management-values">
-        <span>26항로</span>
-        <span>38척</span>
-      </div>
+      <div class="summary-value"><span class="summary-number" id="managedCount">38</span><span class="summary-unit">척</span></div>
     </div>
-
     <div class="summary-card">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 54H4z" fill="#f12a40"/><path d="M32 20v17" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="45" r="3.5" fill="#fff"/></svg></div>
       <div class="summary-label">운항통제</div>
-      <div>
-        <span class="summary-number control" id="controlCount">0</span>
-        <span>척</span>
-      </div>
+      <div class="summary-value"><span class="summary-number control" id="controlCount">0</span><span class="summary-unit">척</span></div>
     </div>
-
     <div class="summary-card">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M23 19v26M41 19v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
       <div class="summary-label">비운항</div>
-      <div>
-        <span class="summary-number stopped" id="stoppedCount">0</span>
-        <span>척</span>
-      </div>
+      <div class="summary-value"><span class="summary-number stopped" id="stoppedCount">0</span><span class="summary-unit">척</span></div>
     </div>
-
   </section>
 
   <div class="section-title">
-    <h2>여객선 운항 현황</h2>
+    <h2>선사별 여객선 운항 현황</h2>
     <span id="shipUpdate">운항정보 연결 중</span>
   </div>
-
-  <section class="table-wrap">
-    <table>
-      <colgroup>
-        <col style="width:15%">
-        <col style="width:16%">
-        <col style="width:19%">
-        <col style="width:12%">
-        <col style="width:12%">
-        <col style="width:12%">
-        <col style="width:14%">
-      </colgroup>
-
-      <thead>
-        <tr>
-          <th>선사</th>
-          <th>선박명</th>
-          <th>면허항로</th>
-          <th>진수일자</th>
-          <th>총톤수</th>
-          <th>여객정원</th>
-          <th>운항상태 · 사유</th>
-        </tr>
-      </thead>
-
-      <tbody id="shipList">
-        <tr>
-          <td colspan="7" class="empty">
-            운항정보를 불러오는 중입니다.
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <section class="company-sections" id="companySections">
+    <div class="company-card"><div class="company-heading">운항정보 불러오는 중...</div></div>
   </section>
 
   <footer class="footer">
@@ -547,7 +131,7 @@ tbody tr.company-start td {
     <div class="weather-count" id="weatherCount">
       <strong>0</strong> / 0
     </div>
-
+    <div class="footer-slogan">안전한 바다, 행복한 국민</div>
   </footer>
 
 </div>
@@ -725,128 +309,89 @@ function getStatusClass(status) {
 
 function renderBoard() {
   const companies = TV_GROUPS[currentScreen];
-
-  const ships = shipData.filter(ship =>
-    companies.some(company =>
-      normalize(company) === normalize(ship.company)
-    )
-  );
-
   const uniqueShips = new Map();
 
-  ships.forEach(ship => {
-    const key =
-      normalize(ship.company) + "|" +
-      normalize(ship.name);
-
-    // 같은 선박의 복수 항차는 한 척으로 표시
-    if (!uniqueShips.has(key)) {
-      uniqueShips.set(key,ship);
-    } else {
+  // Worker가 제공하는 38척 전체를 기준으로 선박별 1행만 표시
+  shipData.forEach(ship => {
+    const key = normalize(ship.company) + "|" + normalize(ship.name);
+    if (!uniqueShips.has(key)) uniqueShips.set(key, ship);
+    else {
       const oldShip = uniqueShips.get(key);
-
-      // 동일 선박에 여러 항차가 있을 때 통제 상태 우선
       const oldStatus = classifyStatus(oldShip);
       const newStatus = classifyStatus(ship);
-
-      if (
-        newStatus === "운항통제" ||
-        (newStatus === "비운항" && oldStatus === "운항 중")
-      ) {
-        uniqueShips.set(key,ship);
-      }
+      if (newStatus === "운항통제" || (newStatus === "비운항" && oldStatus === "운항 중")) uniqueShips.set(key, ship);
     }
   });
 
-  const displayShips = Array.from(uniqueShips.values());
+  const allShips = Array.from(uniqueShips.values());
+  const controlCount = allShips.filter(ship => classifyStatus(ship) === "운항통제").length;
+  const stoppedCount = allShips.filter(ship => classifyStatus(ship) === "비운항").length;
+  document.getElementById("managedCount").textContent = shipData.length || 38;
+  document.getElementById("controlCount").textContent = controlCount;
+  document.getElementById("stoppedCount").textContent = stoppedCount;
 
-  const controlCount = displayShips.filter(
-    ship => classifyStatus(ship) === "운항통제"
-  ).length;
-
-  const stoppedCount = displayShips.filter(
-    ship => classifyStatus(ship) === "비운항"
-  ).length;
-
-  document.getElementById("controlCount").textContent =
-    controlCount;
-
-  document.getElementById("stoppedCount").textContent =
-    stoppedCount;
-
-  const tbody = document.getElementById("shipList");
+  const displayShips = allShips.filter(ship => companies.some(company => normalize(company) === normalize(ship.company)));
+  const container = document.getElementById("companySections");
+  const companyShortNames = {
+    "씨월드고속훼리(주)":"씨월드고속훼리(주)",
+    "㈜남해고속":"남해고속",
+    "㈜동양훼리":"동양훼리",
+    "(유)신진해운":"신진해운",
+    "(재)신안교통재단":"신안교통재단",
+    "신안군":"신안군",
+    "(합)대흥":"대흥",
+    "비금농협":"비금농협",
+    "도초농협":"도초농협",
+    "㈜해광운수":"해광운수",
+    "(유)해진해운":"해진해운",
+    "에이치엘해운":"에이치엘해운",
+    "서진도농협":"서진도농협"
+  };
 
   let html = "";
-
   companies.forEach(company => {
-    const companyShips = displayShips.filter(ship =>
-      normalize(ship.company) === normalize(company)
-    );
-
+    const companyShips = displayShips.filter(ship => normalize(ship.company) === normalize(company));
     if (!companyShips.length) return;
-
-    companyShips.forEach((ship,index) => {
-      const status = classifyStatus(ship);
-      const rowClass = getStatusClass(status);
-
-      const name = getValue(ship,["name","psnshp_nm"],"-");
-      const route = getValue(ship,["route","lcns_seawy_nm"],"-");
-      const launch = getValue(ship,["launch","launch_date","jinsudate"],"-");
-      const tonnage = getValue(ship,["tonnage","total_tonnage"],"-");
-      const capacity = getValue(ship,["capacity","passenger_capacity"],"-");
-
-      const reason = getValue(
-        ship,
-        ["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],
-        ""
-      );
-
-      html += `
-        <tr class="${rowClass} ${index === 0 ? "company-start" : ""}">
-          <td class="company-cell">
-            ${index === 0 ? escapeHtml(company) : ""}
-          </td>
-
-          <td class="ship-name">
-            ${escapeHtml(name)}
-          </td>
-
-          <td class="route">
-            ${escapeHtml(route)}
-          </td>
-
-          <td>${escapeHtml(launch)}</td>
-
-          <td>${escapeHtml(tonnage)}</td>
-
-          <td>${escapeHtml(capacity)}</td>
-
-          <td class="status-cell">
-            <div>${escapeHtml(status)}</div>
-            ${
-              reason
-                ? `<div class="status-reason">${escapeHtml(reason)}</div>`
-                : ""
-            }
-          </td>
-        </tr>
-      `;
-    });
+    html += `
+      <article class="company-card">
+        <div class="company-heading">
+          <div class="company-brand"><span class="company-wave">≋</span><span class="company-name">${escapeHtml(companyShortNames[company] || company)}</span></div>
+          <span class="company-count">${companyShips.length}척</span>
+        </div>
+        <table class="ship-table">
+          <colgroup><col><col><col><col><col><col></colgroup>
+          <thead><tr>
+            <th>선박명</th><th>면허항로</th><th>진수일자</th><th>총톤수</th><th>여객정원</th><th>운항상태 · 사유</th>
+          </tr></thead>
+          <tbody>
+            ${companyShips.map(ship => {
+              const status = classifyStatus(ship);
+              const rowClass = getStatusClass(status);
+              const name = getValue(ship,["name","psnshp_nm"],"-");
+              const route = getValue(ship,["route","license_route","lcns_seawy_nm"],"-");
+              const launch = getValue(ship,["launch","launch_date","jinsudate"],"-");
+              const tonnage = getValue(ship,["tonnage","total_tonnage"],"-");
+              const capacity = getValue(ship,["capacity","passenger_capacity"],"-");
+              const reason = getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
+              const statusLabel = status === "운항 중" ? "정상운항" : status;
+              return `<tr class="${rowClass}">
+                <td class="ship-name">${escapeHtml(name)}</td>
+                <td>${escapeHtml(route || "-")}</td>
+                <td>${escapeHtml(launch || "-")}</td>
+                <td>${escapeHtml(tonnage || "-")}</td>
+                <td>${escapeHtml(capacity || "-")}</td>
+                <td><span class="status-pill">${escapeHtml(statusLabel)}</span>${reason ? `<span class="status-reason">${escapeHtml(reason)}</span>` : ""}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </article>`;
   });
 
-  if (!html) {
-    html = `
-      <tr>
-        <td colspan="7" class="empty">
-          표시할 선박정보가 없습니다.
-        </td>
-      </tr>
-    `;
-  }
-
-  // 데이터가 바뀐 경우에만 화면 변경
-  if (tbody.innerHTML !== html) {
-    tbody.innerHTML = html;
+  if (!html) html = '<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
+  if (container.dataset.snapshot !== html) {
+    container.innerHTML = html;
+    container.dataset.snapshot = html;
   }
 }
 
@@ -949,12 +494,12 @@ function getWeatherDetails(area) {
         text:getValue(item,["text","title","name","warning"],"풍랑특보"),
         announce:getValue(
           item,
-          ["announce_time","announceTime","tm_fc","발표시각"],
+          ["announce_time","announceTime","announce","status_time","tm_fc","발표시각"],
           ""
         ),
         start:getValue(
           item,
-          ["start_time","startTime","tm_ef","발효시각"],
+          ["start_time","startTime","start","effective_time","tm_ef","발효시각"],
           ""
         )
       });
@@ -1202,5 +747,6 @@ setInterval(() => {
 
 </script>
 
+<!-- Background photo: Mokpo Bridge night scene by Mar del Este, Wikimedia Commons, CC BY-SA 4.0. Modified by cropping/overlay in CSS. -->
 </body>
 </html>
