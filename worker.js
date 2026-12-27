@@ -7,6 +7,9 @@ const KMA_API_URL =
 const KMA_HISTORY_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnCd";
 
+const KMA_MSG_API_URL =
+  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
+
 let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
 
@@ -393,7 +396,7 @@ function normalizeWeatherText(value) {
 
 function formatKmaDateTime(value) {
   const raw = String(value || "").trim();
-  if (!raw) return "";
+  if (!raw || raw === "0") return "";
   let m = raw.match(/(\d{4})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?\s*(\d{1,2})\s*시?\s*(\d{1,2})?\s*분?/);
   if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5]||"00").padStart(2,"0")}`;
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
@@ -401,6 +404,12 @@ function formatKmaDateTime(value) {
   m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
   if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5]).padStart(2,"0")}`;
   return "";
+}
+
+function formatShortReleaseDateTime(formatted) {
+  const m = String(formatted || "").match(/^\d{4}\.(\d{2}\.\d{2})\s+(\d{2}:\d{2})$/);
+  if (!m) return formatted || "";
+  return `${m[1]} ${m[2]} 해제 예정`;
 }
 
 function findDateTime(value) {
@@ -425,10 +434,10 @@ function extractReleaseNotice(text) {
   if (!normalized) return "";
   const lines = normalized.split(/\n/);
   for (const line of lines) {
-    const cleaned = line.replace(/^[\sㅇ•·\-*※]+/, "");
+    const cleaned = line.replace(/^[\sㅇ•·\-*※o]+/i, "");
     const m = cleaned.match(/해제\s*(?:예고|예정)\s*[:：]?\s*([^\n]+)/i);
     if (m && m[1]) {
-      return m[1].replace(/\s+/g, " ").trim().slice(0, 60);
+      return m[1].replace(/\s+/g, " ").trim().slice(0, 80);
     }
   }
   return "";
@@ -471,6 +480,23 @@ function getKoreaDateTimeDigits() {
   return `${parts.year}${parts.month}${parts.day}${parts.hour}${parts.minute}`;
 }
 
+function mapWarningRow(item) {
+  return {
+    title: item.t1 || item.title || "",
+    affected_area: item.t2 || "",
+    effective_time: item.t3 || "",
+    content: item.t4 || item.content || "",
+    status_time: item.t5 || "",
+    current_status: item.t6 || "",
+    preliminary_status: item.t7 || "",
+    other: item.other || "",
+    tmFc: item.tmFc || item.tm_fc || item.TM_FC || "",
+    tmEf: item.tmEf || item.tm_ef || item.TM_EF || "",
+    tmEd: item.tmEd || item.tm_ed || item.TM_ED || "",
+    raw: item
+  };
+}
+
 async function fetchKmaStatus(env) {
   const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
@@ -485,22 +511,47 @@ async function fetchKmaStatus(env) {
   return {
     updated_at: new Date().toISOString(),
     total_count: Number(payload?.response?.body?.totalCount || rows.length),
-    warnings: rows.map(item => ({
-      title: item.t1 || item.title || "",
-      affected_area: item.t2 || "",
-      effective_time: item.t3 || "",
-      content: item.t4 || "",
-      status_time: item.t5 || "",
-      current_status: item.t6 || "",
-      preliminary_status: item.t7 || "",
-      other: item.other || "",
-      tmFc: item.tmFc || item.tm_fc || item.TM_FC || "",
-      tmEf: item.tmEf || item.tm_ef || item.TM_EF || "",
-      tmEd: item.tmEd || item.tm_ed || item.TM_ED || "",
-      raw: item
-    })),
+    warnings: rows.map(mapWarningRow),
     raw: payload
   };
+}
+
+async function fetchKmaWarningMessages(env) {
+  const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
+  if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
+  const fromDate = getDateDaysAgo(6);
+  const toDate = koreaDate();
+  const apiUrl = new URL(KMA_MSG_API_URL);
+  apiUrl.searchParams.set("serviceKey", serviceKey);
+  apiUrl.searchParams.set("pageNo", "1");
+  apiUrl.searchParams.set("numOfRows", "100");
+  apiUrl.searchParams.set("dataType", "JSON");
+  apiUrl.searchParams.set("fromTmFc", fromDate);
+  apiUrl.searchParams.set("toTmFc", toDate);
+  apiUrl.searchParams.set("stnId", "108");
+
+  try {
+    const payload = await callExternalApi(apiUrl.toString());
+    const rows = rowsFromPayload(payload);
+    return {
+      ok: true,
+      from_date: fromDate,
+      to_date: toDate,
+      total_count: Number(payload?.response?.body?.totalCount || rows.length),
+      messages: rows.map(mapWarningRow),
+      raw: payload
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error.message,
+      from_date: fromDate,
+      to_date: toDate,
+      total_count: 0,
+      messages: [],
+      raw: null
+    };
+  }
 }
 
 async function fetchKmaWarningHistory(env) {
@@ -538,12 +589,24 @@ async function fetchKmaWeather(env, requestUrl) {
   if (weatherCache.data && Date.now() < weatherCache.expires && !requestUrl.searchParams.has("refresh")) {
     return weatherCache.data;
   }
-  const [status, history] = await Promise.all([fetchKmaStatus(env), fetchKmaWarningHistory(env)]);
+  const [status, history, messages] = await Promise.all([
+    fetchKmaStatus(env),
+    fetchKmaWarningHistory(env),
+    fetchKmaWarningMessages(env)
+  ]);
   const result = {
     success: true,
     updated_at: new Date().toISOString(),
     total_count: status.total_count,
     warnings: status.warnings,
+    warning_messages: messages.messages,
+    warning_message_info: {
+      ok: messages.ok,
+      error: messages.error || "",
+      from_date: messages.from_date,
+      to_date: messages.to_date,
+      total_count: messages.total_count
+    },
     warning_history: history.rows,
     warning_history_info: {
       from_date: history.from_date,
@@ -596,7 +659,30 @@ function getAreaHistoryDetails(historyRows, area) {
   const latestRow = matched[matched.length - 1];
   const latestEnd = historyEnd(latestRow);
   const latestAllEnd = historyAllEnd(latestRow);
-  if (historyIsReleaseCommand(latestRow) || isPastDateTime(latestAllEnd) || (latestEnd && isPastDateTime(latestEnd))) {
+  const latestLevel = historyWarningLevel(latestRow);
+
+  // 해제(command 2/8) 이더라도 endTime/allEndTime이 미래면 해제예정 상태로 보존
+  if (historyIsReleaseCommand(latestRow)) {
+    const futureEnd = latestEnd && !isPastDateTime(latestEnd)
+      ? latestEnd
+      : (latestAllEnd && !isPastDateTime(latestAllEnd) ? latestAllEnd : "");
+    if (!futureEnd || !latestLevel) return [];
+    return [{
+      type: latestLevel,
+      announce_time: historyAnnouncement(latestRow),
+      start_time: historyStart(latestRow),
+      end_time: futureEnd,
+      release_notice: formatShortReleaseDateTime(futureEnd),
+      command: historyCommand(latestRow),
+      area_name: getFirstValue(latestRow, ["areaName", "area_name"]),
+      tm_seq: getFirstValue(latestRow, ["tmSeq", "tm_seq"]),
+      all_end_time: latestAllEnd,
+      sort_value: historySortValue(latestRow),
+      source_type: "getPwnCd"
+    }];
+  }
+
+  if (isPastDateTime(latestAllEnd) || (latestEnd && isPastDateTime(latestEnd))) {
     return [];
   }
 
@@ -619,6 +705,7 @@ function getAreaHistoryDetails(historyRows, area) {
       announce_time: historyAnnouncement(row),
       start_time: historyStart(row),
       end_time: endTime,
+      release_notice: endTime && !isPastDateTime(endTime) ? formatShortReleaseDateTime(endTime) : "",
       command: historyCommand(row),
       area_name: getFirstValue(row, ["areaName", "area_name"]),
       tm_seq: getFirstValue(row, ["tmSeq", "tm_seq"]),
@@ -640,6 +727,7 @@ function getWarningLevel(text, preliminary = false) {
 
 function extractAreaWarnings(weather) {
   const warningRows = Array.isArray(weather.warnings) ? weather.warnings : [];
+  const messageRows = Array.isArray(weather.warning_messages) ? weather.warning_messages : [];
   const historyRows = Array.isArray(weather.warning_history) ? weather.warning_history : [];
   const areaResults = new Map();
 
@@ -655,8 +743,9 @@ function extractAreaWarnings(weather) {
   }
 
   const groupFallbackNotices = new Map();
+  const combinedBulletinRows = [...warningRows, ...messageRows];
 
-  for (const row of warningRows) {
+  for (const row of combinedBulletinRows) {
     const currentLines = splitWeatherLines(row.current_status || row.raw?.t6 || "");
     const preliminaryLines = splitWeatherLines(row.preliminary_status || row.raw?.t7 || "");
     const combinedText = [row.title, row.affected_area, row.content, row.other, row.current_status, row.preliminary_status]
@@ -722,7 +811,7 @@ function extractAreaWarnings(weather) {
     const historyDetails = getAreaHistoryDetails(historyRows, area);
 
     const filteredHistory = hasStatusSnapshot && target.statusLevels.size > 0
-      ? historyDetails.filter(h => target.statusLevels.has(h.type))
+      ? historyDetails.filter(h => target.statusLevels.has(h.type) || h.command === "2")
       : historyDetails;
 
     for (const history of filteredHistory) {
@@ -731,6 +820,9 @@ function extractAreaWarnings(weather) {
         existing.announce_time = history.announce_time;
         existing.start_time = history.start_time;
         existing.end_time = history.end_time;
+        if (!existing.release_notice && history.release_notice) {
+          existing.release_notice = history.release_notice;
+        }
         existing.source_type = "getPwnCd";
       } else {
         target.currentDetails.push({
@@ -739,9 +831,12 @@ function extractAreaWarnings(weather) {
           announce_time: history.announce_time,
           start_time: history.start_time,
           end_time: history.end_time,
-          release_notice: "",
+          release_notice: history.release_notice || "",
           source_type: "getPwnCd"
         });
+      }
+      if (!target.releaseNotice && history.release_notice) {
+        target.releaseNotice = history.release_notice;
       }
     }
 
@@ -759,10 +854,11 @@ function extractAreaWarnings(weather) {
   return {
     success: true,
     updated_at: weather.updated_at,
-    source: "기상청 특보현황 및 특보코드 조회서비스",
+    source: "기상청 특보현황·통보문 및 특보코드 조회서비스",
     history_from_date: weather.warning_history_info?.from_date || "",
     history_to_date: weather.warning_history_info?.to_date || "",
     history_count: historyRows.length,
+    message_count: messageRows.length,
     total_area_count: 7,
     areas: WEATHER_AREAS.map(group => ({
       group: group.group,
@@ -838,17 +934,21 @@ export default {
         return json({
           success: true,
           status_count: weather.warnings?.length || 0,
+          message_info: weather.warning_message_info,
+          msg_count: weather.warning_messages?.length || 0,
           status_samples: (weather.warnings || []).map(w => ({
-            t1: w.title,
-            t2: w.affected_area,
-            t3: w.effective_time,
-            t5: w.status_time,
-            t6: w.current_status,
-            t7: w.preliminary_status,
+            t1: w.title, t2: w.affected_area, t3: w.effective_time, t5: w.status_time,
+            t6: w.current_status, t7: w.preliminary_status,
             t4_notice: extractReleaseNotice(w.content),
             other_notice: extractReleaseNotice(w.other),
             t4_preview: String(w.content || "").slice(0, 400),
             other_preview: String(w.other || "").slice(0, 400)
+          })),
+          msg_samples: (weather.warning_messages || []).slice(0, 3).map(m => ({
+            title: m.title,
+            affected_area: m.affected_area,
+            notice: extractReleaseNotice([m.title, m.affected_area, m.content, m.other].join("\n")),
+            content_preview: String(m.content || "").slice(0, 400)
           })),
           south_west_sea_history: southWestHistory,
           extracted_areas: extracted.areas
