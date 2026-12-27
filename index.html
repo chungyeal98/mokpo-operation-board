@@ -15,8 +15,8 @@
   --red:#df1a37;
   --green:#0ea84b;
   --yellow:#ffd824;
-  --footer-h:54px;
-  --row-h:clamp(28px, 3.55vh, 42px);
+  --footer-h:58px;
+  --row-h:clamp(34px, 4.4vh, 52px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -34,7 +34,6 @@ html,body{
   gap:6px;
   overflow:hidden;
 }
-/* 사진 제거: 깔끔한 딥 네이비 그라데이션 */
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
   height:162px;
@@ -104,23 +103,23 @@ html,body{
 .summary-number.stopped{color:#4ee86f}
 .summary-unit{font-size:clamp(13px,1.1vw,18px);font-weight:900}
 
-/* 본문 컨테이너: 상단 공용 헤더 + 스크롤 없는 카드 목록 */
+/* 본문 컨테이너 */
 .board-body{
   min-height:0;height:100%;
-  display:flex;flex-direction:column;gap:5px;
+  display:flex;flex-direction:column;gap:6px;
   overflow:hidden;
 }
 
-/* 공용 테이블 헤더 (1줄 통합) */
+/* 공용 테이블 헤더 */
 .master-head{
-  flex:0 0 30px;
+  flex:0 0 36px;
   display:grid;
   grid-template-columns:19% 19% 14% 14% 14% 20%;
   align-items:center;
   border:2px solid #167fd1;border-radius:8px;
   background:linear-gradient(180deg,#08468f,#053166);
   color:#eef7ff;
-  font-size:clamp(11.5px,.98vw,15px);font-weight:900;
+  font-size:clamp(13px,1.15vw,17px);font-weight:900;
   text-align:center;
   box-shadow:0 2px 6px rgba(4,34,70,.18);
 }
@@ -133,40 +132,40 @@ html,body{
 /* 선사별 카드 */
 .company-sections{
   flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:6px;
+  display:flex;flex-direction:column;gap:7px;
   overflow:hidden;
 }
 .company-card{
-  flex:0 0 auto; /* 억지 늘어남 방지 -> TV 1·2·3 행 높이 통일 */
+  flex:0 0 auto;
   display:flex;flex-direction:column;
   border:1.5px solid #2b89d4;border-radius:9px;overflow:hidden;
   background:#f8fcff;
   box-shadow:0 2px 6px rgba(7,52,96,.12);
 }
 .company-heading{
-  flex:0 0 27px;
+  flex:0 0 32px;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 12px;
+  padding:0 14px;
   background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
   color:#053166;border-bottom:1.5px solid #8bc1ea;
 }
 .company-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .company-dot{
-  width:8px;height:14px;border-radius:3px;
+  width:8px;height:16px;border-radius:3px;
   background:linear-gradient(180deg,#0b72d4,#043a78);
   flex:0 0 8px;
 }
-.company-name{font-size:clamp(13.5px,1.18vw,18px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-name{font-size:clamp(14.5px,1.3vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .company-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .company-count{
-  padding:1px 9px;border-radius:999px;
+  padding:2px 10px;border-radius:999px;
   background:#0a5eb5;color:#fff;
-  font-size:clamp(11px,.92vw,14px);font-weight:900;
+  font-size:clamp(12px,1vw,15px);font-weight:900;
   font-variant-numeric:tabular-nums;
 }
 .company-badge{
-  padding:1px 8px;border-radius:999px;
-  font-size:clamp(10.5px,.86vw,13px);font-weight:900;
+  padding:2px 9px;border-radius:999px;
+  font-size:clamp(11.5px,.95vw,14px);font-weight:900;
   font-variant-numeric:tabular-nums;
 }
 .company-badge.ctrl{background:#ffe1e5;color:#b81028;border:1px solid #f29ea9}
@@ -182,19 +181,19 @@ html,body{
 
 .ship-table tbody tr{height:var(--row-h)}
 .ship-table tbody td{
-  padding:0 8px;text-align:center;
+  padding:0 10px;text-align:center;
   border-top:1px solid #cfe3f5;
   border-right:1px solid #d9eaf7;
   background:#ffffff;color:#0a305c;
-  font-size:clamp(11px,.95vw,14.5px);font-weight:800;
+  font-size:clamp(13px,1.12vw,17px);font-weight:800;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ship-table tbody td:last-child{border-right:none}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
-.ship-name{font-size:clamp(11.5px,1.02vw,15.5px)!important;font-weight:900!important}
+.ship-name{font-size:clamp(13.5px,1.2vw,18.5px)!important;font-weight:900!important}
 
-/* 상태 강조: 좌측 인디케이터 + 은은한 배경 + 칩 */
+/* 상태 강조 */
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
 .ship-table tbody tr.stopped-row td{background:#f1fbf2;color:#125925}
@@ -202,15 +201,15 @@ html,body{
 .ship-table tbody tr.normal-row td:first-child{box-shadow:inset 5px 0 0 #0a78ed}
 
 .status-pill{
-  display:inline-block;min-width:74px;max-width:95%;
-  padding:2px 9px;border-radius:999px;
+  display:inline-block;min-width:82px;max-width:95%;
+  padding:3px 11px;border-radius:999px;
   background:#0a78ed;color:#fff;
-  font-size:clamp(10px,.84vw,12.5px);font-weight:900;line-height:1.25;
+  font-size:clamp(11.5px,.98vw,14.5px);font-weight:900;line-height:1.25;
   white-space:nowrap;vertical-align:middle;
 }
 .control-row .status-pill{background:var(--red);color:#fff}
 .stopped-row .status-pill{background:var(--green);color:#fff}
-.status-reason{font-size:.82em;font-weight:800;margin-left:6px;vertical-align:middle}
+.status-reason{font-size:.86em;font-weight:800;margin-left:7px;vertical-align:middle}
 
 /* 하단 기상특보 바 */
 .footer{
@@ -224,21 +223,21 @@ html,body{
 }
 .weather-title{
   flex:0 0 auto;display:flex;align-items:center;gap:6px;
-  font-size:clamp(14px,1.18vw,19px);font-weight:900;
+  font-size:clamp(14.5px,1.22vw,20px);font-weight:900;
   white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
 }
 .weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
 .weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
 .weather-top{display:contents}
-.weather-area{font-size:clamp(12px,1.1vw,16.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
-.weather-type{font-size:clamp(11px,.98vw,14.5px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
-.weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11px,.9vw,13.5px);font-weight:800;overflow:hidden}
+.weather-area{font-size:clamp(13px,1.15vw,17.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.weather-type{font-size:clamp(12px,1.02vw,15px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
+.weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11.5px,.95vw,14px);font-weight:800;overflow:hidden}
 .weather-times strong{color:var(--yellow);margin-right:3px}
-.weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:13px;font-weight:800}
-.weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12px;font-variant-numeric:tabular-nums}
-.weather-count strong{color:#fff;font-size:16px}
-.footer-slogan{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(13px,1.18vw,19px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
+.weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:13.5px;font-weight:800}
+.weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12.5px;font-variant-numeric:tabular-nums}
+.weather-count strong{color:#fff;font-size:16.5px}
+.footer-slogan{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(13.5px,1.22vw,20px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
 .footer-wave{position:absolute;right:0;bottom:0;width:220px;height:52px;opacity:.3;pointer-events:none}
 
 @media(max-width:1100px){
@@ -335,7 +334,7 @@ const TV_GROUPS = {
   3: ["㈜해광운수", "서진도농협", "(유)해진해운", "(합)대흥", "비금농협", "도초농협", "에이치엘해운"]
 };
 
-// 제외할 선박 목록 (공백·특수문자 무시 비교)
+// 제외할 선박 목록 (공백·특수문자·'호' 차이까지 흡수)
 const EXCLUDED_SHIPS = [
   "해진고속카페리",
   "가사페리",
@@ -361,7 +360,7 @@ let shipLoading = false, weatherLoading = false;
 
 function getSlideHeight() {
   const el = document.querySelector(".weather-slide");
-  return (el && el.offsetHeight) || 54;
+  return (el && el.offsetHeight) || 58;
 }
 function escapeHtml(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -369,9 +368,15 @@ function escapeHtml(v) {
 function normalize(v) {
   return String(v ?? "").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
 }
+function normalizeShipKey(v) {
+  return normalize(v).replace(/호$/g,"").replace(/카페리$/g,"");
+}
 function isExcludedShip(name) {
-  const n = normalize(name);
-  return EXCLUDED_SHIPS.some(ex => n === normalize(ex) || n.includes(normalize(ex)));
+  const n = normalizeShipKey(name);
+  return EXCLUDED_SHIPS.some(ex => {
+    const e = normalizeShipKey(ex);
+    return n === e || n.startsWith(e);
+  });
 }
 function getValue(obj, keys, fallback="") {
   for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
@@ -410,7 +415,7 @@ function renderBoard() {
   shipData.forEach(ship => {
     const shipName = getValue(ship, ["name","psnshp_nm"], "");
     if (isExcludedShip(shipName)) return;
-    const key = normalize(ship.company) + "|" + normalize(shipName);
+    const key = normalize(ship.company) + "|" + normalizeShipKey(shipName);
     if (!uniqueShips.has(key)) uniqueShips.set(key, ship);
     else {
       const oldStatus = classifyStatus(uniqueShips.get(key));
