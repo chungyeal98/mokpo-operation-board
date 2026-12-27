@@ -398,8 +398,8 @@ function formatKmaDateTime(value) {
   if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5]||"00").padStart(2,"0")}`;
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
   if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
-  m = raw.match(/(\d{4})[-./](\d{2})[-./](\d{2})[ T](\d{2}):(\d{2})/);
-  if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
+  m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
+  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5]).padStart(2,"0")}`;
   return "";
 }
 
@@ -409,7 +409,7 @@ function findDateTime(value) {
   for (const p of [
     /\d{4}\s*[년./-]\s*\d{1,2}\s*[월./-]\s*\d{1,2}\s*일?\s*\d{1,2}\s*시?\s*\d{1,2}\s*분?/,
     /\d{4}\d{2}\d{2}\d{4}/,
-    /\d{4}[-./]\d{2}[-./]\d{2}[ T]\d{2}:\d{2}/
+    /\d{4}[-./]\d{1,2}[-./]\d{1,2}[ T]\d{1,2}:\d{2}/
   ]) {
     const match = text.match(p);
     if (match) {
@@ -589,7 +589,7 @@ function getAreaHistoryDetails(historyRows, area) {
       type: level,
       announce_time: historyAnnouncement(row),
       start_time: historyStart(row),
-      end_time: "",
+      end_time: historyEnd(row),
       command: historyCommand(row),
       area_name: getFirstValue(row, ["areaName", "area_name"]),
       tm_seq: getFirstValue(row, ["tmSeq", "tm_seq"]),
