@@ -7,202 +7,214 @@
 
 <style>
 :root{
-  --navy:#051d3b;
-  --navy2:#0b3b73;
-  --blue:#0c7ae0;
-  --ink:#0b2848;
-  --muted:#4b6782;
-  --red:#e0243d;
-  --green:#13a452;
+  --navy:#04244a;
+  --blue:#0a7ce6;
+  --ink:#07284f;
+  --red:#df1a37;
+  --green:#0ea84b;
   --yellow:#ffd824;
-  --slide-h:54px;
+  --footer-h:54px;
 }
 *{box-sizing:border-box}
 html,body{
   margin:0;width:100%;height:100%;overflow:hidden;
   font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;
   color:var(--ink);
-  background:linear-gradient(180deg,#092241 0%,#0f3159 18%,#dceaf6 18.1%,#c5d9ea 100%);
+  background:linear-gradient(180deg,#d8eeff 0%,#b4daf8 52%,#8ec1eb 100%);
 }
 .board{
   position:relative;isolation:isolate;
   width:100%;height:100dvh;min-height:560px;
   padding:0 14px 8px;
-  display:flex;flex-direction:column;gap:6px;overflow:hidden;
+  display:grid;
+  grid-template-rows:68px 78px minmax(0,1fr) var(--footer-h);
+  gap:6px;
+  overflow:hidden;
 }
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
   height:184px;
   background:
-    linear-gradient(90deg,rgba(4,24,52,.96) 0%,rgba(6,36,74,.84) 48%,rgba(5,29,60,.52) 100%),
-    url("mokpo-harbor-selected.jpg") right center/cover no-repeat;
+    linear-gradient(
+      90deg,
+      rgba(3,20,46,.98) 0%,
+      rgba(4,28,62,.95) 48%,
+      rgba(4,34,74,.78) 72%,
+      rgba(3,24,54,.88) 100%
+    ),
+    url("mokpo-harbor-selected.jpg") right 58%/cover no-repeat;
+  filter:saturate(.72) brightness(.78) contrast(1.06);
 }
 
 /* 헤더 */
 .header{
-  flex:0 0 68px;min-height:64px;max-height:74px;
   display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:6px 18px;
-  border-bottom:2px solid rgba(98,194,255,.55);
+  padding:4px 18px;
+  border-bottom:1.5px solid rgba(125,205,255,.38);
+  background:linear-gradient(180deg,rgba(3,18,40,.72),rgba(3,18,40,.18));
   color:#fff;min-width:0;
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-logo{
-  display:block;width:auto;max-width:175px;height:42px;
+  display:block;width:auto;max-width:165px;height:36px;
   object-fit:contain;
-  filter:drop-shadow(0 1px 4px rgba(0,12,32,.65));
+  filter:drop-shadow(0 1px 2px rgba(0,10,26,.8));
 }
-.brand-divider{height:36px;width:2px;background:rgba(205,236,255,.75);flex:0 0 2px}
+.brand-divider{height:32px;width:2px;background:rgba(218,244,255,.85);opacity:.55;flex:0 0 2px}
 .brand-title{
-  font-size:clamp(21px,2vw,34px);font-weight:900;
-  letter-spacing:-1.1px;white-space:nowrap;
+  font-size:clamp(21px,2vw,35px);font-weight:900;
+  letter-spacing:-1.2px;white-space:nowrap;
+  text-shadow:0 1px 4px rgba(0,10,26,.65);
 }
 .header-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .header-info{
   display:flex;align-items:center;gap:9px;
-  padding:6px 12px;border:1px solid rgba(125,204,255,.55);border-radius:10px;
-  background:rgba(4,24,52,.82);
+  padding:5px 12px;border:1px solid rgba(124,208,255,.68);border-radius:10px;
+  background:rgba(3,27,60,.82);
 }
 .clock-icon{font-size:19px;line-height:1}
 .date-clock{font-size:clamp(11px,.95vw,14px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.date{font-size:.78em;color:#cbe5fb;margin-bottom:1px}
+.date{font-size:.78em;color:#cfeaff;margin-bottom:1px}
 .refresh-label{
-  font-size:11px;font-weight:800;white-space:nowrap;color:#e6f4ff;
-  border-left:1px solid rgba(145,203,245,.4);padding-left:9px;
+  font-size:11px;font-weight:800;white-space:nowrap;color:#e7f6ff;
+  border-left:1px solid rgba(140,202,245,.45);padding-left:9px;
 }
 .screen-label{
-  padding:7px 12px;border:1px solid #7dc7ff;border-radius:8px;
-  background:linear-gradient(180deg,#0f74d1,#094e91);
+  padding:7px 11px;border:1px solid #8ad4ff;border-radius:8px;
+  background:linear-gradient(180deg,#0f78d8,#08549e);
   font-size:14px;font-weight:900;white-space:nowrap;
 }
 
-/* KPI 바 */
+/* KPI 통합 바 */
 .summary{
-  flex:0 0 78px;min-height:70px;max-height:84px;
   display:grid;grid-template-columns:1.25fr 1fr 1fr;
-  width:60%;max-width:960px;
-  border:1.5px solid #2c8fe0;border-radius:11px;
-  background:linear-gradient(180deg,rgba(8,46,92,.96),rgba(4,24,52,.98));
-  box-shadow:0 4px 12px rgba(4,22,48,.32);
+  width:60%;max-width:960px;height:100%;
+  border:1px solid rgba(118,196,255,.45);border-radius:10px;
+  background:linear-gradient(180deg,rgba(5,31,66,.92),rgba(3,19,43,.96));
+  box-shadow:0 6px 18px rgba(1,12,28,.35);
   overflow:hidden;
 }
 .summary-card{
-  padding:6px 16px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:4px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
   color:#fff;
 }
-.summary-card + .summary-card{border-left:1px solid rgba(135,198,245,.28)}
-.summary-left{display:flex;align-items:center;gap:10px;min-width:0}
+.summary-card + .summary-card{border-left:1px solid rgba(145,208,255,.18)}
+.summary-left{display:flex;align-items:center;gap:9px;min-width:0}
 .summary-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center}
 .summary-icon svg{width:100%;height:100%;display:block}
-.summary-label{font-size:clamp(13px,1.08vw,17px);font-weight:800;white-space:nowrap;color:#e6f3ff}
-.summary-sub{font-size:clamp(13px,1.15vw,18px);font-weight:800;color:#b9dcf9;margin-right:4px}
+.summary-label{font-size:clamp(13px,1.08vw,17px);font-weight:800;white-space:nowrap;color:#e8f5ff}
 .summary-value{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
-.summary-number{font-size:clamp(27px,2.6vw,42px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
-.summary-number.control{color:#ff5466}
-.summary-number.stopped{color:#5ae87b}
+.summary-sub{font-size:clamp(13px,1.15vw,18px);font-weight:900;color:#d6ecff;margin-right:4px}
+.summary-number{font-size:clamp(26px,2.5vw,42px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
+.summary-number.control{color:#ff3d52}
+.summary-number.stopped{color:#4ee86f}
 .summary-unit{font-size:clamp(13px,1.1vw,18px);font-weight:900}
 
-/* 선사별 카드 (라이트-다크 하이브리드) */
+/* 선사별 카드 */
 .section-title{display:none}
 .company-sections{
-  flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:6px;
+  min-height:0;height:100%;
+  display:flex;flex-direction:column;gap:5px;
   overflow:hidden;
 }
 .company-card{
-  flex:0 0 auto;min-height:0;
-  border:1px solid #8eb3d1;border-radius:10px;overflow:hidden;
-  background:#f7fbff;
-  box-shadow:0 2px 6px rgba(9,34,65,.12);
+  flex:1 1 auto;min-height:0;
+  display:flex;flex-direction:column;
+  border:2px solid #167fd1;border-radius:10px;overflow:hidden;
+  background:#eef7ff;
+  box-shadow:0 2px 7px rgba(7,52,96,.16);
 }
 .company-heading{
-  height:32px;
+  flex:0 0 28px;
   display:flex;align-items:center;justify-content:space-between;
   padding:0 12px;
-  background:linear-gradient(90deg,#092c57 0%,#124987 100%);
-  color:#fff;
+  background:linear-gradient(90deg,#043474 0%,#095ab5 50%,#043474 100%);
+  color:#fff;border-bottom:1px solid #1d86d6;
 }
-.company-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.company-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .company-badge{
-  width:28px;height:20px;border-radius:6px;flex:0 0 28px;
+  width:32px;height:19px;border-radius:999px;flex:0 0 32px;
   display:grid;place-items:center;
-  background:rgba(255,255,255,.16);border:1px solid rgba(185,228,255,.5);
-  color:#79d4ff;font-size:13px;font-weight:900;line-height:1;
+  background:linear-gradient(135deg,#2bc4ff,#0665c7);
+  border:1px solid rgba(215,244,255,.7);
+  color:#fff;font-size:12px;font-weight:900;line-height:1;
 }
-.company-name{font-size:clamp(15px,1.3vw,20px);font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-name{font-size:clamp(14px,1.25vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .company-count{
-  padding:2px 10px;border-radius:999px;
-  background:rgba(255,255,255,.15);border:1px solid rgba(190,230,255,.5);
+  padding:1px 10px;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(190,234,255,.65);
   color:#fff;font-size:clamp(12px,1.05vw,16px);font-weight:900;
 }
 
-.ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.ship-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
 .ship-table col:nth-child(1){width:19%}
 .ship-table col:nth-child(2){width:19%}
-.ship-table col:nth-child(3){width:13%}
-.ship-table col:nth-child(4){width:13%}
-.ship-table col:nth-child(5){width:14%}
-.ship-table col:nth-child(6){width:22%}
+.ship-table col:nth-child(3){width:14%}
+.ship-table col:nth-child(4){width:14%}
+.ship-table col:nth-child(5){width:15%}
+.ship-table col:nth-child(6){width:19%}
 .ship-table thead th{
-  height:24px;
-  background:#e6f0f8;color:#183a5e;
-  border-bottom:1px solid #c2d6e7;
-  font-size:clamp(11px,.95vw,14px);font-weight:900;text-align:center;padding:1px 6px;
+  height:21px;
+  background:linear-gradient(180deg,#dfeffc,#b5dcf8);
+  color:#062e5b;border:1px solid #90c1e6;
+  font-size:clamp(11px,.92vw,14px);font-weight:900;text-align:center;padding:0 4px;
 }
 .ship-table tbody td{
-  height:25px;padding:0 7px;text-align:center;
-  border-bottom:1px solid #dde8f2;background:#ffffff;color:#0e2d4d;
-  font-size:clamp(11.5px,.98vw,15px);font-weight:700;
+  padding:0 6px;text-align:center;
+  border:1px solid #abd2ef;background:#f8fcff;color:#092f5c;
+  font-size:clamp(11px,.95vw,14.5px);font-weight:800;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody tr:last-child td{border-bottom:0}
-.ship-table tbody tr.control-row td:first-child{box-shadow:inset 4px 0 0 var(--red)}
-.ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 4px 0 0 var(--green)}
-.ship-table tbody tr.control-row td{color:#7c1022}
-.ship-table tbody tr.stopped-row td{color:#12562d}
-.ship-name{font-size:clamp(12px,1.04vw,15.5px)!important;font-weight:900!important}
+.ship-table tbody tr.control-row td{background:#ffdce1;color:#8c0d22}
+.ship-table tbody tr.stopped-row td{background:#dcf6d8;color:#125925}
+.ship-name{font-size:clamp(11.5px,1.02vw,15.5px)!important;font-weight:900!important}
 
 .status-pill{
-  display:inline-block;min-width:80px;padding:1px 9px;border-radius:999px;
-  background:#e4f0fc;color:#0c5ec4;border:1px solid #9cc4ec;
+  display:inline-block;min-width:84px;max-width:95%;
+  padding:1px 10px;border-radius:999px;
+  background:#0a78ed;color:#fff;
   font-size:clamp(10px,.86vw,12.5px);font-weight:900;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.control-row .status-pill{background:#ffe6ea;color:#c5132d;border-color:#f2a6b2}
-.stopped-row .status-pill{background:#e3f8ec;color:#0d7a3c;border-color:#96ddb4}
-.status-reason{font-size:.82em;font-weight:800;color:var(--muted);margin-left:6px}
+.control-row .status-pill{background:var(--red);color:#fff}
+.stopped-row .status-pill{background:var(--green);color:#fff}
+.status-reason{font-size:.78em;font-weight:800;margin-left:5px}
 
 /* 하단 기상특보 바 */
 .footer{
-  flex:0 0 var(--slide-h);height:var(--slide-h);
+  position:relative;
+  height:var(--footer-h);
   display:flex;align-items:center;gap:12px;
   padding:0 16px;
-  background:linear-gradient(95deg,#051e3d 0%,#0b3e78 65%,#06264d 100%);
-  border:1.5px solid #2b88d8;border-radius:10px;
+  background:linear-gradient(95deg,#043166 0%,#0758a6 58%,#053973 100%);
+  border:2px solid #188ee2;border-radius:10px;
   color:#fff;overflow:hidden;
 }
 .weather-title{
-  flex:0 0 auto;font-size:clamp(14px,1.15vw,18px);font-weight:900;
-  white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.45);
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  font-size:clamp(14px,1.18vw,19px);font-weight:900;
+  white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
 }
-.weather-slider{flex:1;min-width:0;height:var(--slide-h);overflow:hidden;position:relative}
+.weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
-.weather-slide{height:var(--slide-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
+.weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
 .weather-top{display:contents}
 .weather-area{font-size:clamp(12px,1.1vw,16.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
 .weather-type{font-size:clamp(11px,.98vw,14.5px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
 .weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11px,.9vw,13.5px);font-weight:800;overflow:hidden}
 .weather-times strong{color:var(--yellow);margin-right:3px}
-.weather-empty{height:var(--slide-h);display:flex;align-items:center;color:#e4f3ff;font-size:13px;font-weight:800}
+.weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:13px;font-weight:800}
 .weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12px;font-variant-numeric:tabular-nums}
 .weather-count strong{color:#fff;font-size:16px}
-.footer-slogan{flex:0 0 auto;font-size:clamp(13px,1.15vw,18px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
+.footer-slogan{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(13px,1.18vw,19px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
+.footer-wave{position:absolute;right:0;bottom:0;width:220px;height:52px;opacity:.3;pointer-events:none}
 
 @media(max-width:1100px){
-  .footer-slogan{display:none}
+  .footer-slogan,.footer-wave{display:none}
   .brand-logo{max-width:135px;height:36px}
   .brand-title{font-size:20px}
-  .summary{width:76%;max-width:76%}
+  .summary{width:76%}
 }
 </style>
 </head>
@@ -232,7 +244,7 @@ html,body{
   <section class="summary">
     <div class="summary-card">
       <div class="summary-left">
-        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
+        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
         <div class="summary-label">관리 선박</div>
       </div>
       <div class="summary-value">
@@ -273,6 +285,9 @@ html,body{
     </div>
     <div class="weather-count" id="weatherCount"><strong>0</strong> / 0</div>
     <div class="footer-slogan">안전한 바다, 행복한 국민</div>
+    <svg class="footer-wave" viewBox="0 0 240 60" aria-hidden="true">
+      <path d="M0 46 C48 20, 94 58, 148 32 C186 14, 214 25, 240 16 L240 60 L0 60 Z" fill="#9ce6ff"/>
+    </svg>
   </footer>
 </div>
 
