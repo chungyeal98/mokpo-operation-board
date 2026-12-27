@@ -7,13 +7,13 @@
 
 <style>
 :root{
-  --navy:#031e3d;
-  --navy2:#084685;
-  --blue:#0a7ce6;
-  --line:#5da9e5;
-  --ink:#07284f;
-  --red:#df1a37;
-  --green:#0ea84b;
+  --navy:#051d3b;
+  --navy2:#0b3b73;
+  --blue:#0c7ae0;
+  --ink:#0b2848;
+  --muted:#4b6782;
+  --red:#e0243d;
+  --green:#13a452;
   --yellow:#ffd824;
   --slide-h:54px;
 }
@@ -22,77 +22,68 @@ html,body{
   margin:0;width:100%;height:100%;overflow:hidden;
   font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;
   color:var(--ink);
-  background:linear-gradient(180deg,#d6ecff 0%,#b4daf8 52%,#8ec1eb 100%);
+  background:linear-gradient(180deg,#092241 0%,#0f3159 18%,#dceaf6 18.1%,#c5d9ea 100%);
 }
 .board{
   position:relative;isolation:isolate;
   width:100%;height:100dvh;min-height:560px;
   padding:0 14px 8px;
-  display:flex;flex-direction:column;gap:5px;overflow:hidden;
+  display:flex;flex-direction:column;gap:6px;overflow:hidden;
 }
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
-  height:21.5vh;min-height:156px;max-height:220px;
+  height:184px;
   background:
-    linear-gradient(90deg,rgba(2,25,62,0.98) 0%,rgba(3,38,82,0.85) 45%,rgba(3,35,74,0.3) 72%,rgba(2,25,58,0.7) 100%),
-    url("input_eb0255_5.jpg") right center/cover no-repeat;
+    linear-gradient(90deg,rgba(4,24,52,.96) 0%,rgba(6,36,74,.84) 48%,rgba(5,29,60,.52) 100%),
+    url("mokpo-harbor-selected.jpg") right center/cover no-repeat;
 }
 
 /* 헤더 */
 .header{
-  position:relative;z-index:1;
-  flex:0 0 70px;min-height:66px;max-height:76px;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex:0 0 68px;min-height:64px;max-height:74px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:6px 18px;
-  border-bottom:2px solid rgba(90,196,255,0.8);
+  border-bottom:2px solid rgba(98,194,255,.55);
   color:#fff;min-width:0;
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-mark{
-  width:44px;height:44px;flex:0 0 44px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#48c8ff,#0656a8 72%);
-  border:2px solid rgba(196,238,255,.75);
-  display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,14,36,.45);
-}
 .brand-logo{
-  display:block;width:auto;max-width:180px;height:44px;
+  display:block;width:auto;max-width:175px;height:42px;
   object-fit:contain;
-  filter:drop-shadow(0 1px 4px rgba(0,14,36,.65));
+  filter:drop-shadow(0 1px 4px rgba(0,12,32,.65));
 }
-.brand-divider{height:38px;width:2px;background:rgba(218,244,255,.85);flex:0 0 2px}
+.brand-divider{height:36px;width:2px;background:rgba(205,236,255,.75);flex:0 0 2px}
 .brand-title{
-  font-size:clamp(22px,2.1vw,36px);font-weight:900;
-  letter-spacing:-1.3px;white-space:nowrap;
-  text-shadow:0 2px 8px rgba(0,14,38,.78);
+  font-size:clamp(21px,2vw,34px);font-weight:900;
+  letter-spacing:-1.1px;white-space:nowrap;
 }
 .header-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .header-info{
   display:flex;align-items:center;gap:9px;
-  padding:6px 12px;border:1px solid rgba(124,208,255,.72);border-radius:10px;
-  background:rgba(3,27,60,.82);
+  padding:6px 12px;border:1px solid rgba(125,204,255,.55);border-radius:10px;
+  background:rgba(4,24,52,.82);
 }
-.clock-icon{font-size:20px;line-height:1}
-.date-clock{font-size:clamp(11px,.96vw,15px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.date{font-size:.78em;color:#cfeaff;margin-bottom:1px}
+.clock-icon{font-size:19px;line-height:1}
+.date-clock{font-size:clamp(11px,.95vw,14px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.date{font-size:.78em;color:#cbe5fb;margin-bottom:1px}
 .refresh-label{
-  font-size:11px;font-weight:800;white-space:nowrap;color:#e7f6ff;
-  border-left:1px solid rgba(140,202,245,.45);padding-left:9px;
+  font-size:11px;font-weight:800;white-space:nowrap;color:#e6f4ff;
+  border-left:1px solid rgba(145,203,245,.4);padding-left:9px;
 }
 .screen-label{
-  padding:7px 11px;border:1px solid #8ad4ff;border-radius:8px;
-  background:linear-gradient(180deg,#0f78d8,#08549e);
+  padding:7px 12px;border:1px solid #7dc7ff;border-radius:8px;
+  background:linear-gradient(180deg,#0f74d1,#094e91);
   font-size:14px;font-weight:900;white-space:nowrap;
 }
 
-/* KPI 통합 바 (시안 완전 일치형) */
+/* KPI 바 */
 .summary{
-  position:relative;z-index:1;
-  flex:0 0 80px;min-height:72px;max-height:86px;
-  display:grid;grid-template-columns:1.22fr 1fr 1fr;
-  width:59%;max-width:960px;
-  border:2px solid #2398ec;border-radius:12px;
-  background:linear-gradient(180deg,rgba(7,60,118,.96),rgba(3,31,69,.98));
-  box-shadow:0 4px 12px rgba(3,28,60,.36);
+  flex:0 0 78px;min-height:70px;max-height:84px;
+  display:grid;grid-template-columns:1.25fr 1fr 1fr;
+  width:60%;max-width:960px;
+  border:1.5px solid #2c8fe0;border-radius:11px;
+  background:linear-gradient(180deg,rgba(8,46,92,.96),rgba(4,24,52,.98));
+  box-shadow:0 4px 12px rgba(4,22,48,.32);
   overflow:hidden;
 }
 .summary-card{
@@ -100,144 +91,117 @@ html,body{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   color:#fff;
 }
-.summary-card + .summary-card{border-left:1px solid rgba(126,204,255,.32)}
+.summary-card + .summary-card{border-left:1px solid rgba(135,198,245,.28)}
 .summary-left{display:flex;align-items:center;gap:10px;min-width:0}
-.summary-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center}
+.summary-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center}
 .summary-icon svg{width:100%;height:100%;display:block}
-.summary-label{font-size:clamp(13px,1.1vw,18px);font-weight:800;white-space:nowrap;line-height:1.15;color:#e8f5ff}
+.summary-label{font-size:clamp(13px,1.08vw,17px);font-weight:800;white-space:nowrap;color:#e6f3ff}
+.summary-sub{font-size:clamp(13px,1.15vw,18px);font-weight:800;color:#b9dcf9;margin-right:4px}
 .summary-value{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
-.summary-sub{font-size:clamp(14px,1.25vw,19px);font-weight:900;color:#d6ecff;margin-right:4px}
-.summary-number{font-size:clamp(28px,2.7vw,42px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
-.summary-number.control{color:#ff3d52}
-.summary-number.stopped{color:#4ee86f}
-.summary-unit{font-size:clamp(13px,1.15vw,18px);font-weight:900}
+.summary-number{font-size:clamp(27px,2.6vw,42px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
+.summary-number.control{color:#ff5466}
+.summary-number.stopped{color:#5ae87b}
+.summary-unit{font-size:clamp(13px,1.1vw,18px);font-weight:900}
 
-/* 선사별 카드 */
+/* 선사별 카드 (라이트-다크 하이브리드) */
 .section-title{display:none}
 .company-sections{
   flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:5px;
+  display:flex;flex-direction:column;gap:6px;
   overflow:hidden;
 }
 .company-card{
   flex:0 0 auto;min-height:0;
-  border:2px solid #167fd1;border-radius:10px;overflow:hidden;
-  background:#eef7ff;
-  box-shadow:0 2px 7px rgba(7,52,96,.16);
+  border:1px solid #8eb3d1;border-radius:10px;overflow:hidden;
+  background:#f7fbff;
+  box-shadow:0 2px 6px rgba(9,34,65,.12);
 }
 .company-heading{
-  height:30px;
+  height:32px;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 12px 0 12px;
-  background:linear-gradient(90deg,#043474 0%,#095ab5 50%,#043474 100%);
-  color:#fff;border-bottom:1px solid #1d86d6;
+  padding:0 12px;
+  background:linear-gradient(90deg,#092c57 0%,#124987 100%);
+  color:#fff;
 }
 .company-brand{display:flex;align-items:center;gap:9px;min-width:0}
 .company-badge{
-  width:34px;height:21px;border-radius:999px;flex:0 0 34px;
+  width:28px;height:20px;border-radius:6px;flex:0 0 28px;
   display:grid;place-items:center;
-  background:linear-gradient(135deg,#2bc4ff,#0665c7);
-  border:1px solid rgba(215,244,255,.7);
-  color:#fff;font-size:13px;font-weight:900;line-height:1;
+  background:rgba(255,255,255,.16);border:1px solid rgba(185,228,255,.5);
+  color:#79d4ff;font-size:13px;font-weight:900;line-height:1;
 }
-.company-card:nth-child(4n+2) .company-badge{background:linear-gradient(135deg,#ff6b7b,#c91732)}
-.company-card:nth-child(4n+3) .company-badge{background:linear-gradient(135deg,#55e2c4,#0b8b9e)}
-.company-card:nth-child(4n+4) .company-badge{background:linear-gradient(135deg,#66b8ff,#0d4fa6)}
-.company-name{
-  font-size:clamp(15px,1.35vw,21px);font-weight:900;letter-spacing:-.4px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+.company-name{font-size:clamp(15px,1.3vw,20px);font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .company-count{
-  min-width:56px;text-align:center;padding:1px 10px;border-radius:999px;
-  background:rgba(255,255,255,.16);border:1px solid rgba(190,234,255,.65);
-  color:#fff;font-size:clamp(13px,1.15vw,18px);font-weight:900;line-height:1.25;
+  padding:2px 10px;border-radius:999px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(190,230,255,.5);
+  color:#fff;font-size:clamp(12px,1.05vw,16px);font-weight:900;
 }
 
 .ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .ship-table col:nth-child(1){width:19%}
 .ship-table col:nth-child(2){width:19%}
-.ship-table col:nth-child(3){width:14%}
-.ship-table col:nth-child(4){width:14%}
-.ship-table col:nth-child(5){width:15%}
-.ship-table col:nth-child(6){width:19%}
+.ship-table col:nth-child(3){width:13%}
+.ship-table col:nth-child(4){width:13%}
+.ship-table col:nth-child(5){width:14%}
+.ship-table col:nth-child(6){width:22%}
 .ship-table thead th{
-  height:22px;
-  background:linear-gradient(180deg,#dfeffc,#b5dcf8);
-  color:#062e5b;border:1px solid #90c1e6;
-  font-size:clamp(11px,.96vw,15px);font-weight:900;text-align:center;padding:1px 5px;
+  height:24px;
+  background:#e6f0f8;color:#183a5e;
+  border-bottom:1px solid #c2d6e7;
+  font-size:clamp(11px,.95vw,14px);font-weight:900;text-align:center;padding:1px 6px;
 }
 .ship-table tbody td{
-  height:23px;padding:0 6px;text-align:center;
-  border:1px solid #abd2ef;background:#f8fcff;color:#092f5c;
-  font-size:clamp(11px,.98vw,15px);font-weight:800;
+  height:25px;padding:0 7px;text-align:center;
+  border-bottom:1px solid #dde8f2;background:#ffffff;color:#0e2d4d;
+  font-size:clamp(11.5px,.98vw,15px);font-weight:700;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody tr.control-row td{background:#ffdce1;color:#8c0d22}
-.ship-table tbody tr.stopped-row td{background:#dcf6d8;color:#125925}
-.ship-name{font-size:clamp(12px,1.06vw,16px)!important;font-weight:900!important}
+.ship-table tbody tr:last-child td{border-bottom:0}
+.ship-table tbody tr.control-row td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+.ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+.ship-table tbody tr.control-row td{color:#7c1022}
+.ship-table tbody tr.stopped-row td{color:#12562d}
+.ship-name{font-size:clamp(12px,1.04vw,15.5px)!important;font-weight:900!important}
 
 .status-pill{
-  display:inline-block;min-width:86px;max-width:95%;
-  padding:1px 10px;border-radius:999px;
-  background:#0a78ed;color:#fff;
-  font-size:clamp(10px,.88vw,13px);font-weight:900;line-height:1.25;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:inline-block;min-width:80px;padding:1px 9px;border-radius:999px;
+  background:#e4f0fc;color:#0c5ec4;border:1px solid #9cc4ec;
+  font-size:clamp(10px,.86vw,12.5px);font-weight:900;line-height:1.25;
 }
-.control-row .status-pill{background:var(--red);color:#fff}
-.stopped-row .status-pill{background:var(--green);color:#fff}
-.status-reason{font-size:.78em;font-weight:800;margin-left:6px}
+.control-row .status-pill{background:#ffe6ea;color:#c5132d;border-color:#f2a6b2}
+.stopped-row .status-pill{background:#e3f8ec;color:#0d7a3c;border-color:#96ddb4}
+.status-reason{font-size:.82em;font-weight:800;color:var(--muted);margin-left:6px}
 
 /* 하단 기상특보 바 */
 .footer{
-  position:relative;
   flex:0 0 var(--slide-h);height:var(--slide-h);
   display:flex;align-items:center;gap:12px;
   padding:0 16px;
-  background:linear-gradient(95deg,#043166 0%,#0758a6 58%,#053973 100%);
-  border:2px solid #188ee2;border-radius:10px;
+  background:linear-gradient(95deg,#051e3d 0%,#0b3e78 65%,#06264d 100%);
+  border:1.5px solid #2b88d8;border-radius:10px;
   color:#fff;overflow:hidden;
-  box-shadow:0 3px 10px rgba(6,52,98,.28);
 }
 .weather-title{
-  flex:0 0 auto;display:flex;align-items:center;gap:7px;
-  font-size:clamp(14px,1.2vw,19px);font-weight:900;
-  white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
+  flex:0 0 auto;font-size:clamp(14px,1.15vw,18px);font-weight:900;
+  white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.45);
 }
 .weather-slider{flex:1;min-width:0;height:var(--slide-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
-.weather-slide{
-  height:var(--slide-h);display:flex;align-items:center;gap:12px;
-  padding:0 6px;white-space:nowrap;overflow:hidden;
-}
+.weather-slide{height:var(--slide-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
 .weather-top{display:contents}
-.weather-area{font-size:clamp(12px,1.12vw,17px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
-.weather-type{
-  font-size:clamp(11px,1vw,15px);font-weight:900;color:#172b00;
-  background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto;
-}
-.weather-times{
-  display:flex;gap:14px;color:#e6f4ff;font-size:clamp(11px,.92vw,14px);
-  font-weight:800;overflow:hidden;
-}
+.weather-area{font-size:clamp(12px,1.1vw,16.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.weather-type{font-size:clamp(11px,.98vw,14.5px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
+.weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11px,.9vw,13.5px);font-weight:800;overflow:hidden}
 .weather-times strong{color:var(--yellow);margin-right:3px}
-.weather-sep{opacity:.5}
 .weather-empty{height:var(--slide-h);display:flex;align-items:center;color:#e4f3ff;font-size:13px;font-weight:800}
 .weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12px;font-variant-numeric:tabular-nums}
 .weather-count strong{color:#fff;font-size:16px}
-.footer-slogan{
-  position:relative;z-index:1;
-  flex:0 0 auto;font-size:clamp(13px,1.2vw,19px);font-weight:900;
-  font-style:italic;white-space:nowrap;color:#eef8ff;padding-left:6px;
-}
-.footer-wave{
-  position:absolute;right:0;bottom:0;width:240px;height:54px;
-  opacity:.32;pointer-events:none;
-}
+.footer-slogan{flex:0 0 auto;font-size:clamp(13px,1.15vw,18px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
 
 @media(max-width:1100px){
-  .footer-slogan,.footer-wave{display:none}
-  .brand-logo{max-width:140px;height:38px}
-  .brand-title{font-size:21px}
+  .footer-slogan{display:none}
+  .brand-logo{max-width:135px;height:36px}
+  .brand-title{font-size:20px}
   .summary{width:76%;max-width:76%}
 }
 </style>
@@ -245,15 +209,8 @@ html,body{
 
 <body>
 <div class="board">
-
   <header class="header">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 36 36" width="24" height="24">
-          <path d="M5 21c6-9 18-11 26-4-7-1-15 3-20 11-2 2-4 1-6-7z" fill="#fff"/>
-          <path d="M8 27c7-4 15-4 22 0" fill="none" stroke="#b9e8ff" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
       <img class="brand-logo" src="komsa-logo-transparent.png" alt="한국해양교통안전공단 KOMSA 로고"
            onerror="this.onerror=null;this.src='komsa-logo-white.png';this.style.mixBlendMode='screen';">
       <div class="brand-divider"></div>
@@ -275,7 +232,7 @@ html,body{
   <section class="summary">
     <div class="summary-card">
       <div class="summary-left">
-        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
         <div class="summary-label">관리 선박</div>
       </div>
       <div class="summary-value">
@@ -308,12 +265,7 @@ html,body{
   </section>
 
   <footer class="footer">
-    <div class="weather-title">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path d="M4 10h4l6-5v14l-6-5H4zm13-2a5 5 0 0 1 0 8" fill="none" stroke="#ffdf32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      기상특보 현황
-    </div>
+    <div class="weather-title">◀ 기상특보 현황</div>
     <div class="weather-slider">
       <div class="weather-track" id="weatherTrack">
         <div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>
@@ -321,19 +273,14 @@ html,body{
     </div>
     <div class="weather-count" id="weatherCount"><strong>0</strong> / 0</div>
     <div class="footer-slogan">안전한 바다, 행복한 국민</div>
-    <svg class="footer-wave" viewBox="0 0 240 60" aria-hidden="true">
-      <path d="M0 46 C48 20, 94 58, 148 32 C186 14, 214 25, 240 16 L240 60 L0 60 Z" fill="#9ce6ff"/>
-      <path d="M35 54 C80 34, 128 58, 178 38 C206 27, 224 33, 240 29 L240 60 L35 60 Z" fill="#ffffff" opacity=".45"/>
-    </svg>
   </footer>
-
 </div>
 
 <script>
 const TV_GROUPS = {
   1: ["씨월드고속훼리(주)", "㈜남해고속", "㈜동양훼리", "(유)신진해운"],
   2: ["(재)신안교통재단", "신안군"],
-  3: ["(합)대흥", "비금농협", "도초농협", "㈜해광운수", "(유)해진해운", "에이치엘해운", "서진도농협"]
+  3: ["㈜해광운수", "서진도농협", "(유)해진해운", "(합)대흥", "비금농협", "도초농협", "에이치엘해운"]
 };
 
 const WEATHER_TARGET_AREAS = [
@@ -346,38 +293,27 @@ const requestedScreen = Number(params.get("screen")) || 1;
 const currentScreen = [1, 2, 3].includes(requestedScreen) ? requestedScreen : 1;
 document.getElementById("screenLabel").textContent = `TV ${currentScreen}`;
 
-let shipData = [];
-let weatherData = [];
-let weatherIndex = 0;
-let weatherTimer = null;
-let shipLoading = false;
-let weatherLoading = false;
+let shipData = [], weatherData = [], weatherIndex = 0, weatherTimer = null;
+let shipLoading = false, weatherLoading = false;
 
 function getSlideHeight() {
   const el = document.querySelector(".weather-slide");
   return (el && el.offsetHeight) || 54;
 }
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[ch]));
+function escapeHtml(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function normalize(value) {
-  return String(value ?? "").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
+function normalize(v) {
+  return String(v ?? "").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
 }
 function getValue(obj, keys, fallback="") {
-  for (const key of keys) {
-    if (obj && obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") return obj[key];
-  }
+  for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
   return fallback;
 }
 
 function updateClock() {
   const now = new Date();
-  document.getElementById("todayDate").textContent = now.toLocaleDateString("ko-KR", {
-    year:"numeric", month:"long", day:"numeric", weekday:"long"
-  });
+  document.getElementById("todayDate").textContent = now.toLocaleDateString("ko-KR", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
   document.getElementById("clock").textContent = now.toLocaleTimeString("ko-KR", { hour12:false });
 }
 updateClock();
@@ -399,7 +335,6 @@ function getStatusClass(status) {
 function renderBoard() {
   const companies = TV_GROUPS[currentScreen];
   const uniqueShips = new Map();
-
   shipData.forEach(ship => {
     const key = normalize(ship.company) + "|" + normalize(ship.name);
     if (!uniqueShips.has(key)) uniqueShips.set(key, ship);
@@ -411,19 +346,16 @@ function renderBoard() {
   });
 
   const allShips = Array.from(uniqueShips.values());
-  const controlCount = allShips.filter(s => classifyStatus(s) === "운항통제").length;
-  const stoppedCount = allShips.filter(s => classifyStatus(s) === "비운항").length;
   document.getElementById("managedCount").textContent = allShips.length || 38;
-  document.getElementById("controlCount").textContent = controlCount;
-  document.getElementById("stoppedCount").textContent = stoppedCount;
+  document.getElementById("controlCount").textContent = allShips.filter(s => classifyStatus(s) === "운항통제").length;
+  document.getElementById("stoppedCount").textContent = allShips.filter(s => classifyStatus(s) === "비운항").length;
 
   const displayShips = allShips.filter(s => companies.some(c => normalize(c) === normalize(s.company)));
   const container = document.getElementById("companySections");
   const companyShortNames = {
-    "씨월드고속훼리(주)":"씨월드고속훼리(주)", "㈜남해고속":"남해고속", "㈜동양훼리":"동양훼리",
-    "(유)신진해운":"신진해운", "(재)신안교통재단":"신안교통재단", "신안군":"신안군",
-    "(합)대흥":"대흥", "비금농협":"비금농협", "도초농협":"도초농협",
-    "㈜해광운수":"해광운수", "(유)해진해운":"해진해운", "에이치엘해운":"에이치엘해운", "서진도농협":"서진도농협"
+    "씨월드고속훼리(주)":"씨월드고속훼리(주)", "㈜남해고속":"남해고속", "㈜동양훼리":"동양훼리", "(유)신진해운":"신진해운",
+    "(재)신안교통재단":"신안교통재단", "신안군":"신안군", "㈜해광운수":"해광운수", "서진도농협":"서진도농협",
+    "(유)해진해운":"해진해운", "(합)대흥":"대흥", "비금농협":"비금농협", "도초농협":"도초농협", "에이치엘해운":"에이치엘해운"
   };
 
   let html = "";
@@ -477,45 +409,27 @@ async function loadShips() {
   if (shipLoading) return;
   shipLoading = true;
   try {
-    const response = await fetch("/api/ships", { method:"GET", cache:"no-store" });
-    if (!response.ok) throw new Error("운항정보 API 오류: " + response.status);
-    const data = await response.json();
+    const r = await fetch("/api/ships", { method:"GET", cache:"no-store" });
+    if (!r.ok) throw new Error("운항정보 API 오류: " + r.status);
+    const data = await r.json();
     if (!data.success || !Array.isArray(data.ships)) throw new Error("운항정보 응답 형식 오류");
-    if (JSON.stringify(shipData) !== JSON.stringify(data.ships)) {
-      shipData = data.ships;
-      renderBoard();
-    }
-    const el = document.getElementById("shipUpdate");
-    if (el) el.textContent = "운항정보 정상 연동 · 최근 확인 " + new Date().toLocaleTimeString("ko-KR");
-  } catch (e) {
-    console.error(e);
-    const el = document.getElementById("shipUpdate");
-    if (el) el.textContent = "운항정보 재연결 대기";
-  } finally {
-    shipLoading = false;
-  }
+    if (JSON.stringify(shipData) !== JSON.stringify(data.ships)) { shipData = data.ships; renderBoard(); }
+  } catch (e) { console.error(e); } finally { shipLoading = false; }
 }
 
-function getWeatherAreaName(area) {
-  return getValue(area, ["name","area","area_name","areaName","reg_name"], "");
-}
+function getWeatherAreaName(area) { return getValue(area, ["name","area","area_name","areaName","reg_name"], ""); }
 function getWeatherDetails(area) {
   const result = [];
   const current = getValue(area, ["current_details","currentDetails","warnings"], []);
   const preliminary = getValue(area, ["preliminary_details","preliminaryDetails","preliminary"], []);
   function addItems(items, defaultType) {
-    const list = Array.isArray(items) ? items : (items ? [items] : []);
-    list.forEach(item => {
-      if (typeof item === "string") {
-        result.push({ type:defaultType, text:item, announce:"", start:"", end:"" });
-        return;
-      }
+    (Array.isArray(items) ? items : (items ? [items] : [])).forEach(item => {
+      if (typeof item === "string") return result.push({ type:defaultType, announce:"", start:"", end:"" });
       result.push({
         type:getValue(item,["type","warning_type","wrn_type"],defaultType),
-        text:getValue(item,["text","title","name","warning"],"풍랑특보"),
         announce:getValue(item,["announce_time","announceTime","announce","status_time","tm_fc","발표시각"],""),
         start:getValue(item,["start_time","startTime","start","effective_time","tm_ef","발효시각"],""),
-        end:getValue(item,["end_time","endTime","release_time","clear_time","해제시각"],""),
+        end:getValue(item,["end_time","endTime","release_time","clear_time","해제시각"],"")
       });
     });
   }
@@ -523,17 +437,16 @@ function getWeatherDetails(area) {
   addItems(current,"풍랑주의보");
   return result;
 }
-function formatWeatherTime(value) {
-  if (!value) return "-";
-  const str = String(value);
-  if (/^\d{12}$/.test(str)) return `${str.slice(4,6)}.${str.slice(6,8)} ${str.slice(8,10)}:${str.slice(10,12)}`;
-  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-    const d = new Date(str);
+function formatWeatherTime(v) {
+  if (!v) return "-";
+  const s = String(v);
+  if (/^\d{12}$/.test(s)) return `${s.slice(4,6)}.${s.slice(6,8)} ${s.slice(8,10)}:${s.slice(10,12)}`;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    const d = new Date(s);
     if (!isNaN(d.getTime())) return d.toLocaleString("ko-KR", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false });
   }
-  return str;
+  return s;
 }
-
 function renderWeather() {
   const track = document.getElementById("weatherTrack");
   if (!weatherData.length) {
@@ -549,29 +462,23 @@ function renderWeather() {
       </div>
       <div class="weather-times">
         <span><strong>발표</strong>${escapeHtml(formatWeatherTime(item.announce))}</span>
-        <span class="weather-sep">|</span>
         <span><strong>발효</strong>${escapeHtml(formatWeatherTime(item.start))}</span>
-        <span class="weather-sep">|</span>
         <span><strong>해제</strong>${escapeHtml(formatWeatherTime(item.end))}</span>
       </div>
     </div>
   `).join("");
   if (track.dataset.snapshot !== html) {
-    track.innerHTML = html;
-    track.dataset.snapshot = html;
+    track.innerHTML = html; track.dataset.snapshot = html;
     weatherIndex = Math.min(weatherIndex, Math.max(0, weatherData.length - 1));
     updateWeatherPosition(false);
   }
 }
-
 function updateWeatherPosition(animate=true) {
   const track = document.getElementById("weatherTrack");
-  const h = getSlideHeight();
   track.style.transition = animate ? "transform .65s ease-in-out" : "none";
-  track.style.transform = `translateY(-${weatherIndex * h}px)`;
+  track.style.transform = `translateY(-${weatherIndex * getSlideHeight()}px)`;
   document.getElementById("weatherCount").innerHTML = `<strong>${weatherData.length ? weatherIndex + 1 : 0}</strong> / ${weatherData.length}`;
 }
-
 function startWeatherSlide() {
   if (weatherTimer) clearInterval(weatherTimer);
   weatherTimer = setInterval(() => {
@@ -580,43 +487,29 @@ function startWeatherSlide() {
     updateWeatherPosition(true);
   }, 5000);
 }
-
 async function loadWeather() {
   if (weatherLoading) return;
   weatherLoading = true;
   try {
-    const response = await fetch("/api/weather/areas?refresh=1", { method:"GET", cache:"no-store" });
-    if (!response.ok) throw new Error("기상특보 API 오류");
-    const data = await response.json();
+    const r = await fetch("/api/weather/areas?refresh=1", { method:"GET", cache:"no-store" });
+    if (!r.ok) throw new Error("기상특보 API 오류");
+    const data = await r.json();
     if (!data.success || !Array.isArray(data.areas)) throw new Error("기상특보 응답 형식 오류");
     const nextWeather = [];
     data.areas.forEach(group => {
-      const areas = Array.isArray(group.areas) ? group.areas : [group];
-      areas.forEach(area => {
+      (Array.isArray(group.areas) ? group.areas : [group]).forEach(area => {
         const target = WEATHER_TARGET_AREAS.find(t => normalize(t) === normalize(getWeatherAreaName(area)));
         if (!target) return;
-        getWeatherDetails(area).forEach(detail => {
-          nextWeather.push({ area:target, type:detail.type, announce:detail.announce, start:detail.start, end:detail.end });
-        });
+        getWeatherDetails(area).forEach(d => nextWeather.push({ area:target, type:d.type, announce:d.announce, start:d.start, end:d.end }));
       });
     });
     nextWeather.sort((a,b) => WEATHER_TARGET_AREAS.indexOf(a.area) - WEATHER_TARGET_AREAS.indexOf(b.area));
-    if (JSON.stringify(weatherData) !== JSON.stringify(nextWeather)) {
-      weatherData = nextWeather;
-      renderWeather();
-    }
-  } catch (e) {
-    console.error("기상특보 조회 오류:", e);
-  } finally {
-    weatherLoading = false;
-  }
+    if (JSON.stringify(weatherData) !== JSON.stringify(nextWeather)) { weatherData = nextWeather; renderWeather(); }
+  } catch (e) { console.error(e); } finally { weatherLoading = false; }
 }
-
 async function initialLoad() {
   await Promise.all([loadShips(), loadWeather()]);
-  renderBoard();
-  renderWeather();
-  startWeatherSlide();
+  renderBoard(); renderWeather(); startWeatherSlide();
 }
 initialLoad();
 setInterval(() => { loadShips(); loadWeather(); }, 300000);
