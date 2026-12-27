@@ -10,7 +10,7 @@
   --navy:#04244a;--navy-dark:#031a36;--blue:#0a7ce6;
   --ink:#07284f;--muted:#7a96b2;--red:#df1a37;
   --green:#0ea84b;--yellow:#ffd824;--footer-h:58px;
-  --row-h:clamp(42px, 5.2vh, 60px);
+  --row-h:clamp(35px, 4.05vh, 48px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -82,13 +82,13 @@ html,body{
   font-size:clamp(12.5px,1.05vw,16.5px);font-weight:900;white-space:nowrap;overflow:hidden;
 }
 .head-table th:last-child{border-right:none;text-align:left;padding:0 9px}
-.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
 .company-card{flex:0 0 auto;display:flex;flex-direction:column;border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;background:#f8fcff;box-shadow:0 2px 5px rgba(7,52,96,.12)}
-.company-heading{flex:0 0 34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);color:#053166;border-bottom:1.5px solid #8bc1ea}
+.company-heading{flex:0 0 28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);color:#053166;border-bottom:1.5px solid #8bc1ea}
 .company-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .company-dot{width:7px;height:15px;border-radius:3px;background:linear-gradient(180deg,#0b72d4,#043a78);flex:0 0 7px}
 .company-logo{height:20px;max-width:72px;width:auto;object-fit:contain;padding:1px 4px;border-radius:4px;background:#fff;border:1px solid #c5dcf0;flex:0 0 auto}
-.company-name{font-size:clamp(14.5px,1.28vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-name{font-size:clamp(13.5px,1.12vw,17.5px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .company-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .company-count{padding:1px 10px;border-radius:999px;background:#0a5eb5;color:#fff;font-size:clamp(12px,1vw,15px);font-weight:900;font-variant-numeric:tabular-nums}
 .company-badge{padding:1px 9px;border-radius:999px;font-size:clamp(11.5px,.98vw,14px);font-weight:900;font-variant-numeric:tabular-nums}
@@ -99,12 +99,12 @@ html,body{
 .ship-table tbody td{
   height:var(--row-h);padding:0 5px;text-align:center;vertical-align:middle;
   border-top:1px solid #cfe3f5;border-right:1px solid #d9eaf7;
-  background:#fff;color:#0a305c;font-size:clamp(12px,1vw,16px);
+  background:#fff;color:#0a305c;font-size:clamp(11.5px,.94vw,14.5px);
   font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ship-table tbody td:last-child{border-right:none;text-align:left;padding:1px 8px;white-space:normal;overflow:hidden;text-overflow:clip}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
-.ship-name{font-size:clamp(13px,1.1vw,17.5px)!important;font-weight:900!important}
+.ship-name{font-size:clamp(12px,1vw,15.5px)!important;font-weight:900!important}
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
 .ship-table tbody tr.stopped-row td{background:#f1fbf2;color:#125925}
@@ -114,19 +114,9 @@ html,body{
 .status-pill{flex:0 0 auto;display:inline-block;padding:2px 7px;border-radius:999px;color:#fff;font-size:clamp(10.5px,.86vw,13px);font-weight:900;line-height:1.15;white-space:nowrap}
 .control-row .status-pill{background:var(--red)}
 .stopped-row .status-pill{background:var(--green)}
-.status-lines{min-width:0;flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:clamp(11.5px,.96vw,14.5px);font-weight:800;overflow:hidden}
+.status-lines{min-width:0;flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:clamp(11px,.9vw,13.5px);font-weight:800;overflow:hidden}
 .status-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-muted{color:var(--muted);font-weight:700}
-
-/* TV 3(5개 선사) 전용 세로 밀도 보정 */
-body.screen-3{--row-h:clamp(35px, 4.05vh, 48px)}
-body.screen-3 .company-sections{gap:4px}
-body.screen-3 .company-heading{flex:0 0 28px;padding:0 10px}
-body.screen-3 .company-name{font-size:clamp(13.5px,1.12vw,17.5px)}
-body.screen-3 .ship-table tbody td{font-size:clamp(11.5px,.94vw,14.5px)}
-body.screen-3 .ship-name{font-size:clamp(12px,1vw,15.5px)!important}
-body.screen-3 .status-lines{font-size:clamp(11px,.9vw,13.5px)}
-
 .footer{
   position:relative;height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 16px;
   background:linear-gradient(95deg,#043166 0%,#0758a6 58%,#053973 100%);
@@ -307,7 +297,6 @@ const WARNING_ORDER = {
 const params = new URLSearchParams(location.search);
 const requestedScreen = Number(params.get("screen")) || 1;
 const currentScreen = [1,2,3].includes(requestedScreen) ? requestedScreen : 1;
-document.body.classList.add(`screen-${currentScreen}`);
 document.getElementById("screenLabel").textContent = `TV ${currentScreen}`;
 
 let shipData=[],weatherData=[],weatherIndex=0,weatherTimer=null;
