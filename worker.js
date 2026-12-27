@@ -14,209 +14,61 @@ let weatherCache = { expires: 0, data: null };
 // =============================================
 
 const FLEET = [
-  {
-    company: "씨월드고속훼리(주)",
-    name: "퀸제누비아",
-    aliases: ["퀸제누비아"]
-  },
-  {
-    company: "씨월드고속훼리(주)",
-    name: "퀸제누비아2",
-    aliases: ["퀸제누비아2"]
-  },
-  {
-    company: "씨월드고속훼리(주)",
-    name: "퀸메리",
-    aliases: ["퀸메리"]
-  },
-  {
-    company: "씨월드고속훼리(주)",
-    name: "산타모니카",
-    aliases: ["산타모니카"]
-  },
+  { company: "씨월드고속훼리(주)", name: "퀸제누비아", aliases: ["퀸제누비아"] },
+  { company: "씨월드고속훼리(주)", name: "퀸제누비아2", aliases: ["퀸제누비아2"] },
+  { company: "씨월드고속훼리(주)", name: "퀸메리", aliases: ["퀸메리"] },
+  { company: "씨월드고속훼리(주)", name: "산타모니카", aliases: ["산타모니카"] },
 
-  {
-    company: "㈜남해고속",
-    name: "뉴엔젤",
-    aliases: ["뉴엔젤"]
-  },
-  {
-    company: "㈜남해고속",
-    name: "뉴퀸",
-    aliases: ["뉴퀸"]
-  },
-  {
-    company: "㈜남해고속",
-    name: "뉴돌핀",
-    aliases: ["뉴돌핀"]
-  },
+  { company: "㈜남해고속", name: "뉴엔젤", aliases: ["뉴엔젤"] },
+  { company: "㈜남해고속", name: "뉴퀸", aliases: ["뉴퀸"] },
+  { company: "㈜남해고속", name: "뉴돌핀", aliases: ["뉴돌핀"] },
 
-  {
-    company: "㈜동양훼리",
-    name: "썬라이즈호",
-    aliases: ["썬라이즈호", "썬라이즈"]
-  },
+  { company: "㈜동양훼리", name: "썬라이즈호", aliases: ["썬라이즈호", "썬라이즈"] },
 
-  {
-    company: "(합)대흥",
-    name: "대흥고속카페리",
-    aliases: ["대흥고속카페리"]
-  },
+  { company: "(합)대흥", name: "대흥고속카페리", aliases: ["대흥고속카페리"] },
 
-  {
-    company: "비금농협",
-    name: "섬드리비금농협고속페리",
-    aliases: ["섬드리비금농협고속페리"]
-  },
+  { company: "비금농협", name: "섬드리비금농협고속페리", aliases: ["섬드리비금농협고속페리"] },
 
-  {
-    company: "(유)해진해운",
-    name: "해진고속카페리",
-    aliases: ["해진고속카페리"]
-  },
-  {
-    company: "(유)해진해운",
-    name: "뉴드림",
-    aliases: ["뉴드림"]
-  },
+  { company: "(유)해진해운", name: "해진고속카페리", aliases: ["해진고속카페리"] },
+  { company: "(유)해진해운", name: "뉴드림", aliases: ["뉴드림"] },
 
-  {
-    company: "(유)신진해운",
-    name: "퍼스트엔젤",
-    aliases: ["퍼스트엔젤"]
-  },
-  {
-    company: "(유)신진해운",
-    name: "우도랜드1호",
-    aliases: ["우도랜드1호", "우도랜드"]
-  },
-  {
-    company: "(유)신진해운",
-    name: "영광사랑",
-    aliases: ["영광사랑"]
-  },
-  {
-    company: "(유)신진해운",
-    name: "엔젤호",
-    aliases: ["엔젤호", "엔젤"]
-  },
+  { company: "(유)신진해운", name: "퍼스트엔젤", aliases: ["퍼스트엔젤"] },
+  { company: "(유)신진해운", name: "우도랜드1호", aliases: ["우도랜드1호", "우도랜드"] },
+  { company: "(유)신진해운", name: "영광사랑", aliases: ["영광사랑"] },
+  { company: "(유)신진해운", name: "엔젤호", aliases: ["엔젤호", "엔젤"] },
 
-  {
-    company: "(재)신안교통재단",
-    name: "천사1",
-    aliases: ["천사1", "천사1호"]
-  },
-  {
-    company: "(재)신안교통재단",
-    name: "천사2",
-    aliases: ["천사2", "천사2호"]
-  },
-  {
-    company: "(재)신안교통재단",
-    name: "천사3",
-    aliases: ["천사3", "천사3호"]
-  },
-  {
-    company: "(재)신안교통재단",
-    name: "슬로시티",
-    aliases: ["슬로시티", "슬로시티호"]
-  },
-  {
-    company: "(재)신안교통재단",
-    name: "슬로시티3",
-    aliases: ["슬로시티3", "슬로시티3호"]
-  },
-  {
-    company: "(재)신안교통재단",
-    name: "슬로시티5",
-    aliases: ["슬로시티5", "슬로시티5호"]
-  },
-  {
-    company: "(재)신안교통재단",
-    name: "슬로시티6",
-    aliases: ["슬로시티6", "슬로시티6호"]
-  },
+  { company: "(재)신안교통재단", name: "천사1", aliases: ["천사1", "천사1호"] },
+  { company: "(재)신안교통재단", name: "천사2", aliases: ["천사2", "천사2호"] },
+  { company: "(재)신안교통재단", name: "천사3", aliases: ["천사3", "천사3호"] },
+  { company: "(재)신안교통재단", name: "슬로시티", aliases: ["슬로시티", "슬로시티호"] },
+  { company: "(재)신안교통재단", name: "슬로시티3", aliases: ["슬로시티3", "슬로시티3호"] },
+  { company: "(재)신안교통재단", name: "슬로시티5", aliases: ["슬로시티5", "슬로시티5호"] },
+  { company: "(재)신안교통재단", name: "슬로시티6", aliases: ["슬로시티6", "슬로시티6호"] },
 
-  {
-    company: "도초농협",
-    name: "도초카훼리",
-    aliases: ["도초카훼리", "도초카페리"]
-  },
+  { company: "도초농협", name: "도초카훼리", aliases: ["도초카훼리", "도초카페리"] },
 
-  {
-    company: "에이치엘해운",
-    name: "한림페리11",
-    aliases: ["한림페리11", "한림페리11호"]
-  },
+  { company: "에이치엘해운", name: "한림페리11", aliases: ["한림페리11", "한림페리11호"] },
 
-  {
-    company: "서진도농협",
-    name: "가사페리",
-    aliases: ["가사페리", "가사페리호"]
-  },
-  {
-    company: "서진도농협",
-    name: "새섬두레",
-    aliases: ["새섬두레", "새섬두레호"]
-  },
-  {
-    company: "서진도농협",
-    name: "새섬관매",
-    aliases: ["새섬관매", "새섬관매호"]
-  },
+  { company: "서진도농협", name: "가사페리", aliases: ["가사페리", "가사페리호"] },
+  { company: "서진도농협", name: "새섬두레", aliases: ["새섬두레", "새섬두레호"] },
+  { company: "서진도농협", name: "새섬관매", aliases: ["새섬관매", "새섬관매호"] },
 
-  {
-    company: "신안군",
-    name: "섬사랑3",
-    aliases: ["섬사랑3", "섬사랑3호"]
-  },
+  { company: "신안군", name: "섬사랑3", aliases: ["섬사랑3", "섬사랑3호"] },
   {
     company: "신안군",
     name: "섬사랑6",
     aliases: ["섬사랑6", "섬사랑6호"],
     routeMustContain: ["도초", "우이"]
   },
-  {
-    company: "신안군",
-    name: "섬사랑11",
-    aliases: ["섬사랑11", "섬사랑11호"]
-  },
-  {
-    company: "신안군",
-    name: "섬사랑17",
-    aliases: ["섬사랑17", "섬사랑17호"]
-  },
-  {
-    company: "신안군",
-    name: "섬사랑15",
-    aliases: ["섬사랑15", "섬사랑15호"]
-  },
+  { company: "신안군", name: "섬사랑11", aliases: ["섬사랑11", "섬사랑11호"] },
+  { company: "신안군", name: "섬사랑17", aliases: ["섬사랑17", "섬사랑17호"] },
+  { company: "신안군", name: "섬사랑15", aliases: ["섬사랑15", "섬사랑15호"] },
 
-  {
-    company: "㈜해광운수",
-    name: "섬사랑9",
-    aliases: ["섬사랑9", "섬사랑9호"]
-  },
-  {
-    company: "㈜해광운수",
-    name: "섬사랑10",
-    aliases: ["섬사랑10", "섬사랑10호"]
-  },
-  {
-    company: "㈜해광운수",
-    name: "섬사랑12",
-    aliases: ["섬사랑12", "섬사랑12호"]
-  },
-  {
-    company: "㈜해광운수",
-    name: "섬사랑13",
-    aliases: ["섬사랑13", "섬사랑13호"]
-  },
-  {
-    company: "㈜해광운수",
-    name: "섬사랑16",
-    aliases: ["섬사랑16", "섬사랑16호"]
-  }
+  { company: "㈜해광운수", name: "섬사랑9", aliases: ["섬사랑9", "섬사랑9호"] },
+  { company: "㈜해광운수", name: "섬사랑10", aliases: ["섬사랑10", "섬사랑10호"] },
+  { company: "㈜해광운수", name: "섬사랑12", aliases: ["섬사랑12", "섬사랑12호"] },
+  { company: "㈜해광운수", name: "섬사랑13", aliases: ["섬사랑13", "섬사랑13호"] },
+  { company: "㈜해광운수", name: "섬사랑16", aliases: ["섬사랑16", "섬사랑16호"] }
 ];
 
 // =============================================
@@ -229,15 +81,15 @@ const WEATHER_AREAS = [
     areas: [
       {
         name: "전남북부서해앞바다",
-        aliases: ["전남북부서해앞바다", "서해남부전해상"]
+        aliases: ["전남북부서해앞바다"]
       },
       {
         name: "전남중부서해앞바다",
-        aliases: ["전남중부서해앞바다", "서해남부전해상"]
+        aliases: ["전남중부서해앞바다"]
       },
       {
         name: "전남남부서해앞바다",
-        aliases: ["전남남부서해앞바다", "서해남부전해상"]
+        aliases: ["전남남부서해앞바다"]
       }
     ]
   },
@@ -246,11 +98,19 @@ const WEATHER_AREAS = [
     areas: [
       {
         name: "서해남부북쪽안쪽먼바다",
-        aliases: ["서해남부북쪽안쪽먼바다", "서해남부전해상"]
+        aliases: ["서해남부북쪽안쪽먼바다"]
+      },
+      {
+        name: "서해남부북쪽바깥먼바다",
+        aliases: ["서해남부북쪽바깥먼바다"]
       },
       {
         name: "서해남부남쪽안쪽먼바다",
-        aliases: ["서해남부남쪽안쪽먼바다", "서해남부전해상"]
+        aliases: ["서해남부남쪽안쪽먼바다"]
+      },
+      {
+        name: "서해남부남쪽바깥먼바다",
+        aliases: ["서해남부남쪽바깥먼바다"]
       }
     ]
   },
@@ -259,7 +119,7 @@ const WEATHER_AREAS = [
     areas: [
       {
         name: "전남서부남해앞바다",
-        aliases: ["전남서부남해앞바다", "남해서부앞바다"]
+        aliases: ["전남서부남해앞바다"]
       },
       {
         name: "남해서부서쪽먼바다",
@@ -296,7 +156,6 @@ function koreaDate() {
   return `${p.year}${p.month}${p.day}`;
 }
 
-// 한국 시간 기준 현재 시각을 분 단위로 반환
 function getKoreaMinutesNow() {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {
@@ -310,14 +169,10 @@ function getKoreaMinutesNow() {
   return Number(parts.hour) * 60 + Number(parts.minute);
 }
 
-// KOMPAS 출항시간을 분 단위 숫자로 변환
-// 예: "600" → 360, "1400" → 840
 function getScheduleMinutes(row) {
   const raw = String(row.sail_tm || "").trim();
 
   if (!raw) return null;
-
-  let digits;
 
   if (raw.includes(":")) {
     const parts = raw.split(":");
@@ -327,10 +182,8 @@ function getScheduleMinutes(row) {
     if (
       !Number.isInteger(hour) ||
       !Number.isInteger(minute) ||
-      hour < 0 ||
-      hour > 23 ||
-      minute < 0 ||
-      minute > 59
+      hour < 0 || hour > 23 ||
+      minute < 0 || minute > 59
     ) {
       return null;
     }
@@ -338,20 +191,16 @@ function getScheduleMinutes(row) {
     return hour * 60 + minute;
   }
 
-  digits = raw.replace(/\D/g, "");
+  const digits = raw.replace(/\D/g, "").padStart(4, "0");
 
   if (!digits) return null;
-
-  digits = digits.padStart(4, "0");
 
   const hour = Number(digits.slice(0, 2));
   const minute = Number(digits.slice(2, 4));
 
   if (
-    hour < 0 ||
-    hour > 23 ||
-    minute < 0 ||
-    minute > 59
+    hour < 0 || hour > 23 ||
+    minute < 0 || minute > 59
   ) {
     return null;
   }
@@ -359,13 +208,10 @@ function getScheduleMinutes(row) {
   return hour * 60 + minute;
 }
 
-// 화면에 표시할 출항시간
 function formatSailTime(row) {
   const minutes = getScheduleMinutes(row);
 
-  if (minutes === null) {
-    return "시간 미확인";
-  }
+  if (minutes === null) return "시간 미확인";
 
   const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
   const minute = String(minutes % 60).padStart(2, "0");
@@ -373,7 +219,6 @@ function formatSailTime(row) {
   return `${hour}:${minute}`;
 }
 
-// 항차 정렬: 날짜 우선, 출항시간은 숫자 기준
 function compareScheduleRows(a, b) {
   const dateA = String(a.rlvt_ymd || "");
   const dateB = String(b.rlvt_ymd || "");
@@ -550,7 +395,6 @@ function matchesFleetShip(ship, row) {
 
   if (!nameMatched) return false;
 
-  // 섬사랑6은 도초-우이 항로만 허용
   if (ship.routeMustContain) {
     const route = getApiRoute(row).replace(/\s+/g, "");
 
@@ -616,19 +460,18 @@ function buildShipStatus(ship, rows) {
     };
   }
 
-  // 1. 선박별 항차를 날짜와 출항시간 순으로 정렬
   const sorted = [...matchedRows].sort(compareScheduleRows);
 
   const route = sorted
     .map(getApiRoute)
     .find(Boolean) || "";
 
-  // 2. 한국 시간 기준 현재 시각 확인
   const today = koreaDate();
   const nowMinutes = getKoreaMinutesNow();
 
-  // 3. 현재 시각에 해당하는 항차 찾기
-  // 아직 첫 항차 출항시간 전이면 첫 항차를 적용
+  // 현재 시각 기준으로 적용할 항차 선택
+  // 첫 항차 전에는 첫 항차를 적용하고,
+  // 이후에는 출항시간이 지난 가장 최근 항차를 적용
   let currentIndex = 0;
 
   for (let i = 0; i < sorted.length; i++) {
@@ -651,8 +494,8 @@ function buildShipStatus(ship, rows) {
   const currentRow = sorted[currentIndex];
   const currentStatus = getApiStatus(currentRow);
 
-  // 4. 현재 항차까지의 통제 이력만 추출
-  // 미래 항차의 통제 정보는 미리 표시하지 않음
+  // 현재 항차까지의 통제 이력만 표시
+  // 아직 시간이 되지 않은 미래 항차의 통제는 표시하지 않음
   const controlHistory = sorted
     .slice(0, currentIndex + 1)
     .map((row, index) => {
@@ -664,6 +507,7 @@ function buildShipStatus(ship, rows) {
 
       const time = formatSailTime(row);
       const port = String(row.oport_nm || "").trim();
+
       const departure = port
         ? `${time} ${port}출항`
         : `${time} 출항`;
@@ -672,28 +516,21 @@ function buildShipStatus(ship, rows) {
     })
     .filter(Boolean);
 
-  // 5. 현재 항차 상태와 과거 통제 이력을 조합
   let finalStatus = currentStatus.status;
   let finalReason = "";
 
   if (currentStatus.status === "운항통제") {
-    // 현재 항차가 통제라면 현재까지의 통제 이력을 모두 표시
     finalReason = controlHistory.join(" / ");
   } else if (currentStatus.status === "비운항") {
-    // 현재 항차가 비운항이어도 과거 통제 이력은 유지
     const currentReason = currentStatus.reason || "비운항";
 
-    if (controlHistory.length) {
-      finalReason = [
-        ...controlHistory,
-        `현재 항차 비운항-${currentReason}`
-      ].join(" / ");
-    } else {
-      finalReason = currentReason;
-    }
+    finalReason = controlHistory.length
+      ? [
+          ...controlHistory,
+          `현재 항차 비운항-${currentReason}`
+        ].join(" / ")
+      : currentReason;
   } else {
-    // 현재 항차가 정상이라면 상태는 정상으로 표시
-    // 과거 통제 이력만 사유란에 남김
     finalStatus = "운항 중";
     finalReason = controlHistory.join(" / ");
   }
@@ -740,7 +577,6 @@ async function fetchShipBoard(env, requestUrl) {
     ships
   };
 
-  // 상태 전환 시 오래된 데이터가 오래 남지 않도록 10초 캐시
   shipCache = {
     expires: Date.now() + 10000,
     data: result
@@ -798,6 +634,8 @@ async function fetchKmaWeather(env, requestUrl) {
     raw: payload
   };
 
+  // 기상청 원본 특보를 3분간 캐시
+  // refresh=1 요청 시 캐시를 건너뜀
   weatherCache = {
     expires: Date.now() + 180000,
     data: result
@@ -813,8 +651,8 @@ async function fetchKmaWeather(env, requestUrl) {
 function extractAreaWarnings(weather) {
   const source = weather.warnings?.[0] || {};
 
-  const currentText = source.current_status || "";
-  const preliminaryText = source.preliminary_status || "";
+  const currentText = String(source.current_status || "");
+  const preliminaryText = String(source.preliminary_status || "");
 
   const currentLines = currentText
     .split(/\r?\n/)
@@ -826,9 +664,10 @@ function extractAreaWarnings(weather) {
     .map(line => line.trim())
     .filter(Boolean);
 
+  // 현재 발효 중인 풍랑주의보·풍랑경보 추출
   const currentNotices = currentLines.map(line => {
     const match = line.match(
-      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/
+      /^o\s*(풍랑경보|풍랑주의보)\s*:\s*(.*)$/ 
     );
 
     if (!match) return null;
@@ -840,6 +679,7 @@ function extractAreaWarnings(weather) {
     };
   }).filter(Boolean);
 
+  // 예비특보 추출
   const preliminaryNotices = preliminaryLines.map(line => ({
     level: "예비특보",
     target: line,
@@ -848,34 +688,44 @@ function extractAreaWarnings(weather) {
 
   const result = WEATHER_AREAS.map(group => ({
     group: group.group,
+
     areas: group.areas.map(area => {
+      // 해당 해역명이 실제 특보 대상 문자열에 포함되는지 확인
       const current = currentNotices.filter(notice =>
-        area.aliases.some(alias => notice.target.includes(alias))
+        area.aliases.some(alias =>
+          notice.target.includes(alias)
+        )
       );
 
       const preliminary = preliminaryNotices.filter(notice =>
-        area.aliases.some(alias => notice.target.includes(alias))
+        area.aliases.some(alias =>
+          notice.target.includes(alias)
+        )
       );
 
       return {
         name: area.name,
+
         current_status: current.length
-          ? current.map(item => item.level)
+          ? [...new Set(current.map(item => item.level))]
           : "특보 없음",
+
         preliminary_status: preliminary.length
           ? preliminary.map(item => item.text)
           : [],
+
         current_details: current.map(item => ({
           type: item.level,
           text: item.text,
-          announce_time: weather.warnings?.[0]?.status_time || "",
-          start_time: weather.warnings?.[0]?.effective_time || ""
+          announce_time: source.status_time || "",
+          start_time: source.effective_time || ""
         })),
+
         preliminary_details: preliminary.map(item => ({
           type: item.level,
           text: item.text,
-          announce_time: weather.warnings?.[0]?.status_time || "",
-          start_time: weather.warnings?.[0]?.effective_time || ""
+          announce_time: source.status_time || "",
+          start_time: source.effective_time || ""
         }))
       };
     })
