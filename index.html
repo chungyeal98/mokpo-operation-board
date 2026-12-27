@@ -10,7 +10,7 @@
   --navy:#04244a;--navy-dark:#031a36;--blue:#0a7ce6;
   --ink:#07284f;--muted:#7a96b2;--red:#df1a37;
   --green:#0ea84b;--yellow:#ffd824;--footer-h:60px;
-  --row-h:clamp(42px, 5.0vh, 58px);
+  --row-h:clamp(44px, 5.45vh, 64px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -82,14 +82,14 @@ html,body{
   font-size:clamp(14px,1.2vw,18.5px);font-weight:900;white-space:nowrap;overflow:hidden;
 }
 .head-table th:last-child{border-right:none;text-align:left;padding:0 9px}
-.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .company-card{
   flex:0 0 auto;display:flex;flex-direction:column;
   border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;
   background:#f8fcff;box-shadow:0 2px 5px rgba(7,52,96,.12);
 }
 .company-heading{
-  flex:0 0 32px;display:flex;align-items:center;justify-content:space-between;
+  flex:0 0 34px;display:flex;align-items:center;justify-content:space-between;
   padding:0 12px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
   color:#053166;border-bottom:1.5px solid #8bc1ea;
 }
@@ -116,8 +116,8 @@ html,body{
 .ship-name{font-size:clamp(16px,1.52vw,24px)!important;font-weight:900!important}
 .ship-name.ship-name-wrap{
   height:auto!important;min-height:var(--row-h);
-  white-space:normal!important;word-break:keep-all;line-height:1.15!important;
-  font-size:clamp(12px,1.0vw,15px)!important;padding:3px 4px!important;
+  white-space:normal!important;word-break:keep-all;line-height:1.12!important;
+  font-size:clamp(13.5px,1.15vw,17.5px)!important;padding:2px 4px!important;
 }
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
@@ -447,7 +447,7 @@ function renderBoard(){
     "신안군":"신안군",
     "(주)해광운수":"(주)해광운수",
     "(유)해진해운":"(유)해진해운",
-    "(합)대흥":"대흥",
+    "(합)대흥":"(합)대흥",
     "비금농업협동조합":"비금농업협동조합",
     "도초농업협동조합":"도초농업협동조합"
   };
