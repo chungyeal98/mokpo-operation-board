@@ -142,13 +142,17 @@ html,body{
   height:100%;display:grid;place-items:center;
   border-right:1px solid rgba(165,216,255,.32);
 }
-.master-head > div:last-child{border-right:none}
+.master-head > div:last-child{
+  border-right:none;
+  justify-content:start;
+  padding:0 12px;
+}
 
 /* 선사별 카드 */
 .company-sections{
   flex:1 1 auto;min-height:0;
   display:flex;flex-direction:column;gap:7px;
-  overflow:hidden;
+  overflow-y:auto;overflow-x:hidden;
 }
 .company-card{
   flex:0 0 auto;
@@ -203,9 +207,9 @@ html,body{
 .ship-table col:nth-child(5){width:10%}
 .ship-table col:nth-child(6){width:30%}
 
-.ship-table tbody tr{height:var(--row-h)}
+.ship-table tbody tr{min-height:var(--row-h)}
 .ship-table tbody td{
-  padding:0 10px;text-align:center;
+  padding:4px 10px;text-align:center;vertical-align:middle;
   border-top:1px solid #cfe3f5;
   border-right:1px solid #d9eaf7;
   background:#ffffff;color:#0a305c;
@@ -213,7 +217,14 @@ html,body{
   font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody td:last-child{border-right:none}
+.ship-table tbody td:last-child{
+  border-right:none;
+  text-align:left;
+  padding:5px 12px;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
 .ship-name{font-size:clamp(13.5px,1.2vw,18.5px)!important;font-weight:900!important}
 
@@ -224,16 +235,32 @@ html,body{
 .ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 5px 0 0 var(--green)}
 .ship-table tbody tr.normal-row td:first-child{box-shadow:inset 5px 0 0 #0a78ed}
 
-.status-pill{
-  display:inline-block;min-width:82px;max-width:95%;
-  padding:3px 11px;border-radius:999px;
-  background:#0a78ed;color:#fff;
-  font-size:clamp(11.5px,.98vw,14.5px);font-weight:900;line-height:1.25;
-  white-space:nowrap;vertical-align:middle;
+.status-cell{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  line-height:1.3;
 }
-.control-row .status-pill{background:var(--red);color:#fff}
-.stopped-row .status-pill{background:var(--green);color:#fff}
-.status-reason{font-size:.86em;font-weight:800;margin-left:7px;vertical-align:middle}
+.status-pill{
+  display:inline-block;
+  padding:2px 9px;border-radius:999px;
+  color:#fff;
+  font-size:clamp(11px,.94vw,13.5px);font-weight:900;line-height:1.2;
+  white-space:nowrap;
+}
+.control-row .status-pill{background:var(--red)}
+.stopped-row .status-pill{background:var(--green)}
+.status-lines{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  font-size:clamp(12px,1vw,15px);
+  font-weight:800;
+  word-break:keep-all;
+}
+.status-line{display:block}
+.status-muted{color:var(--muted);font-weight:700}
 
 /* 하단 기상특보 바 */
 .footer{
@@ -370,7 +397,6 @@ const TV_GROUPS = {
   3: ["㈜해광운수", "서진도농협", "(유)해진해운", "(합)대흥", "비금농협", "도초농협", "에이치엘해운"]
 };
 
-// 선사 로고 파일 매핑 (파일이 없으면 자동으로 숨김 처리됨)
 const COMPANY_LOGOS = {
   "씨월드고속훼리(주)": "logos/seaworld.png",
   "㈜남해고속": "logos/namhae.png",
@@ -387,7 +413,6 @@ const COMPANY_LOGOS = {
   "에이치엘해운": "logos/hl.png"
 };
 
-// 제외할 선박 목록
 const EXCLUDED_SHIPS = [
   "해진고속카페리",
   "가사페리",
@@ -398,7 +423,6 @@ const EXCLUDED_SHIPS = [
   "산타모니카"
 ];
 
-// 실제 운항 관리 해역 7개 (바깥먼바다 제외)
 const WEATHER_TARGET_AREAS = [
   "전남북부서해앞바다",
   "전남중부서해앞바다",
@@ -421,108 +445,77 @@ function getSlideHeight() {
   const el = document.querySelector(".weather-slide");
   return (el && el.offsetHeight) || 58;
 }
-
 function escapeHtml(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
-
 function normalize(v) {
-  return String(v ?? "")
-    .replace(/\s/g,"")
-    .replace(/[()（）]/g,"")
-    .replace(/㈜/g,"")
-    .replace(/주식회사/g,"")
-    .trim();
+  return String(v ?? "").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
 }
-
 function normalizeShipKey(v) {
   return normalize(v).replace(/호$/g,"").replace(/카페리$/g,"");
 }
-
 function isExcludedShip(name) {
   const n = normalizeShipKey(name);
-
   return EXCLUDED_SHIPS.some(ex => {
     const e = normalizeShipKey(ex);
     return n === e || n.startsWith(e);
   });
 }
-
 function getValue(obj, keys, fallback="") {
   for (const k of keys) {
-    if (
-      obj &&
-      obj[k] !== undefined &&
-      obj[k] !== null &&
-      String(obj[k]).trim() !== ""
-    ) {
-      return obj[k];
-    }
+    if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
   }
-
   return fallback;
 }
-
 function updateClock() {
   const now = new Date();
-
-  document.getElementById("todayDate").textContent =
-    now.toLocaleDateString("ko-KR", {
-      year:"numeric",
-      month:"long",
-      day:"numeric",
-      weekday:"long"
-    });
-
-  document.getElementById("clock").textContent =
-    now.toLocaleTimeString("ko-KR", {
-      hour12:false
-    });
+  document.getElementById("todayDate").textContent = now.toLocaleDateString("ko-KR", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
+  document.getElementById("clock").textContent = now.toLocaleTimeString("ko-KR", { hour12:false });
 }
-
 updateClock();
 setInterval(updateClock, 1000);
 
 function classifyStatus(ship) {
-  const raw = String(
-    getValue(ship, ["status","nvg_se_nm","operationStatus"], "")
-  );
-
-  if (raw.includes("통제") || raw.includes("통항금지")) {
-    return "운항통제";
-  }
-
-  if (raw.includes("비운") || raw.includes("비운항")) {
-    return "비운항";
-  }
-
-  if (raw.includes("정상") || raw.includes("운항")) {
-    return "운항 중";
-  }
-
+  const raw = String(getValue(ship, ["status","nvg_se_nm","operationStatus"], ""));
+  if (raw.includes("통제") || raw.includes("통항금지")) return "운항통제";
+  if (raw.includes("비운") || raw.includes("비운항")) return "비운항";
+  if (raw.includes("정상") || raw.includes("운항")) return "운항 중";
   return raw || "확인 필요";
 }
-
 function getStatusClass(status) {
   if (status === "운항통제") return "control-row";
   if (status === "비운항") return "stopped-row";
   return "normal-row";
 }
-
 function formatCell(val) {
   const s = String(val ?? "").trim();
+  if (!s || s === "-") return { text:"-", cls:"empty-val" };
+  return { text:s, cls:"" };
+}
+function splitReasonLines(reason) {
+  return String(reason ?? "")
+    .split(/\s*\/\s*|\r?\n/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+function renderStatusCell(status, reason) {
+  const lines = splitReasonLines(reason);
+  const isNormal = status === "운항 중";
+  const pillHtml = isNormal
+    ? ""
+    : `<span class="status-pill">${escapeHtml(status)}</span>`;
 
-  if (!s || s === "-") {
-    return { text:"-", cls:"empty-val" };
+  if (!lines.length) {
+    return `<div class="status-cell">${pillHtml}<span class="status-muted">-</span></div>`;
   }
 
-  return { text:s, cls:"" };
+  const linesHtml = lines
+    .map(line => `<span class="status-line">${escapeHtml(line)}</span>`)
+    .join("");
+
+  return `<div class="status-cell">${pillHtml}<div class="status-lines">${linesHtml}</div></div>`;
 }
 
 function renderBoard() {
@@ -531,52 +524,28 @@ function renderBoard() {
 
   shipData.forEach(ship => {
     const shipName = getValue(ship, ["name","psnshp_nm"], "");
-
     if (isExcludedShip(shipName)) return;
-
-    const key =
-      normalize(ship.company) + "|" + normalizeShipKey(shipName);
-
+    const key = normalize(ship.company) + "|" + normalizeShipKey(shipName);
     if (!uniqueShips.has(key)) {
       uniqueShips.set(key, ship);
     } else {
       const oldStatus = classifyStatus(uniqueShips.get(key));
       const newStatus = classifyStatus(ship);
-
-      if (
-        newStatus === "운항통제" ||
-        (newStatus === "비운항" && oldStatus === "운항 중")
-      ) {
-        uniqueShips.set(key, ship);
-      }
+      if (newStatus === "운항통제" || (newStatus === "비운항" && oldStatus === "운항 중")) uniqueShips.set(key, ship);
     }
   });
 
   const allShips = Array.from(uniqueShips.values());
   const routeSet = new Set();
-
   allShips.forEach(s => {
-    const r = String(
-      getValue(s, ["route","license_route","lcns_seawy_nm"], "")
-    ).trim();
-
-    if (r && r !== "-") {
-      routeSet.add(normalize(r));
-    }
+    const r = String(getValue(s, ["route","license_route","lcns_seawy_nm"], "")).trim();
+    if (r && r !== "-") routeSet.add(normalize(r));
   });
 
   const routeCount = routeSet.size || 26;
-  const controlCount = allShips.filter(
-    s => classifyStatus(s) === "운항통제"
-  ).length;
-
-  const stoppedCount = allShips.filter(
-    s => classifyStatus(s) === "비운항"
-  ).length;
-
-  const normalCount = allShips.filter(
-    s => classifyStatus(s) === "운항 중"
-  ).length;
+  const controlCount = allShips.filter(s => classifyStatus(s) === "운항통제").length;
+  const stoppedCount = allShips.filter(s => classifyStatus(s) === "비운항").length;
+  const normalCount = allShips.filter(s => classifyStatus(s) === "운항 중").length;
 
   document.getElementById("routeCount").textContent = `${routeCount}항로`;
   document.getElementById("managedCount").textContent = allShips.length || 0;
@@ -584,45 +553,20 @@ function renderBoard() {
   document.getElementById("controlCount").textContent = controlCount;
   document.getElementById("stoppedCount").textContent = stoppedCount;
 
-  const displayShips = allShips.filter(s =>
-    companies.some(c => normalize(c) === normalize(s.company))
-  );
-
+  const displayShips = allShips.filter(s => companies.some(c => normalize(c) === normalize(s.company)));
   const container = document.getElementById("companySections");
-
   const companyShortNames = {
-    "씨월드고속훼리(주)":"씨월드고속훼리(주)",
-    "㈜남해고속":"남해고속",
-    "㈜동양훼리":"동양훼리",
-    "(유)신진해운":"신진해운",
-    "(재)신안교통재단":"신안교통재단",
-    "신안군":"신안군",
-    "㈜해광운수":"해광운수",
-    "서진도농협":"서진도농협",
-    "(유)해진해운":"해진해운",
-    "(합)대흥":"대흥",
-    "비금농협":"비금농협",
-    "도초농협":"도초농협",
-    "에이치엘해운":"에이치엘해운"
+    "씨월드고속훼리(주)":"씨월드고속훼리(주)", "㈜남해고속":"남해고속", "㈜동양훼리":"동양훼리", "(유)신진해운":"신진해운",
+    "(재)신안교통재단":"신안교통재단", "신안군":"신안군", "㈜해광운수":"해광운수", "서진도농협":"서진도농협",
+    "(유)해진해운":"해진해운", "(합)대흥":"대흥", "비금농협":"비금농협", "도초농협":"도초농협", "에이치엘해운":"에이치엘해운"
   };
 
   let html = "";
-
   companies.forEach(company => {
-    const companyShips = displayShips.filter(
-      s => normalize(s.company) === normalize(company)
-    );
-
+    const companyShips = displayShips.filter(s => normalize(s.company) === normalize(company));
     if (!companyShips.length) return;
-
-    const ctrlCnt = companyShips.filter(
-      s => classifyStatus(s) === "운항통제"
-    ).length;
-
-    const stopCnt = companyShips.filter(
-      s => classifyStatus(s) === "비운항"
-    ).length;
-
+    const ctrlCnt = companyShips.filter(s => classifyStatus(s) === "운항통제").length;
+    const stopCnt = companyShips.filter(s => classifyStatus(s) === "비운항").length;
     const logoSrc = COMPANY_LOGOS[company];
 
     html += `
@@ -651,7 +595,6 @@ function renderBoard() {
               const tonnage = formatCell(getValue(ship,["tonnage","total_tonnage"],"-"));
               const capacity = formatCell(getValue(ship,["capacity","passenger_capacity"],"-"));
               const reason = getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
-              const statusLabel = status === "운항 중" ? "정상운항" : status;
 
               return `<tr class="${rowClass}">
                 <td class="ship-name">${escapeHtml(name)}</td>
@@ -659,7 +602,7 @@ function renderBoard() {
                 <td class="${launch.cls}">${escapeHtml(launch.text)}</td>
                 <td class="${tonnage.cls}">${escapeHtml(tonnage.text)}</td>
                 <td class="${capacity.cls}">${escapeHtml(capacity.text)}</td>
-                <td><span class="status-pill">${escapeHtml(statusLabel)}</span>${reason ? `<span class="status-reason">${escapeHtml(reason)}</span>` : ""}</td>
+                <td>${renderStatusCell(status, reason)}</td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -667,10 +610,7 @@ function renderBoard() {
       </article>`;
   });
 
-  if (!html) {
-    html = '<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
-  }
-
+  if (!html) html = '<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
   if (container.dataset.snapshot !== html) {
     container.innerHTML = html;
     container.dataset.snapshot = html;
@@ -679,112 +619,44 @@ function renderBoard() {
 
 async function loadShips() {
   if (shipLoading) return;
-
   shipLoading = true;
-
   try {
-    const r = await fetch("/api/ships", {
-      method:"GET",
-      cache:"no-store"
-    });
-
-    if (!r.ok) {
-      throw new Error("운항정보 API 오류: " + r.status);
-    }
-
+    const r = await fetch("/api/ships", { method:"GET", cache:"no-store" });
+    if (!r.ok) throw new Error("운항정보 API 오류: " + r.status);
     const data = await r.json();
-
-    if (!data.success || !Array.isArray(data.ships)) {
-      throw new Error("운항정보 응답 형식 오류");
-    }
-
-    if (JSON.stringify(shipData) !== JSON.stringify(data.ships)) {
-      shipData = data.ships;
-      renderBoard();
-    }
-
-  } catch (e) {
-    console.error(e);
-  } finally {
-    shipLoading = false;
-  }
+    if (!data.success || !Array.isArray(data.ships)) throw new Error("운항정보 응답 형식 오류");
+    if (JSON.stringify(shipData) !== JSON.stringify(data.ships)) { shipData = data.ships; renderBoard(); }
+  } catch (e) { console.error(e); } finally { shipLoading = false; }
 }
 
 function getWeatherAreaName(area) {
-  return getValue(area, [
-    "name",
-    "area",
-    "area_name",
-    "areaName",
-    "reg_name"
-  ], "");
+  return getValue(area, ["name","area","area_name","areaName","reg_name"], "");
 }
-
 function getWeatherDetails(area) {
   const result = [];
   const addedTypes = new Set();
-
   const WARNING_NAMES = [
-    "풍랑경보",
-    "풍랑주의보",
-    "강풍경보",
-    "강풍주의보",
-    "호우경보",
-    "호우주의보",
-    "대설경보",
-    "대설주의보",
-    "태풍경보",
-    "태풍주의보",
-    "폭풍해일경보",
-    "폭풍해일주의보",
-    "지진해일경보",
-    "지진해일주의보"
+    "풍랑경보","풍랑주의보","강풍경보","강풍주의보","호우경보","호우주의보",
+    "대설경보","대설주의보","태풍경보","태풍주의보","폭풍해일경보","폭풍해일주의보",
+    "지진해일경보","지진해일주의보"
   ];
 
   function addDetail(item, defaultType) {
     if (typeof item === "string") {
       const type = item.trim() || defaultType;
-
-      if (!addedTypes.has(type)) {
-        addedTypes.add(type);
-        result.push({
-          type,
-          announce:"",
-          start:"",
-          end:""
-        });
-      }
+      if (!addedTypes.has(type)) { addedTypes.add(type); result.push({ type, announce:"", start:"", end:"" }); }
       return;
     }
-
     if (!item || typeof item !== "object") return;
-
-    const type = String(getValue(
-      item,
-      ["type","warning_type","wrn_type","warning","name"],
-      defaultType
-    )).trim();
-
+    const type = String(getValue(item, ["type","warning_type","wrn_type","warning","name"], defaultType)).trim();
     if (!type || type === "특보 없음" || type === "정보 없음") return;
-
     const detail = {
       type,
-      announce:getValue(item,[
-        "announce_time","announceTime","announce",
-        "status_time","tm_fc","발표시각"
-      ],""),
-      start:getValue(item,[
-        "start_time","startTime","start",
-        "effective_time","tm_ef","발효시각"
-      ],""),
-      end:getValue(item,[
-        "end_time","endTime","release_time",
-        "clear_time","해제시각"
-      ],"")
+      announce:getValue(item,["announce_time","announceTime","announce","status_time","tm_fc","발표시각"],""),
+      start:getValue(item,["start_time","startTime","start","effective_time","tm_ef","발효시각"],""),
+      end:getValue(item,["end_time","endTime","release_time","clear_time","해제시각"],"")
     };
-
     const existing = result.find(x => x.type === type);
-
     if (existing) {
       existing.announce = existing.announce || detail.announce;
       existing.start = existing.start || detail.start;
@@ -794,171 +666,63 @@ function getWeatherDetails(area) {
       result.push(detail);
     }
   }
-
   function addItems(items, defaultType) {
     if (items === undefined || items === null || items === "") return;
-
-    const list = Array.isArray(items) ? items : [items];
-
-    list.forEach(item => addDetail(item, defaultType));
+    (Array.isArray(items) ? items : [items]).forEach(item => addDetail(item, defaultType));
   }
-
   function extractStatusText(value) {
     if (value === undefined || value === null) return "";
-
-    if (typeof value === "string" || typeof value === "number") {
-      return String(value);
-    }
-
-    if (Array.isArray(value)) {
-      return value.map(extractStatusText).join(" ");
-    }
-
-    if (typeof value === "object") {
-      return Object.values(value).map(extractStatusText).join(" ");
-    }
-
+    if (typeof value === "string" || typeof value === "number") return String(value);
+    if (Array.isArray(value)) return value.map(extractStatusText).join(" ");
+    if (typeof value === "object") return Object.values(value).map(extractStatusText).join(" ");
     return "";
   }
-
   function addStatus(statusValue, defaultType) {
-    const text = extractStatusText(statusValue)
-      .replace(/\s+/g," ")
-      .trim();
-
-    if (!text) return;
-
-    if (
-      text.includes("특보 없음") ||
-      text.includes("정보 없음") ||
-      text === "없음"
-    ) {
-      return;
-    }
-
+    const text = extractStatusText(statusValue).replace(/\s+/g," ").trim();
+    if (!text || text.includes("특보 없음") || text.includes("정보 없음") || text === "없음") return;
     const foundNames = WARNING_NAMES.filter(name => text.includes(name));
-
     foundNames.forEach(type => {
-      if (!addedTypes.has(type)) {
-        addedTypes.add(type);
-        result.push({
-          type,
-          announce:"",
-          start:"",
-          end:""
-        });
-      }
+      if (!addedTypes.has(type)) { addedTypes.add(type); result.push({ type, announce:"", start:"", end:"" }); }
     });
-
-    if (
-      foundNames.length === 0 &&
-      WARNING_NAMES.includes(text) &&
-      !addedTypes.has(text)
-    ) {
-      addedTypes.add(text);
-      result.push({
-        type:text,
-        announce:"",
-        start:"",
-        end:""
-      });
+    if (foundNames.length === 0 && WARNING_NAMES.includes(text) && !addedTypes.has(text)) {
+      addedTypes.add(text); result.push({ type:text, announce:"", start:"", end:"" });
     }
-
-    if (
-      text.includes("예비특보") &&
-      !result.some(x => x.type.includes("예비특보"))
-    ) {
-      addedTypes.add(defaultType);
-      result.push({
-        type:defaultType,
-        announce:"",
-        start:"",
-        end:""
-      });
+    if (text.includes("예비특보") && !result.some(x => x.type.includes("예비특보"))) {
+      addedTypes.add(defaultType); result.push({ type:defaultType, announce:"", start:"", end:"" });
     }
   }
 
-  const preliminary = getValue(
-    area,
-    ["preliminary_details","preliminaryDetails","preliminary"],
-    []
-  );
-
-  const current = getValue(
-    area,
-    ["current_details","currentDetails","warnings"],
-    []
-  );
-
-  addItems(preliminary,"예비특보");
-  addItems(current,"풍랑주의보");
-
-  addStatus(
-    getValue(area,[
-      "preliminary_status",
-      "preliminaryStatus"
-    ],""),
-    "예비특보"
-  );
-
-  addStatus(
-    getValue(area,[
-      "current_status",
-      "currentStatus",
-      "status"
-    ],""),
-    "풍랑주의보"
-  );
-
+  addItems(getValue(area, ["preliminary_details","preliminaryDetails","preliminary"], []), "예비특보");
+  addItems(getValue(area, ["current_details","currentDetails","warnings"], []), "풍랑주의보");
+  addStatus(getValue(area, ["preliminary_status","preliminaryStatus"], ""), "예비특보");
+  addStatus(getValue(area, ["current_status","currentStatus","status"], ""), "풍랑주의보");
   return result;
 }
-
 function formatWeatherTime(v) {
   if (!v) return "-";
-
   const s = String(v);
-
-  if (/^\d{12}$/.test(s)) {
-    return `${s.slice(4,6)}.${s.slice(6,8)} ${s.slice(8,10)}:${s.slice(10,12)}`;
-  }
-
+  if (/^\d{12}$/.test(s)) return `${s.slice(4,6)}.${s.slice(6,8)} ${s.slice(8,10)}:${s.slice(10,12)}`;
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
     const d = new Date(s);
-
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleString("ko-KR", {
-        month:"2-digit",
-        day:"2-digit",
-        hour:"2-digit",
-        minute:"2-digit",
-        hour12:false
-      });
-    }
+    if (!isNaN(d.getTime())) return d.toLocaleString("ko-KR", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false });
   }
-
   return s;
 }
-
 function renderWeather() {
   const track = document.getElementById("weatherTrack");
-
   if (!weatherData.length) {
     track.innerHTML = '<div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>';
     document.getElementById("weatherCount").innerHTML = "<strong>0</strong> / 0";
     return;
   }
-
   const html = weatherData.map(item => {
     const empty = item.type === "특보 없음" || item.type === "현재 발표된 해상특보 없음";
     const unknown = item.type === "정보 없음";
-
     return `
       <div class="weather-slide">
         <div class="weather-top">
           <div class="weather-area">${escapeHtml(item.area)}</div>
-          <div class="weather-type ${empty || unknown ? "weather-type-empty" : ""}">
-            ${escapeHtml(item.type)}
-          </div>
+          <div class="weather-type ${empty || unknown ? "weather-type-empty" : ""}">${escapeHtml(item.type)}</div>
         </div>
         <div class="weather-times">
           <span><strong>발표</strong>${escapeHtml(formatWeatherTime(item.announce))}</span>
@@ -968,146 +732,64 @@ function renderWeather() {
       </div>
     `;
   }).join("");
-
   if (track.dataset.snapshot !== html) {
-    track.innerHTML = html;
-    track.dataset.snapshot = html;
-
-    weatherIndex = Math.min(
-      weatherIndex,
-      Math.max(0, weatherData.length - 1)
-    );
-
+    track.innerHTML = html; track.dataset.snapshot = html;
+    weatherIndex = Math.min(weatherIndex, Math.max(0, weatherData.length - 1));
     updateWeatherPosition(false);
   }
 }
-
 function updateWeatherPosition(animate=true) {
   const track = document.getElementById("weatherTrack");
-
-  track.style.transition = animate
-    ? "transform .65s ease-in-out"
-    : "none";
-
-  track.style.transform =
-    `translateY(-${weatherIndex * getSlideHeight()}px)`;
-
-  document.getElementById("weatherCount").innerHTML =
-    `<strong>${weatherData.length ? weatherIndex + 1 : 0}</strong> / ${weatherData.length}`;
+  track.style.transition = animate ? "transform .65s ease-in-out" : "none";
+  track.style.transform = `translateY(-${weatherIndex * getSlideHeight()}px)`;
+  document.getElementById("weatherCount").innerHTML = `<strong>${weatherData.length ? weatherIndex + 1 : 0}</strong> / ${weatherData.length}`;
 }
-
 function startWeatherSlide() {
   if (weatherTimer) clearInterval(weatherTimer);
-
   weatherTimer = setInterval(() => {
     if (weatherData.length <= 1) return;
-
     weatherIndex = (weatherIndex + 1) % weatherData.length;
-
     updateWeatherPosition(true);
   }, 5000);
 }
-
 async function loadWeather() {
   if (weatherLoading) return;
-
   weatherLoading = true;
-
   try {
-    const r = await fetch(
-      "/api/weather/areas?refresh=1",
-      {
-        method:"GET",
-        cache:"no-store"
-      }
-    );
-
-    if (!r.ok) {
-      throw new Error("기상특보 API 오류: " + r.status);
-    }
-
+    const r = await fetch("/api/weather/areas?refresh=1", { method:"GET", cache:"no-store" });
+    if (!r.ok) throw new Error("기상특보 API 오류: " + r.status);
     const data = await r.json();
-
-    if (!data.success || !Array.isArray(data.areas)) {
-      throw new Error("기상특보 응답 형식 오류");
-    }
+    if (!data.success || !Array.isArray(data.areas)) throw new Error("기상특보 응답 형식 오류");
 
     const activeAlerts = [];
-
     WEATHER_TARGET_AREAS.forEach(target => {
       let foundArea = null;
-
       data.areas.forEach(group => {
-        const areas = Array.isArray(group.areas)
-          ? group.areas
-          : [group];
-
-        areas.forEach(area => {
-          if (
-            normalize(getWeatherAreaName(area)) === normalize(target)
-          ) {
-            foundArea = area;
-          }
+        (Array.isArray(group.areas) ? group.areas : [group]).forEach(area => {
+          if (normalize(getWeatherAreaName(area)) === normalize(target)) foundArea = area;
         });
       });
-
       if (!foundArea) return;
-
-      const details = getWeatherDetails(foundArea);
-      details.forEach(d => {
-        activeAlerts.push({
-          area:target,
-          type:d.type,
-          announce:d.announce,
-          start:d.start,
-          end:d.end
-        });
+      getWeatherDetails(foundArea).forEach(d => {
+        activeAlerts.push({ area:target, type:d.type, announce:d.announce, start:d.start, end:d.end });
       });
     });
 
     const nextWeather = activeAlerts.length
       ? activeAlerts
-      : [{
-          area:"전남서해·남해서부 관리해역",
-          type:"현재 발표된 해상특보 없음",
-          announce:"",
-          start:"",
-          end:""
-        }];
+      : [{ area:"전남서해·남해서부 관리해역", type:"현재 발표된 해상특보 없음", announce:"", start:"", end:"" }];
 
-    if (
-      JSON.stringify(weatherData) !==
-      JSON.stringify(nextWeather)
-    ) {
-      weatherData = nextWeather;
-      weatherIndex = 0;
-      renderWeather();
+    if (JSON.stringify(weatherData) !== JSON.stringify(nextWeather)) {
+      weatherData = nextWeather; weatherIndex = 0; renderWeather();
     }
-
-  } catch (e) {
-    console.error("기상특보 조회 오류:", e);
-  } finally {
-    weatherLoading = false;
-  }
+  } catch (e) { console.error("기상특보 조회 오류:", e); } finally { weatherLoading = false; }
 }
-
 async function initialLoad() {
-  await Promise.all([
-    loadShips(),
-    loadWeather()
-  ]);
-
-  renderBoard();
-  renderWeather();
-  startWeatherSlide();
+  await Promise.all([loadShips(), loadWeather()]);
+  renderBoard(); renderWeather(); startWeatherSlide();
 }
-
 initialLoad();
-
-setInterval(() => {
-  loadShips();
-  loadWeather();
-}, 300000);
+setInterval(() => { loadShips(); loadWeather(); }, 300000);
 </script>
 </body>
 </html>
