@@ -77,31 +77,33 @@ html,body{
   font-size:14px;font-weight:900;white-space:nowrap;
 }
 
-/* KPI 통합 바 */
+/* KPI 통합 바 (가로 전체 확장 + 4카드) */
 .summary{
-  display:grid;grid-template-columns:1.25fr 1fr 1fr;
-  width:60%;max-width:960px;height:100%;
+  display:grid;
+  grid-template-columns:1.35fr 1fr 1fr 1fr;
+  width:100%;max-width:none;height:100%;
   border:1px solid rgba(118,196,255,.45);border-radius:10px;
   background:linear-gradient(180deg,rgba(5,31,66,.92),rgba(3,19,43,.96));
   box-shadow:0 4px 12px rgba(1,12,28,.28);
   overflow:hidden;
 }
 .summary-card{
-  padding:4px 18px;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  color:#fff;
+  padding:4px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  color:#fff;min-width:0;
 }
 .summary-card + .summary-card{border-left:1px solid rgba(145,208,255,.18)}
-.summary-left{display:flex;align-items:center;gap:9px;min-width:0}
+.summary-left{display:flex;align-items:center;gap:10px;min-width:0}
 .summary-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center}
 .summary-icon svg{width:100%;height:100%;display:block}
-.summary-label{font-size:clamp(13px,1.08vw,17px);font-weight:800;white-space:nowrap;color:#e8f5ff}
-.summary-value{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
-.summary-sub{font-size:clamp(13px,1.15vw,18px);font-weight:900;color:#d6ecff;margin-right:4px}
-.summary-number{font-size:clamp(26px,2.5vw,42px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
+.summary-label{font-size:clamp(14px,1.15vw,19px);font-weight:800;white-space:nowrap;color:#e8f5ff}
+.summary-value{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.summary-sub{font-size:clamp(14px,1.2vw,20px);font-weight:900;color:#cfe8ff;margin-right:6px;font-variant-numeric:tabular-nums}
+.summary-number{font-size:clamp(28px,2.7vw,44px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
+.summary-number.normal{color:#5ec4ff}
 .summary-number.control{color:#ff3d52}
 .summary-number.stopped{color:#4ee86f}
-.summary-unit{font-size:clamp(13px,1.1vw,18px);font-weight:900}
+.summary-unit{font-size:clamp(14px,1.15vw,19px);font-weight:900}
 
 /* 본문 컨테이너 */
 .board-body{
@@ -244,7 +246,7 @@ html,body{
   .footer-slogan,.footer-wave{display:none}
   .brand-logo{max-width:135px;height:36px}
   .brand-title{font-size:20px}
-  .summary{width:76%}
+  .summary-card{padding:4px 12px}
 }
 </style>
 </head>
@@ -278,9 +280,16 @@ html,body{
         <div class="summary-label">관리 선박</div>
       </div>
       <div class="summary-value">
-        <span class="summary-sub">표시</span>
+        <span class="summary-sub" id="routeCount">26항로</span>
         <span class="summary-number" id="managedCount">31</span><span class="summary-unit">척</span>
       </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-left">
+        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0a78ed"/><path d="M20 33l9 9 16-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="summary-label">정상운항</div>
+      </div>
+      <div class="summary-value"><span class="summary-number normal" id="normalCount">0</span><span class="summary-unit">척</span></div>
     </div>
     <div class="summary-card">
       <div class="summary-left">
@@ -425,9 +434,21 @@ function renderBoard() {
   });
 
   const allShips = Array.from(uniqueShips.values());
+  const routeSet = new Set();
+  allShips.forEach(s => {
+    const r = String(getValue(s, ["route","license_route","lcns_seawy_nm"], "")).trim();
+    if (r && r !== "-") routeSet.add(normalize(r));
+  });
+  const routeCount = routeSet.size || 26;
+  const controlCount = allShips.filter(s => classifyStatus(s) === "운항통제").length;
+  const stoppedCount = allShips.filter(s => classifyStatus(s) === "비운항").length;
+  const normalCount = allShips.filter(s => classifyStatus(s) === "운항 중").length;
+
+  document.getElementById("routeCount").textContent = `${routeCount}항로`;
   document.getElementById("managedCount").textContent = allShips.length || 0;
-  document.getElementById("controlCount").textContent = allShips.filter(s => classifyStatus(s) === "운항통제").length;
-  document.getElementById("stoppedCount").textContent = allShips.filter(s => classifyStatus(s) === "비운항").length;
+  document.getElementById("normalCount").textContent = normalCount;
+  document.getElementById("controlCount").textContent = controlCount;
+  document.getElementById("stoppedCount").textContent = stoppedCount;
 
   const displayShips = allShips.filter(s => companies.some(c => normalize(c) === normalize(s.company)));
   const container = document.getElementById("companySections");
