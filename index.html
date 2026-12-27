@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -7,15 +8,9 @@
 
 <style>
 :root{
-  --navy:#04244a;
-  --navy-dark:#031a36;
-  --blue:#0a7ce6;
-  --ink:#07284f;
-  --muted:#7a96b2;
-  --red:#df1a37;
-  --green:#0ea84b;
-  --yellow:#ffd824;
-  --footer-h:54px;
+  --navy:#04244a;--navy-dark:#031a36;--blue:#0a7ce6;
+  --ink:#07284f;--muted:#7a96b2;--red:#df1a37;
+  --green:#0ea84b;--yellow:#ffd824;--footer-h:54px;
   --row-h:clamp(38px, 4.7vh, 52px);
 }
 *{box-sizing:border-box}
@@ -26,179 +21,77 @@ html,body{
   background:linear-gradient(180deg,#d8eeff 0%,#b4daf8 52%,#8ec1eb 100%);
 }
 .board{
-  position:relative;isolation:isolate;
-  width:100%;height:100dvh;min-height:560px;
-  padding:0 12px 6px;
-  display:grid;
+  position:relative;isolation:isolate;width:100%;height:100dvh;
+  min-height:560px;padding:0 12px 6px;display:grid;
   grid-template-rows:62px 68px minmax(0,1fr) var(--footer-h);
-  gap:4px;
-  overflow:hidden;
+  gap:4px;overflow:hidden;
 }
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
-  height:146px;
-  background:linear-gradient(135deg,#02152e 0%,#062c5c 55%,#0a4480 100%);
+  height:146px;background:linear-gradient(135deg,#02152e 0%,#062c5c 55%,#0a4480 100%);
   border-bottom:2px solid #2b8fe0;
 }
-
-/* 헤더 */
 .header{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:2px 16px;
-  border-bottom:1.5px solid rgba(125,205,255,.32);
+  padding:2px 16px;border-bottom:1.5px solid rgba(125,205,255,.32);
   color:#fff;min-width:0;
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-logo{
-  display:block;width:auto;max-width:160px;height:34px;
-  object-fit:contain;
-}
+.brand-logo{display:block;width:auto;max-width:160px;height:34px;object-fit:contain}
 .brand-divider{height:30px;width:2px;background:rgba(218,244,255,.65);flex:0 0 2px}
-.brand-title{
-  font-size:clamp(20px,1.9vw,33px);font-weight:900;
-  letter-spacing:-1.2px;white-space:nowrap;
-}
+.brand-title{font-size:clamp(20px,1.9vw,33px);font-weight:900;letter-spacing:-1.2px;white-space:nowrap}
 .header-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .header-info{
-  display:flex;align-items:center;gap:9px;
-  padding:4px 12px;border:1px solid rgba(124,208,255,.55);border-radius:10px;
-  background:rgba(2,21,46,.68);
+  display:flex;align-items:center;gap:9px;padding:4px 12px;
+  border:1px solid rgba(124,208,255,.55);border-radius:10px;background:rgba(2,21,46,.68);
 }
 .clock-icon{font-size:18px;line-height:1}
 .date-clock{font-size:clamp(11px,.92vw,13.5px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .date{font-size:.78em;color:#cfeaff;margin-bottom:1px}
-.refresh-label{
-  font-size:11px;font-weight:800;white-space:nowrap;color:#e7f6ff;
-  border-left:1px solid rgba(140,202,245,.45);padding-left:9px;
-}
-.screen-label{
-  padding:6px 11px;border:1px solid #8ad4ff;border-radius:8px;
-  background:linear-gradient(180deg,#0f78d8,#08549e);
-  font-size:13.5px;font-weight:900;white-space:nowrap;
-}
-
-/* KPI 통합 바 */
+.refresh-label{font-size:11px;font-weight:800;white-space:nowrap;color:#e7f6ff;border-left:1px solid rgba(140,202,245,.45);padding-left:9px}
+.screen-label{padding:6px 11px;border:1px solid #8ad4ff;border-radius:8px;background:linear-gradient(180deg,#0f78d8,#08549e);font-size:13.5px;font-weight:900;white-space:nowrap}
 .summary{
-  display:grid;
-  grid-template-columns:1.35fr 1fr 1fr 1fr;
-  width:100%;max-width:none;height:100%;
+  display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;width:100%;max-width:none;height:100%;
   border:1px solid rgba(118,196,255,.45);border-radius:10px;
   background:linear-gradient(180deg,rgba(5,31,66,.92),rgba(3,19,43,.96));
-  box-shadow:0 4px 12px rgba(1,12,28,.28);
-  overflow:hidden;
+  box-shadow:0 4px 12px rgba(1,12,28,.28);overflow:hidden;
 }
-.summary-card{
-  padding:3px 22px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  color:#fff;min-width:0;
-}
-.summary-card + .summary-card{border-left:1px solid rgba(145,208,255,.18)}
+.summary-card{padding:3px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;min-width:0}
+.summary-card+.summary-card{border-left:1px solid rgba(145,208,255,.18)}
 .summary-left{display:flex;align-items:center;gap:10px;min-width:0}
 .summary-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center}
 .summary-icon svg{width:100%;height:100%;display:block}
 .summary-label{font-size:clamp(13.5px,1.1vw,18px);font-weight:800;white-space:nowrap;color:#e8f5ff}
 .summary-value{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
-.summary-sub{
-  font-size:clamp(22px,2.05vw,34px);
-  line-height:1;
-  font-weight:900;
-  color:#e8f5ff;
-  margin-right:6px;
-  font-variant-numeric:tabular-nums;
-}
-.summary-sub::after{
-  content:"·";
-  margin-left:8px;
-  color:#7ec8ff;
-  font-weight:700;
-}
+.summary-sub{font-size:clamp(22px,2.05vw,34px);line-height:1;font-weight:900;color:#e8f5ff;margin-right:6px;font-variant-numeric:tabular-nums}
+.summary-sub::after{content:"·";margin-left:8px;color:#7ec8ff;font-weight:700}
 .summary-number{font-size:clamp(26px,2.45vw,40px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
 .summary-number.normal{color:#5ec4ff}
 .summary-number.control{color:#ff3d52}
 .summary-number.stopped{color:#4ee86f}
 .summary-unit{font-size:clamp(13.5px,1.1vw,18px);font-weight:900}
-
-/* 본문 컨테이너 */
-.board-body{
-  min-height:0;height:100%;
-  display:flex;flex-direction:column;gap:4px;
-  overflow:hidden;
-}
-
-/* 공용 테이블 헤더 */
+.board-body{min-height:0;height:100%;display:flex;flex-direction:column;gap:4px;overflow:hidden}
 .master-head{
-  flex:0 0 32px;
-  display:grid;
-  grid-template-columns:14% 15% 8% 7% 8% 48%;
-  align-items:center;
-  border:2px solid #167fd1;border-radius:8px;
-  background:linear-gradient(180deg,#08468f,#053166);
-  color:#eef7ff;
-  font-size:clamp(12.5px,1.08vw,16px);font-weight:900;
-  text-align:center;
+  flex:0 0 32px;display:grid;grid-template-columns:14% 15% 8% 7% 8% 48%;
+  align-items:center;border:2px solid #167fd1;border-radius:8px;
+  background:linear-gradient(180deg,#08468f,#053166);color:#eef7ff;
+  font-size:clamp(12.5px,1.08vw,16px);font-weight:900;text-align:center;
   box-shadow:0 2px 6px rgba(4,34,70,.18);
 }
-.master-head > div{
-  height:100%;display:grid;place-items:center;
-  border-right:1px solid rgba(165,216,255,.32);
-}
-.master-head > div:last-child{
-  border-right:none;
-  justify-content:start;
-  padding:0 10px;
-}
-
-/* 선사별 카드 */
-.company-sections{
-  flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:7px;
-  overflow:hidden;
-}
-.company-card{
-  flex:0 0 auto;
-  display:flex;flex-direction:column;
-  border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;
-  background:#f8fcff;
-  box-shadow:0 2px 5px rgba(7,52,96,.12);
-}
-.company-heading{
-  flex:0 0 32px;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 12px;
-  background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
-  color:#053166;border-bottom:1.5px solid #8bc1ea;
-}
+.master-head>div{height:100%;display:grid;place-items:center;border-right:1px solid rgba(165,216,255,.32)}
+.master-head>div:last-child{border-right:none;justify-content:start;padding:0 10px}
+.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.company-card{flex:0 0 auto;display:flex;flex-direction:column;border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;background:#f8fcff;box-shadow:0 2px 5px rgba(7,52,96,.12)}
+.company-heading{flex:0 0 32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);color:#053166;border-bottom:1.5px solid #8bc1ea}
 .company-brand{display:flex;align-items:center;gap:8px;min-width:0}
-.company-dot{
-  width:7px;height:14px;border-radius:3px;
-  background:linear-gradient(180deg,#0b72d4,#043a78);
-  flex:0 0 7px;
-}
-.company-logo{
-  height:18px;max-width:64px;width:auto;
-  object-fit:contain;
-  padding:1px 4px;
-  border-radius:4px;
-  background:#fff;
-  border:1px solid #c5dcf0;
-  flex:0 0 auto;
-}
+.company-dot{width:7px;height:14px;border-radius:3px;background:linear-gradient(180deg,#0b72d4,#043a78);flex:0 0 7px}
+.company-logo{height:18px;max-width:64px;width:auto;object-fit:contain;padding:1px 4px;border-radius:4px;background:#fff;border:1px solid #c5dcf0;flex:0 0 auto}
 .company-name{font-size:clamp(13.5px,1.18vw,18px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .company-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.company-count{
-  padding:1px 9px;border-radius:999px;
-  background:#0a5eb5;color:#fff;
-  font-size:clamp(11px,.92vw,14px);font-weight:900;
-  font-variant-numeric:tabular-nums;
-}
-.company-badge{
-  padding:1px 8px;border-radius:999px;
-  font-size:clamp(11px,.9vw,13px);font-weight:900;
-  font-variant-numeric:tabular-nums;
-}
+.company-count{padding:1px 9px;border-radius:999px;background:#0a5eb5;color:#fff;font-size:clamp(11px,.92vw,14px);font-weight:900;font-variant-numeric:tabular-nums}
+.company-badge{padding:1px 8px;border-radius:999px;font-size:clamp(11px,.9vw,13px);font-weight:900;font-variant-numeric:tabular-nums}
 .company-badge.ctrl{background:#ffe1e5;color:#b81028;border:1px solid #f29ea9}
 .company-badge.stop{background:#def7e0;color:#146c2a;border:1px solid #96dba2}
-
 .ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .ship-table col:nth-child(1){width:14%}
 .ship-table col:nth-child(2){width:15%}
@@ -206,99 +99,41 @@ html,body{
 .ship-table col:nth-child(4){width:7%}
 .ship-table col:nth-child(5){width:8%}
 .ship-table col:nth-child(6){width:48%}
-
 .ship-table tbody tr{height:var(--row-h)}
 .ship-table tbody td{
-  height:var(--row-h);
-  padding:0 7px;text-align:center;vertical-align:middle;
-  border-top:1px solid #cfe3f5;
-  border-right:1px solid #d9eaf7;
-  background:#ffffff;color:#0a305c;
-  font-size:clamp(12px,.98vw,15px);font-weight:800;
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  height:var(--row-h);padding:0 7px;text-align:center;vertical-align:middle;
+  border-top:1px solid #cfe3f5;border-right:1px solid #d9eaf7;
+  background:#fff;color:#0a305c;font-size:clamp(12px,.98vw,15px);
+  font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody td:last-child{
-  border-right:none;
-  text-align:left;
-  padding:1px 9px;
-  white-space:normal;
-  overflow:hidden;
-  text-overflow:clip;
-}
+.ship-table tbody td:last-child{border-right:none;text-align:left;padding:1px 9px;white-space:normal;overflow:hidden;text-overflow:clip}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
 .ship-name{font-size:clamp(12.5px,1.08vw,16.5px)!important;font-weight:900!important}
-
-/* 상태 강조 */
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
 .ship-table tbody tr.stopped-row td{background:#f1fbf2;color:#125925}
 .ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 5px 0 0 var(--green)}
 .ship-table tbody tr.normal-row td:first-child{box-shadow:inset 5px 0 0 #0a78ed}
-
-.status-cell{
-  height:100%;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  line-height:1.2;
-  overflow:hidden;
-}
-.status-pill{
-  flex:0 0 auto;
-  display:inline-block;
-  padding:1px 7px;border-radius:999px;
-  color:#fff;
-  font-size:clamp(10px,.84vw,12px);font-weight:900;line-height:1.15;
-  white-space:nowrap;
-}
+.status-cell{height:100%;display:flex;align-items:center;gap:6px;line-height:1.2;overflow:hidden}
+.status-pill{flex:0 0 auto;display:inline-block;padding:1px 7px;border-radius:999px;color:#fff;font-size:clamp(10px,.84vw,12px);font-weight:900;line-height:1.15;white-space:nowrap}
 .control-row .status-pill{background:var(--red)}
 .stopped-row .status-pill{background:var(--green)}
-.status-lines{
-  min-width:0;flex:1 1 auto;
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:2px;
-  font-size:clamp(11px,.92vw,13px);
-  font-weight:800;
-  overflow:hidden;
-}
-.status-line{
-  display:block;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
+.status-lines{min-width:0;flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:clamp(11px,.92vw,13px);font-weight:800;overflow:hidden}
+.status-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-muted{color:var(--muted);font-weight:700}
-
-/* 하단 기상특보 바 */
 .footer{
-  position:relative;
-  height:var(--footer-h);
-  display:flex;align-items:center;gap:12px;
-  padding:0 16px;
+  position:relative;height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 16px;
   background:linear-gradient(95deg,#043166 0%,#0758a6 58%,#053973 100%);
-  border:2px solid #188ee2;border-radius:10px;
-  color:#fff;overflow:hidden;
+  border:2px solid #188ee2;border-radius:10px;color:#fff;overflow:hidden;
 }
-.weather-title{
-  flex:0 0 auto;display:flex;align-items:center;gap:6px;
-  font-size:clamp(14px,1.15vw,19px);font-weight:900;
-  white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
-}
+.weather-title{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:clamp(14px,1.15vw,19px);font-weight:900;white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55)}
 .weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
 .weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
 .weather-top{display:contents}
 .weather-area{font-size:clamp(12.5px,1.1vw,16.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
 .weather-type{font-size:clamp(11.5px,.98vw,14.5px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
-.weather-type-empty{
-  background:#dce6ef;
-  color:#40566d;
-  border:1px solid #b8cbdc;
-}
+.weather-type-empty{background:#dce6ef;color:#40566d;border:1px solid #b8cbdc}
 .weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11px,.92vw,13.5px);font-weight:800;overflow:hidden}
 .weather-times strong{color:var(--yellow);margin-right:3px}
 .weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:13.5px;font-weight:800}
@@ -306,7 +141,6 @@ html,body{
 .weather-count strong{color:#fff;font-size:16.5px}
 .footer-slogan{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(13px,1.15vw,19px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
 .footer-wave{position:absolute;right:0;bottom:0;width:220px;height:52px;opacity:.3;pointer-events:none}
-
 @media(max-width:1100px){
   .footer-slogan,.footer-wave{display:none}
   .brand-logo{max-width:135px;height:36px}
@@ -318,120 +152,100 @@ html,body{
 
 <body>
 <div class="board">
-  <header class="header">
-    <div class="brand">
-      <img class="brand-logo" src="komsa-logo-transparent.png" alt="한국해양교통안전공단 KOMSA 로고"
-           onerror="this.onerror=null;this.src='komsa-logo-white.png';this.style.mixBlendMode='screen';">
-      <div class="brand-divider"></div>
-      <div class="brand-title">목포운항관리센터 여객선 운항 현황판</div>
-    </div>
-    <div class="header-right">
-      <div class="header-info">
-        <div class="clock-icon">◷</div>
-        <div class="date-clock">
-          <div class="date" id="todayDate">날짜 확인 중</div>
-          <div id="clock">00:00:00</div>
-        </div>
-        <div class="refresh-label">⟳ 5분마다 자동갱신</div>
+<header class="header">
+  <div class="brand">
+    <img class="brand-logo" src="komsa-logo-transparent.png" alt="한국해양교통안전공단 KOMSA 로고" onerror="this.onerror=null;this.src='komsa-logo-white.png';this.style.mixBlendMode='screen';">
+    <div class="brand-divider"></div>
+    <div class="brand-title">목포운항관리센터 여객선 운항 현황판</div>
+  </div>
+  <div class="header-right">
+    <div class="header-info">
+      <div class="clock-icon">◷</div>
+      <div class="date-clock">
+        <div class="date" id="todayDate">날짜 확인 중</div>
+        <div id="clock">00:00:00</div>
       </div>
-      <div class="screen-label" id="screenLabel">TV 1</div>
+      <div class="refresh-label">⟳ 5분마다 자동갱신</div>
     </div>
-  </header>
+    <div class="screen-label" id="screenLabel">TV 1</div>
+  </div>
+</header>
 
-  <section class="summary">
-    <div class="summary-card">
-      <div class="summary-left">
-        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <div class="summary-label">관리 선박</div>
-      </div>
-      <div class="summary-value">
-        <span class="summary-sub" id="routeCount">26항로</span>
-        <span class="summary-number" id="managedCount">31</span><span class="summary-unit">척</span>
-      </div>
+<section class="summary">
+  <div class="summary-card">
+    <div class="summary-left">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="summary-label">관리 선박</div>
     </div>
-    <div class="summary-card">
-      <div class="summary-left">
-        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0a78ed"/><path d="M20 33l9 9 16-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="summary-label">정상운항</div>
-      </div>
-      <div class="summary-value"><span class="summary-number normal" id="normalCount">0</span><span class="summary-unit">척</span></div>
+    <div class="summary-value"><span class="summary-sub" id="routeCount">26항로</span><span class="summary-number" id="managedCount">31</span><span class="summary-unit">척</span></div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-left">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0a78ed"/><path d="M20 33l9 9 16-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="summary-label">정상운항</div>
     </div>
-    <div class="summary-card">
-      <div class="summary-left">
-        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 54H4z" fill="#f12a40"/><path d="M32 20v17" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="45" r="3.5" fill="#fff"/></svg></div>
-        <div class="summary-label">운항통제</div>
-      </div>
-      <div class="summary-value"><span class="summary-number control" id="controlCount">0</span><span class="summary-unit">척</span></div>
+    <div class="summary-value"><span class="summary-number normal" id="normalCount">0</span><span class="summary-unit">척</span></div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-left">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 54H4z" fill="#f12a40"/><path d="M32 20v17" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="45" r="3.5" fill="#fff"/></svg></div>
+      <div class="summary-label">운항통제</div>
     </div>
-    <div class="summary-card">
-      <div class="summary-left">
-        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M23 19v26M41 19v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
-        <div class="summary-label">비운항</div>
-      </div>
-      <div class="summary-value"><span class="summary-number stopped" id="stoppedCount">0</span><span class="summary-unit">척</span></div>
+    <div class="summary-value"><span class="summary-number control" id="controlCount">0</span><span class="summary-unit">척</span></div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-left">
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M23 19v26M41 19v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+      <div class="summary-label">비운항</div>
     </div>
+    <div class="summary-value"><span class="summary-number stopped" id="stoppedCount">0</span><span class="summary-unit">척</span></div>
+  </div>
+</section>
+
+<main class="board-body">
+  <div class="master-head">
+    <div>선박명</div><div>면허항로</div><div>진수일자</div><div>총톤수</div><div>여객정원</div><div>운항상태 · 사유</div>
+  </div>
+  <section class="company-sections" id="companySections">
+    <div class="company-card"><div class="company-heading">운항정보 불러오는 중...</div></div>
   </section>
+</main>
 
-  <main class="board-body">
-    <div class="master-head">
-      <div>선박명</div>
-      <div>면허항로</div>
-      <div>진수일자</div>
-      <div>총톤수</div>
-      <div>여객정원</div>
-      <div>운항상태 · 사유</div>
-    </div>
-    <section class="company-sections" id="companySections">
-      <div class="company-card"><div class="company-heading">운항정보 불러오는 중...</div></div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="weather-title">◀ 기상특보 현황</div>
-    <div class="weather-slider">
-      <div class="weather-track" id="weatherTrack">
-        <div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>
-      </div>
-    </div>
-    <div class="weather-count" id="weatherCount"><strong>0</strong> / 0</div>
-    <div class="footer-slogan">안전한 바다, 행복한 국민</div>
-    <svg class="footer-wave" viewBox="0 0 240 60" aria-hidden="true">
-      <path d="M0 46 C48 20, 94 58, 148 32 C186 14, 214 25, 240 16 L240 60 L0 60 Z" fill="#9ce6ff"/>
-    </svg>
-  </footer>
+<footer class="footer">
+  <div class="weather-title">◀ 기상특보 현황</div>
+  <div class="weather-slider"><div class="weather-track" id="weatherTrack"><div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div></div></div>
+  <div class="weather-count" id="weatherCount"><strong>0</strong> / 0</div>
+  <div class="footer-slogan">안전한 바다, 행복한 국민</div>
+  <svg class="footer-wave" viewBox="0 0 240 60" aria-hidden="true"><path d="M0 46 C48 20, 94 58, 148 32 C186 14, 214 25, 240 16 L240 60 L0 60 Z" fill="#9ce6ff"/></svg>
+</footer>
 </div>
 
 <script>
 const TV_GROUPS = {
-  1: ["씨월드고속훼리(주)", "㈜남해고속", "㈜동양훼리", "(유)해진해운"],
-  2: ["(재)신안교통재단", "신안군"],
-  3: ["(유)신진해운", "㈜해광운수", "서진도농협", "(합)대흥", "비금농협", "도초농협", "에이치엘해운"]
+  1:["씨월드고속훼리(주)","㈜남해고속","㈜동양훼리","(유)해진해운"],
+  2:["(재)신안교통재단","신안군"],
+  3:["(유)신진해운","㈜해광운수","서진도농협","(합)대흥","비금농협","도초농협","에이치엘해운"]
 };
 
 const COMPANY_LOGOS = {
-  "씨월드고속훼리(주)": "logos/seaworld.png",
-  "㈜남해고속": "logos/namhae.png",
-  "㈜동양훼리": "logos/dongyang.png",
-  "(유)신진해운": "logos/shinjin.png",
-  "(재)신안교통재단": "logos/shinan-foundation.png",
-  "신안군": "logos/shinan-county.png",
-  "㈜해광운수": "logos/haekwang.png",
-  "서진도농협": "logos/seojindo.png",
-  "(유)해진해운": "logos/haejin.png",
-  "(합)대흥": "logos/daehung.png",
-  "비금농협": "logos/bigeum.png",
-  "도초농협": "logos/docho.png",
-  "에이치엘해운": "logos/hl.png"
+  "씨월드고속훼리(주)":"logos/seaworld.png",
+  "㈜남해고속":"logos/namhae.png",
+  "㈜동양훼리":"logos/dongyang.png",
+  "(유)신진해운":"logos/shinjin.png",
+  "(재)신안교통재단":"logos/shinan-foundation.png",
+  "신안군":"logos/shinan-county.png",
+  "㈜해광운수":"logos/haekwang.png",
+  "서진도농협":"logos/seojindo.png",
+  "(유)해진해운":"logos/haejin.png",
+  "(합)대흥":"logos/daehung.png",
+  "비금농협":"logos/bigeum.png",
+  "도초농협":"logos/docho.png",
+  "에이치엘해운":"logos/hl.png"
 };
 
 const EXCLUDED_SHIPS = [
-  "해진고속카페리",
-  "가사페리",
-  "새섬두레",
-  "새섬관매",
-  "한림페리11호",
-  "섬사랑9호",
-  "산타모니카"
+  "해진고속카페리","가사페리","새섬두레","새섬관매",
+  "한림페리11호","섬사랑9호","산타모니카"
 ];
 
 const WEATHER_TARGET_AREAS = [
@@ -446,180 +260,152 @@ const WEATHER_TARGET_AREAS = [
 
 const params = new URLSearchParams(location.search);
 const requestedScreen = Number(params.get("screen")) || 1;
-const currentScreen = [1, 2, 3].includes(requestedScreen) ? requestedScreen : 1;
+const currentScreen = [1,2,3].includes(requestedScreen) ? requestedScreen : 1;
 document.getElementById("screenLabel").textContent = `TV ${currentScreen}`;
 
-let shipData = [], weatherData = [], weatherIndex = 0, weatherTimer = null;
-let shipLoading = false, weatherLoading = false;
+let shipData=[],weatherData=[],weatherIndex=0,weatherTimer=null;
+let shipLoading=false,weatherLoading=false;
 
-function getSlideHeight() {
-  const el = document.querySelector(".weather-slide");
-  return (el && el.offsetHeight) || 54;
+function getSlideHeight(){
+  const el=document.querySelector(".weather-slide");
+  return (el&&el.offsetHeight)||54;
 }
-function escapeHtml(v) {
-  return String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+function escapeHtml(v){
+  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function normalize(v) {
-  return String(v ?? "").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
+function normalize(v){
+  return String(v??"").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
 }
-function normalizeShipKey(v) {
-  return normalize(v).replace(/호$/g,"").replace(/카페리$/g,"");
+function normalizeShipKey(v){return normalize(v).replace(/호$/g,"").replace(/카페리$/g,"")}
+function isExcludedShip(name){
+  const n=normalizeShipKey(name);
+  return EXCLUDED_SHIPS.some(ex=>{const e=normalizeShipKey(ex);return n===e||n.startsWith(e)});
 }
-function isExcludedShip(name) {
-  const n = normalizeShipKey(name);
-  return EXCLUDED_SHIPS.some(ex => {
-    const e = normalizeShipKey(ex);
-    return n === e || n.startsWith(e);
-  });
-}
-function getValue(obj, keys, fallback="") {
-  for (const k of keys) {
-    if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
-  }
+function getValue(obj,keys,fallback=""){
+  for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&String(obj[k]).trim()!=="")return obj[k];
   return fallback;
 }
-function updateClock() {
-  const now = new Date();
-  document.getElementById("todayDate").textContent = now.toLocaleDateString("ko-KR", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
-  document.getElementById("clock").textContent = now.toLocaleTimeString("ko-KR", { hour12:false });
+function updateClock(){
+  const now=new Date();
+  document.getElementById("todayDate").textContent=now.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  document.getElementById("clock").textContent=now.toLocaleTimeString("ko-KR",{hour12:false});
 }
-updateClock();
-setInterval(updateClock, 1000);
+updateClock();setInterval(updateClock,1000);
 
-function classifyStatus(ship) {
-  const raw = String(getValue(ship, ["status","nvg_se_nm","operationStatus"], ""));
-  if (raw.includes("통제") || raw.includes("통항금지")) return "운항통제";
-  if (raw.includes("비운") || raw.includes("비운항")) return "비운항";
-  if (raw.includes("정상") || raw.includes("운항")) return "운항 중";
-  return raw || "확인 필요";
+function classifyStatus(ship){
+  const raw=String(getValue(ship,["status","nvg_se_nm","operationStatus"],""));
+  if(raw.includes("통제")||raw.includes("통항금지"))return "운항통제";
+  if(raw.includes("비운")||raw.includes("비운항"))return "비운항";
+  if(raw.includes("정상")||raw.includes("운항"))return "운항 중";
+  return raw||"확인 필요";
 }
-function getStatusClass(status) {
-  if (status === "운항통제") return "control-row";
-  if (status === "비운항") return "stopped-row";
+function getStatusClass(status){
+  if(status==="운항통제")return "control-row";
+  if(status==="비운항")return "stopped-row";
   return "normal-row";
 }
-function formatCell(val) {
-  const s = String(val ?? "").trim();
-  if (!s || s === "-") return { text:"-", cls:"empty-val" };
-  return { text:s, cls:"" };
+function formatCell(val){
+  const s=String(val??"").trim();
+  if(!s||s==="-")return{text:"-",cls:"empty-val"};
+  return{text:s,cls:""};
 }
-function splitReasonLines(reason) {
-  const parts = String(reason ?? "")
-    .split(/\s*\/\s*|\r?\n/)
-    .map(s => s.trim())
-    .filter(Boolean);
-
-  const lines = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    lines.push(parts.slice(i, i + 2).join(" / "));
-  }
-  return lines.slice(0, 2);
+function splitReasonLines(reason){
+  const parts=String(reason??"").split(/\s*\/\s*|\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const lines=[];
+  for(let i=0;i<parts.length;i+=2)lines.push(parts.slice(i,i+2).join(" / "));
+  return lines.slice(0,2);
 }
-function renderStatusCell(status, reason) {
-  const lines = splitReasonLines(reason);
-  const isNormal = status === "운항 중";
-  const pillHtml = isNormal
-    ? ""
-    : `<span class="status-pill">${escapeHtml(status)}</span>`;
-
-  if (!lines.length) {
-    return `<div class="status-cell">${pillHtml}<span class="status-muted">-</span></div>`;
-  }
-
-  const linesHtml = lines
-    .map(line => `<span class="status-line" title="${escapeHtml(line)}">${escapeHtml(line)}</span>`)
-    .join("");
-
+function renderStatusCell(status,reason){
+  const lines=splitReasonLines(reason);
+  const pillHtml=status==="운항 중"?"":`<span class="status-pill">${escapeHtml(status)}</span>`;
+  if(!lines.length)return `<div class="status-cell">${pillHtml}<span class="status-muted">-</span></div>`;
+  const linesHtml=lines.map(line=>`<span class="status-line" title="${escapeHtml(line)}">${escapeHtml(line)}</span>`).join("");
   return `<div class="status-cell">${pillHtml}<div class="status-lines">${linesHtml}</div></div>`;
 }
 
-function renderBoard() {
-  const companies = TV_GROUPS[currentScreen];
-  const uniqueShips = new Map();
+function renderBoard(){
+  const companies=TV_GROUPS[currentScreen];
+  const uniqueShips=new Map();
 
-  shipData.forEach(ship => {
-    const shipName = getValue(ship, ["name","psnshp_nm"], "");
-    if (isExcludedShip(shipName)) return;
-    const key = normalize(ship.company) + "|" + normalizeShipKey(shipName);
-    if (!uniqueShips.has(key)) {
-      uniqueShips.set(key, ship);
-    } else {
-      const oldStatus = classifyStatus(uniqueShips.get(key));
-      const newStatus = classifyStatus(ship);
-      if (newStatus === "운항통제" || (newStatus === "비운항" && oldStatus === "운항 중")) uniqueShips.set(key, ship);
+  shipData.forEach(ship=>{
+    const shipName=getValue(ship,["name","psnshp_nm"],"");
+    if(isExcludedShip(shipName))return;
+    const key=normalize(ship.company)+"|"+normalizeShipKey(shipName);
+    if(!uniqueShips.has(key))uniqueShips.set(key,ship);
+    else{
+      const oldStatus=classifyStatus(uniqueShips.get(key));
+      const newStatus=classifyStatus(ship);
+      if(newStatus==="운항통제"||(newStatus==="비운항"&&oldStatus==="운항 중"))uniqueShips.set(key,ship);
     }
   });
 
-  const allShips = Array.from(uniqueShips.values());
-  const routeSet = new Set();
-  allShips.forEach(s => {
-    const r = String(getValue(s, ["route","license_route","lcns_seawy_nm"], "")).trim();
-    if (r && r !== "-") routeSet.add(normalize(r));
+  const allShips=Array.from(uniqueShips.values());
+  const routeSet=new Set();
+  allShips.forEach(s=>{
+    const r=String(getValue(s,["route","license_route","lcns_seawy_nm"],"")).trim();
+    if(r&&r!=="-")routeSet.add(normalize(r));
   });
 
-  const routeCount = routeSet.size || 26;
-  const controlCount = allShips.filter(s => classifyStatus(s) === "운항통제").length;
-  const stoppedCount = allShips.filter(s => classifyStatus(s) === "비운항").length;
-  const normalCount = allShips.filter(s => classifyStatus(s) === "운항 중").length;
+  const routeCount=routeSet.size||26;
+  const controlCount=allShips.filter(s=>classifyStatus(s)==="운항통제").length;
+  const stoppedCount=allShips.filter(s=>classifyStatus(s)==="비운항").length;
+  const normalCount=allShips.filter(s=>classifyStatus(s)==="운항 중").length;
 
-  document.getElementById("routeCount").textContent = `${routeCount}항로`;
-  document.getElementById("managedCount").textContent = allShips.length || 0;
-  document.getElementById("normalCount").textContent = normalCount;
-  document.getElementById("controlCount").textContent = controlCount;
-  document.getElementById("stoppedCount").textContent = stoppedCount;
+  document.getElementById("routeCount").textContent=`${routeCount}항로`;
+  document.getElementById("managedCount").textContent=allShips.length||0;
+  document.getElementById("normalCount").textContent=normalCount;
+  document.getElementById("controlCount").textContent=controlCount;
+  document.getElementById("stoppedCount").textContent=stoppedCount;
 
-  const displayShips = allShips.filter(s => companies.some(c => normalize(c) === normalize(s.company)));
-  const container = document.getElementById("companySections");
-  const companyShortNames = {
-    "씨월드고속훼리(주)":"씨월드고속훼리(주)", "㈜남해고속":"남해고속", "㈜동양훼리":"동양훼리", "(유)신진해운":"신진해운",
-    "(재)신안교통재단":"신안교통재단", "신안군":"신안군", "㈜해광운수":"해광운수", "서진도농협":"서진도농협",
-    "(유)해진해운":"해진해운", "(합)대흥":"대흥", "비금농협":"비금농협", "도초농협":"도초농협", "에이치엘해운":"에이치엘해운"
+  const displayShips=allShips.filter(s=>companies.some(c=>normalize(c)===normalize(s.company)));
+  const container=document.getElementById("companySections");
+  const companyShortNames={
+    "씨월드고속훼리(주)":"씨월드고속훼리(주)","㈜남해고속":"남해고속","㈜동양훼리":"동양훼리","(유)신진해운":"신진해운",
+    "(재)신안교통재단":"신안교통재단","신안군":"신안군","㈜해광운수":"해광운수","서진도농협":"서진도농협",
+    "(유)해진해운":"해진해운","(합)대흥":"대흥","비금농협":"비금농협","도초농협":"도초농협","에이치엘해운":"에이치엘해운"
   };
 
-  let html = "";
-  companies.forEach(company => {
-    const companyShips = displayShips.filter(s => normalize(s.company) === normalize(company));
-    if (!companyShips.length) return;
-    const ctrlCnt = companyShips.filter(s => classifyStatus(s) === "운항통제").length;
-    const stopCnt = companyShips.filter(s => classifyStatus(s) === "비운항").length;
-    const logoSrc = COMPANY_LOGOS[company];
+  let html="";
+  companies.forEach(company=>{
+    const companyShips=displayShips.filter(s=>normalize(s.company)===normalize(company));
+    if(!companyShips.length)return;
+    const ctrlCnt=companyShips.filter(s=>classifyStatus(s)==="운항통제").length;
+    const stopCnt=companyShips.filter(s=>classifyStatus(s)==="비운항").length;
+    const logoSrc=COMPANY_LOGOS[company];
 
-    html += `
+    html+=`
       <article class="company-card">
         <div class="company-heading">
           <div class="company-brand">
             <span class="company-dot"></span>
-            ${logoSrc ? `<img class="company-logo" src="${escapeHtml(logoSrc)}" alt="${escapeHtml(companyShortNames[company] || company)} 로고" onerror="this.style.display='none'">` : ""}
-            <span class="company-name">${escapeHtml(companyShortNames[company] || company)}</span>
+            ${logoSrc?`<img class="company-logo" src="${escapeHtml(logoSrc)}" alt="${escapeHtml(companyShortNames[company]||company)} 로고" onerror="this.style.display='none'">`:""}
+            <span class="company-name">${escapeHtml(companyShortNames[company]||company)}</span>
           </div>
           <div class="company-meta">
-            ${ctrlCnt ? `<span class="company-badge ctrl">통제 ${ctrlCnt}</span>` : ""}
-            ${stopCnt ? `<span class="company-badge stop">비운항 ${stopCnt}</span>` : ""}
+            ${ctrlCnt?`<span class="company-badge ctrl">통제 ${ctrlCnt}</span>`:""}
+            ${stopCnt?`<span class="company-badge stop">비운항 ${stopCnt}</span>`:""}
             <span class="company-count">${companyShips.length}척</span>
           </div>
         </div>
         <table class="ship-table">
           <colgroup><col><col><col><col><col><col></colgroup>
           <tbody>
-            ${companyShips.map(ship => {
-              const status = classifyStatus(ship);
-              const rowClass = getStatusClass(status);
-              const name = getValue(ship,["name","psnshp_nm"],"-");
-              const route = formatCell(getValue(ship,["route","license_route","lcns_seawy_nm"],"-"));
-              const launch = formatCell(getValue(ship,["launch","launch_date","jinsudate"],"-"));
-              const tonnage = formatCell(getValue(ship,["tonnage","total_tonnage"],"-"));
-              const capacity = formatCell(getValue(ship,["capacity","passenger_capacity"],"-"));
-              const reason = getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
-
+            ${companyShips.map(ship=>{
+              const status=classifyStatus(ship);
+              const rowClass=getStatusClass(status);
+              const name=getValue(ship,["name","psnshp_nm"],"-");
+              const route=formatCell(getValue(ship,["route","license_route","lcns_seawy_nm"],"-"));
+              const launch=formatCell(getValue(ship,["launch","launch_date","jinsudate"],"-"));
+              const tonnage=formatCell(getValue(ship,["tonnage","total_tonnage"],"-"));
+              const capacity=formatCell(getValue(ship,["capacity","passenger_capacity"],"-"));
+              const reason=getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
               return `<tr class="${rowClass}">
                 <td class="ship-name">${escapeHtml(name)}</td>
                 <td class="${route.cls}">${escapeHtml(route.text)}</td>
                 <td class="${launch.cls}">${escapeHtml(launch.text)}</td>
                 <td class="${tonnage.cls}">${escapeHtml(tonnage.text)}</td>
                 <td class="${capacity.cls}">${escapeHtml(capacity.text)}</td>
-                <td>${renderStatusCell(status, reason)}</td>
+                <td>${renderStatusCell(status,reason)}</td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -627,186 +413,214 @@ function renderBoard() {
       </article>`;
   });
 
-  if (!html) html = '<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
-  if (container.dataset.snapshot !== html) {
-    container.innerHTML = html;
-    container.dataset.snapshot = html;
-  }
+  if(!html)html='<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
+  if(container.dataset.snapshot!==html){container.innerHTML=html;container.dataset.snapshot=html;}
 }
 
-async function loadShips() {
-  if (shipLoading) return;
-  shipLoading = true;
-  try {
-    const r = await fetch("/api/ships", { method:"GET", cache:"no-store" });
-    if (!r.ok) throw new Error("운항정보 API 오류: " + r.status);
-    const data = await r.json();
-    if (!data.success || !Array.isArray(data.ships)) throw new Error("운항정보 응답 형식 오류");
-    if (JSON.stringify(shipData) !== JSON.stringify(data.ships)) { shipData = data.ships; renderBoard(); }
-  } catch (e) { console.error(e); } finally { shipLoading = false; }
+async function loadShips(){
+  if(shipLoading)return;
+  shipLoading=true;
+  try{
+    const r=await fetch("/api/ships",{method:"GET",cache:"no-store"});
+    if(!r.ok)throw new Error("운항정보 API 오류: "+r.status);
+    const data=await r.json();
+    if(!data.success||!Array.isArray(data.ships))throw new Error("운항정보 응답 형식 오류");
+    if(JSON.stringify(shipData)!==JSON.stringify(data.ships)){shipData=data.ships;renderBoard();}
+  }catch(e){console.error(e)}finally{shipLoading=false}
 }
 
-function getWeatherAreaName(area) {
-  return getValue(area, ["name","area","area_name","areaName","reg_name"], "");
+/* 기상특보 처리 */
+function getWeatherAreaName(area){
+  return getValue(area,["name","area","area_name","areaName","reg_name"],"");
 }
-function getWeatherDetails(area) {
-  const result = [];
-  const addedTypes = new Set();
-  const WARNING_NAMES = [
-    "풍랑경보","풍랑주의보","강풍경보","강풍주의보","호우경보","호우주의보",
-    "대설경보","대설주의보","태풍경보","태풍주의보","폭풍해일경보","폭풍해일주의보",
-    "지진해일경보","지진해일주의보"
-  ];
-
-  function addDetail(item, defaultType) {
-    if (typeof item === "string") {
-      const type = item.trim() || defaultType;
-      if (!addedTypes.has(type)) { addedTypes.add(type); result.push({ type, announce:"", start:"", end:"" }); }
-      return;
-    }
-    if (!item || typeof item !== "object") return;
-    const type = String(getValue(item, ["type","warning_type","wrn_type","warning","name"], defaultType)).trim();
-    if (!type || type === "특보 없음" || type === "정보 없음") return;
-    const detail = {
-      type,
-      announce:getValue(item,["announce_time","announceTime","announce","status_time","tm_fc","발표시각"],""),
-      start:getValue(item,["start_time","startTime","start","effective_time","tm_ef","발효시각"],""),
-      end:getValue(item,["end_time","endTime","release_time","clear_time","해제시각"],"")
-    };
-    const existing = result.find(x => x.type === type);
-    if (existing) {
-      existing.announce = existing.announce || detail.announce;
-      existing.start = existing.start || detail.start;
-      existing.end = existing.end || detail.end;
-    } else {
-      addedTypes.add(type);
-      result.push(detail);
-    }
+function formatWeatherTime(v){
+  if(v===undefined||v===null||v==="")return "";
+  let s=String(v).trim();
+  if(!s)return "";
+  s=s.replace(/[年月]/g,".").replace(/[日]/g,"");
+  const digits=s.replace(/\D/g,"");
+  if(/^\d{12}$/.test(digits)){
+    return `${digits.slice(4,6)}.${digits.slice(6,8)} ${digits.slice(8,10)}:${digits.slice(10,12)}`;
   }
-  function addItems(items, defaultType) {
-    if (items === undefined || items === null || items === "") return;
-    (Array.isArray(items) ? items : [items]).forEach(item => addDetail(item, defaultType));
-  }
-  function extractStatusText(value) {
-    if (value === undefined || value === null) return "";
-    if (typeof value === "string" || typeof value === "number") return String(value);
-    if (Array.isArray(value)) return value.map(extractStatusText).join(" ");
-    if (typeof value === "object") return Object.values(value).map(extractStatusText).join(" ");
-    return "";
-  }
-  function addStatus(statusValue, defaultType) {
-    const text = extractStatusText(statusValue).replace(/\s+/g," ").trim();
-    if (!text || text.includes("특보 없음") || text.includes("정보 없음") || text === "없음") return;
-    const foundNames = WARNING_NAMES.filter(name => text.includes(name));
-    foundNames.forEach(type => {
-      if (!addedTypes.has(type)) { addedTypes.add(type); result.push({ type, announce:"", start:"", end:"" }); }
-    });
-    if (foundNames.length === 0 && WARNING_NAMES.includes(text) && !addedTypes.has(text)) {
-      addedTypes.add(text); result.push({ type:text, announce:"", start:"", end:"" });
-    }
-    if (text.includes("예비특보") && !result.some(x => x.type.includes("예비특보"))) {
-      addedTypes.add(defaultType); result.push({ type:defaultType, announce:"", start:"", end:"" });
-    }
-  }
-
-  addItems(getValue(area, ["preliminary_details","preliminaryDetails","preliminary"], []), "예비특보");
-  addItems(getValue(area, ["current_details","currentDetails","warnings"], []), "풍랑주의보");
-  addStatus(getValue(area, ["preliminary_status","preliminaryStatus"], ""), "예비특보");
-  addStatus(getValue(area, ["current_status","currentStatus","status"], ""), "풍랑주의보");
-  return result;
-}
-function formatWeatherTime(v) {
-  if (!v) return "-";
-  const s = String(v);
-  if (/^\d{12}$/.test(s)) return `${s.slice(4,6)}.${s.slice(6,8)} ${s.slice(8,10)}:${s.slice(10,12)}`;
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-    const d = new Date(s);
-    if (!isNaN(d.getTime())) return d.toLocaleString("ko-KR", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false });
+  const match=s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T]*(\d{1,2}):(\d{2})/);
+  if(match){
+    return `${match[2].padStart(2,"0")}.${match[3].padStart(2,"0")} ${match[4].padStart(2,"0")}:${match[5]}`;
   }
   return s;
 }
-function renderWeather() {
-  const track = document.getElementById("weatherTrack");
-  if (!weatherData.length) {
-    track.innerHTML = '<div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>';
-    document.getElementById("weatherCount").innerHTML = "<strong>0</strong> / 0";
+function getWeatherDetails(area){
+  const result=[];
+  const typeMap=new Map();
+
+  function add(item,defaultType){
+    if(typeof item==="string"){
+      const type=item.trim()||defaultType;
+      if(type&&!typeMap.has(type)){
+        typeMap.set(type,true);
+        result.push({type,announce:"",start:"",end:""});
+      }
+      return;
+    }
+    if(!item||typeof item!=="object")return;
+    const type=String(getValue(item,["type","warning_type","wrn_type","warning","name"],defaultType)).trim();
+    if(!type||/특보 없음|정보 없음/.test(type))return;
+    const detail={
+      type,
+      announce:formatWeatherTime(getValue(item,["announce_time","announcement_time","announceTime","announce","tm_fc","tmFc","발표시각"],"")),
+      start:formatWeatherTime(getValue(item,["start_time","startTime","start","effective_time","tm_ef","tmEf","발효시각"],"")),
+      end:formatWeatherTime(getValue(item,["end_time","endTime","release_time","clear_time","tm_ed","tmEd","해제시각"],""))
+    };
+    const key=[type,detail.announce,detail.start,detail.end].join("|");
+    if(!typeMap.has(key)){
+      typeMap.set(key,true);
+      result.push(detail);
+    }
+  }
+
+  function addItems(value,defaultType){
+    if(value===undefined||value===null||value==="")return;
+    (Array.isArray(value)?value:[value]).forEach(item=>add(item,defaultType));
+  }
+
+  function readStatus(value,defaultType){
+    if(value===undefined||value===null)return;
+    const text=typeof value==="string"?value:Array.isArray(value)?value.map(x=>typeof x==="string"?x:JSON.stringify(x)).join("\n"):JSON.stringify(value);
+    if(!text||/특보 없음|정보 없음|^없음$/.test(text.trim()))return;
+    const lines=text.split(/\r?\n/);
+    lines.forEach(line=>{
+      const found=line.match(/풍랑\s*(경보|주의보)/);
+      if(found){
+        const type="풍랑"+found[1];
+        add({type},type);
+      }else if(/예비특보/.test(line)){
+        add({type:"풍랑 예비특보"},"풍랑 예비특보");
+      }
+    });
+  }
+
+  addItems(getValue(area,["preliminary_details","preliminaryDetails","preliminary"],[]),"풍랑 예비특보");
+  addItems(getValue(area,["current_details","currentDetails","warnings"],[]),"풍랑주의보");
+  readStatus(getValue(area,["preliminary_status","preliminaryStatus"],""),"풍랑 예비특보");
+  readStatus(getValue(area,["current_status","currentStatus","status"],""),"풍랑주의보");
+
+  return result;
+}
+
+function renderWeather(){
+  const track=document.getElementById("weatherTrack");
+  if(!weatherData.length){
+    track.innerHTML='<div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>';
+    document.getElementById("weatherCount").innerHTML="<strong>0</strong> / 0";
     return;
   }
-  const html = weatherData.map(item => {
-    const empty = item.type === "특보 없음" || item.type === "현재 발표된 해상특보 없음";
-    const unknown = item.type === "정보 없음";
+
+  const html=weatherData.map(item=>{
+    const empty=item.type==="특보 없음"||item.type==="현재 발표된 해상특보 없음";
+    const unknown=item.type==="정보 없음";
     return `
       <div class="weather-slide">
         <div class="weather-top">
           <div class="weather-area">${escapeHtml(item.area)}</div>
-          <div class="weather-type ${empty || unknown ? "weather-type-empty" : ""}">${escapeHtml(item.type)}</div>
+          <div class="weather-type ${empty||unknown?"weather-type-empty":""}">${escapeHtml(item.type)}</div>
         </div>
         <div class="weather-times">
-          <span><strong>발표</strong>${escapeHtml(formatWeatherTime(item.announce))}</span>
-          <span><strong>발효</strong>${escapeHtml(formatWeatherTime(item.start))}</span>
-          <span><strong>해제</strong>${escapeHtml(formatWeatherTime(item.end))}</span>
+          <span><strong>발표</strong>${escapeHtml(item.announce||"-")}</span>
+          <span><strong>발효</strong>${escapeHtml(item.start||"-")}</span>
+          <span><strong>해제</strong>${escapeHtml(item.end||"-")}</span>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join("");
-  if (track.dataset.snapshot !== html) {
-    track.innerHTML = html; track.dataset.snapshot = html;
-    weatherIndex = Math.min(weatherIndex, Math.max(0, weatherData.length - 1));
+
+  if(track.dataset.snapshot!==html){
+    track.innerHTML=html;
+    track.dataset.snapshot=html;
+    weatherIndex=Math.min(weatherIndex,Math.max(0,weatherData.length-1));
     updateWeatherPosition(false);
   }
 }
-function updateWeatherPosition(animate=true) {
-  const track = document.getElementById("weatherTrack");
-  track.style.transition = animate ? "transform .65s ease-in-out" : "none";
-  track.style.transform = `translateY(-${weatherIndex * getSlideHeight()}px)`;
-  document.getElementById("weatherCount").innerHTML = `<strong>${weatherData.length ? weatherIndex + 1 : 0}</strong> / ${weatherData.length}`;
-}
-function startWeatherSlide() {
-  if (weatherTimer) clearInterval(weatherTimer);
-  weatherTimer = setInterval(() => {
-    if (weatherData.length <= 1) return;
-    weatherIndex = (weatherIndex + 1) % weatherData.length;
-    updateWeatherPosition(true);
-  }, 5000);
-}
-async function loadWeather() {
-  if (weatherLoading) return;
-  weatherLoading = true;
-  try {
-    const r = await fetch("/api/weather/areas?refresh=1", { method:"GET", cache:"no-store" });
-    if (!r.ok) throw new Error("기상특보 API 오류: " + r.status);
-    const data = await r.json();
-    if (!data.success || !Array.isArray(data.areas)) throw new Error("기상특보 응답 형식 오류");
 
-    const activeAlerts = [];
-    WEATHER_TARGET_AREAS.forEach(target => {
-      let foundArea = null;
-      data.areas.forEach(group => {
-        (Array.isArray(group.areas) ? group.areas : [group]).forEach(area => {
-          if (normalize(getWeatherAreaName(area)) === normalize(target)) foundArea = area;
-        });
-      });
-      if (!foundArea) return;
-      getWeatherDetails(foundArea).forEach(d => {
-        activeAlerts.push({ area:target, type:d.type, announce:d.announce, start:d.start, end:d.end });
+function updateWeatherPosition(animate=true){
+  const track=document.getElementById("weatherTrack");
+  track.style.transition=animate?"transform .65s ease-in-out":"none";
+  track.style.transform=`translateY(-${weatherIndex*getSlideHeight()}px)`;
+  document.getElementById("weatherCount").innerHTML=`<strong>${weatherData.length?weatherIndex+1:0}</strong> / ${weatherData.length}`;
+}
+function startWeatherSlide(){
+  if(weatherTimer)clearInterval(weatherTimer);
+  weatherTimer=setInterval(()=>{
+    if(weatherData.length<=1)return;
+    weatherIndex=(weatherIndex+1)%weatherData.length;
+    updateWeatherPosition(true);
+  },5000);
+}
+
+/* 수정 핵심: 대상 7개 해역을 빠짐없이 구성 */
+async function loadWeather(){
+  if(weatherLoading)return;
+  weatherLoading=true;
+  try{
+    const r=await fetch("/api/weather/areas?refresh=1",{method:"GET",cache:"no-store"});
+    if(!r.ok)throw new Error("기상특보 API 오류: "+r.status);
+    const data=await r.json();
+    if(!data.success||!Array.isArray(data.areas))throw new Error("기상특보 응답 형식 오류");
+
+    const areaMap=new Map();
+    data.areas.forEach(group=>{
+      const children=Array.isArray(group.areas)?group.areas:[group];
+      children.forEach(area=>{
+        const key=normalize(getWeatherAreaName(area));
+        if(key)areaMap.set(key,area);
       });
     });
 
-    const nextWeather = activeAlerts.length
-      ? activeAlerts
-      : [{ area:"전남서해·남해서부 관리해역", type:"현재 발표된 해상특보 없음", announce:"", start:"", end:"" }];
+    const nextWeather=[];
+    WEATHER_TARGET_AREAS.forEach(target=>{
+      const foundArea=areaMap.get(normalize(target));
+      const details=foundArea?getWeatherDetails(foundArea):[];
 
-    if (JSON.stringify(weatherData) !== JSON.stringify(nextWeather)) {
-      weatherData = nextWeather; weatherIndex = 0; renderWeather();
+      if(details.length){
+        details.forEach(d=>{
+          nextWeather.push({
+            area:target,
+            type:d.type,
+            announce:d.announce||"",
+            start:d.start||"",
+            end:d.end||""
+          });
+        });
+      }else{
+        nextWeather.push({
+          area:target,
+          type:"특보 없음",
+          announce:"",
+          start:"",
+          end:""
+        });
+      }
+    });
+
+    if(JSON.stringify(weatherData)!==JSON.stringify(nextWeather)){
+      weatherData=nextWeather;
+      weatherIndex=0;
+      const track=document.getElementById("weatherTrack");
+      track.dataset.snapshot="";
+      renderWeather();
     }
-  } catch (e) { console.error("기상특보 조회 오류:", e); } finally { weatherLoading = false; }
+  }catch(e){
+    console.error("기상특보 조회 오류:",e);
+  }finally{
+    weatherLoading=false;
+  }
 }
-async function initialLoad() {
-  await Promise.all([loadShips(), loadWeather()]);
-  renderBoard(); renderWeather(); startWeatherSlide();
+
+async function initialLoad(){
+  await Promise.all([loadShips(),loadWeather()]);
+  renderBoard();
+  renderWeather();
+  startWeatherSlide();
 }
 initialLoad();
-setInterval(() => { loadShips(); loadWeather(); }, 300000);
+setInterval(()=>{loadShips();loadWeather()},300000);
 </script>
 </body>
 </html>
