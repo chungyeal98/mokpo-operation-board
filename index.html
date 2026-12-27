@@ -10,7 +10,7 @@
   --navy:#04244a;--navy-dark:#031a36;--blue:#0a7ce6;
   --ink:#07284f;--muted:#7a96b2;--red:#df1a37;
   --green:#0ea84b;--yellow:#ffd824;--footer-h:60px;
-  --row-h:clamp(48px, 6.2vh, 72px);
+  --row-h:clamp(42px, 5.0vh, 58px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -69,27 +69,27 @@ html,body{
 .summary-number.control{color:#ff3d52}
 .summary-number.stopped{color:#4ee86f}
 .summary-unit{font-size:clamp(15.5px,1.28vw,21px);font-weight:900}
-.board-body{min-height:0;height:100%;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.board-body{min-height:0;height:100%;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .head-table-wrap{
-  flex:0 0 40px;width:100%;border:2px solid #167fd1;border-radius:8px;overflow:hidden;
+  flex:0 0 38px;width:100%;border:2px solid #167fd1;border-radius:8px;overflow:hidden;
   background:linear-gradient(180deg,#08468f,#053166);
   box-shadow:0 2px 6px rgba(4,34,70,.18);
 }
 .head-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;color:#eef7ff}
 .head-table th{
-  height:36px;padding:0 4px;text-align:center;vertical-align:middle;
+  height:34px;padding:0 4px;text-align:center;vertical-align:middle;
   border-right:1px solid rgba(165,216,255,.32);
   font-size:clamp(14px,1.2vw,18.5px);font-weight:900;white-space:nowrap;overflow:hidden;
 }
 .head-table th:last-child{border-right:none;text-align:left;padding:0 9px}
-.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .company-card{
   flex:0 0 auto;display:flex;flex-direction:column;
   border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;
   background:#f8fcff;box-shadow:0 2px 5px rgba(7,52,96,.12);
 }
 .company-heading{
-  flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;
+  flex:0 0 32px;display:flex;align-items:center;justify-content:space-between;
   padding:0 12px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
   color:#053166;border-bottom:1.5px solid #8bc1ea;
 }
@@ -103,7 +103,7 @@ html,body{
 .company-badge.ctrl{background:#ffe1e5;color:#b81028;border:1px solid #f29ea9}
 .company-badge.stop{background:#def7e0;color:#146c2a;border:1px solid #96dba2}
 .ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
-.ship-table tbody tr{height:var(--row-h)}
+.ship-table tbody tr{min-height:var(--row-h)}
 .ship-table tbody td{
   height:var(--row-h);padding:0 5px;text-align:center;vertical-align:middle;
   border-top:1px solid #cfe3f5;border-right:1px solid #d9eaf7;
@@ -115,8 +115,9 @@ html,body{
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
 .ship-name{font-size:clamp(16px,1.52vw,24px)!important;font-weight:900!important}
 .ship-name.ship-name-wrap{
-  white-space:normal!important;line-height:1.12!important;
-  font-size:clamp(11px,.92vw,14px)!important;padding:2px 4px!important;
+  height:auto!important;min-height:var(--row-h);
+  white-space:normal!important;word-break:keep-all;line-height:1.15!important;
+  font-size:clamp(12px,1.0vw,15px)!important;padding:3px 4px!important;
 }
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
@@ -390,6 +391,16 @@ function renderStatusCell(status,reason){
   const linesHtml=lines.map(line=>`<span class="status-line" title="${escapeHtml(line)}">${escapeHtml(line)}</span>`).join("");
   return `<div class="status-cell">${pillHtml}<div class="status-lines">${linesHtml}</div></div>`;
 }
+function formatShipNameHtml(name){
+  const raw=String(name??"-").trim();
+  if(normalize(raw).includes("섬드리비금농협고속페리")){
+    return {
+      cls:"ship-name ship-name-wrap",
+      html:"섬드리비금농협<br>고속페리"
+    };
+  }
+  return {cls:"ship-name",html:escapeHtml(raw)};
+}
 
 function renderBoard(){
   const companies=TV_GROUPS[currentScreen];
@@ -474,7 +485,7 @@ function renderBoard(){
               const status=classifyStatus(ship);
               const rowClass=getStatusClass(status);
               const name=getValue(ship,["name","psnshp_nm"],"-");
-              const isLongBigeumShip=normalize(name).includes("섬드리비금농협고속페리");
+              const shipNameMeta=formatShipNameHtml(name);
               const route=formatCell(getValue(ship,["route","license_route","lcns_seawy_nm"],"-"));
               const tonnage=formatCell(getValue(ship,["tonnage","total_tonnage"],"-"));
               const capacity=formatCell(getValue(ship,["capacity","passenger_capacity"],"-"));
@@ -485,7 +496,7 @@ function renderBoard(){
               const age=formatCell(getValue(ship,["age","ship_age"])||calcShipAgeFallback(launchRaw));
               const reason=getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
               return `<tr class="${rowClass}">
-                <td class="ship-name${isLongBigeumShip?" ship-name-wrap":""}">${escapeHtml(name)}</td>
+                <td class="${shipNameMeta.cls}">${shipNameMeta.html}</td>
                 <td class="${route.cls}">${escapeHtml(route.text)}</td>
                 <td class="${tonnage.cls}">${escapeHtml(tonnage.text)}</td>
                 <td class="${capacity.cls}">${escapeHtml(capacity.text)}</td>
