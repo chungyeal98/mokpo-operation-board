@@ -134,7 +134,7 @@ html,body{
 .weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
 .weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:10px;padding:0 6px;white-space:nowrap;overflow:hidden}
-.weather-top{display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:46%}
+.weather-top{display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:44%}
 .weather-area{font-size:clamp(12.5px,1.05vw,16px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
 .weather-badges{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .weather-type{font-size:clamp(10.5px,.88vw,13px);font-weight:900;color:#172b00;background:var(--yellow);padding:2px 8px;border-radius:999px;flex:0 0 auto}
@@ -511,6 +511,20 @@ function formatWeatherTime(v){
   if(match)return `${match[2].padStart(2,"0")}.${match[3].padStart(2,"0")} ${match[4].padStart(2,"0")}:${match[5]}`;
   return s;
 }
+function isExpiredTime(v){
+  if(!v)return false;
+  const digits=String(v).replace(/\D/g,"");
+  if(digits.length<12)return false;
+  const now=new Date();
+  const kst=new Date(now.toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+  const nowDigits=
+    String(kst.getFullYear())+
+    String(kst.getMonth()+1).padStart(2,"0")+
+    String(kst.getDate()).padStart(2,"0")+
+    String(kst.getHours()).padStart(2,"0")+
+    String(kst.getMinutes()).padStart(2,"0");
+  return digits.slice(0,12)<=nowDigits;
+}
 function getWeatherDetails(area){
   const result=[];
   const seen=new Map();
@@ -518,17 +532,20 @@ function getWeatherDetails(area){
   function add(item,defaultType){
     if(typeof item==="string"){
       const type=item.trim()||defaultType;
-      if(type&&!seen.has(type)){seen.set(type,true);result.push({type,announce:"",start:"",end:""});}
+      if(type&&!seen.has(type)){seen.set(type,true);result.push({type,announce:"",start:"",end:"",releaseNotice:""});}
       return;
     }
     if(!item||typeof item!=="object")return;
     const type=String(getValue(item,["type","warning_type","wrn_type","warning","name"],defaultType)).trim();
-    if(!type||/특보 없음|정보 없음/.test(type))return;
+    if(!type||/특보 없음|정보 없음|해제/.test(type))return;
+    const endRaw=getValue(item,["end_time","endTime","release_time","clear_time","tm_ed","tmEd","해제시각"],"");
+    if(isExpiredTime(endRaw))return;
     const detail={
       type,
       announce:formatWeatherTime(getValue(item,["announce_time","announcement_time","announceTime","announce","tm_fc","tmFc","발표시각"],"")),
       start:formatWeatherTime(getValue(item,["start_time","startTime","start","effective_time","tm_ef","tmEf","발효시각"],"")),
-      end:formatWeatherTime(getValue(item,["end_time","endTime","release_time","clear_time","tm_ed","tmEd","해제시각"],""))
+      end:formatWeatherTime(endRaw),
+      releaseNotice:String(getValue(item,["release_notice","releaseNotice","해제예고"],"")||getValue(area,["release_notice","releaseNotice"],"" )).trim()
     };
     if(!seen.has(type)){
       seen.set(type,detail);
@@ -538,6 +555,7 @@ function getWeatherDetails(area){
       if(!prev.announce&&detail.announce)prev.announce=detail.announce;
       if(!prev.start&&detail.start)prev.start=detail.start;
       if(!prev.end&&detail.end)prev.end=detail.end;
+      if(!prev.releaseNotice&&detail.releaseNotice)prev.releaseNotice=detail.releaseNotice;
     }
   }
   function addItems(value,defaultType){
@@ -549,6 +567,7 @@ function getWeatherDetails(area){
     const text=typeof value==="string"?value:Array.isArray(value)?value.map(x=>typeof x==="string"?x:JSON.stringify(x)).join("\n"):JSON.stringify(value);
     if(!text||/특보 없음|정보 없음|^없음$/.test(text.trim()))return;
     text.split(/\r?\n/).forEach(line=>{
+      if(/해제/.test(line)&&!/예고/.test(line))return;
       const found=line.match(/풍랑\s*(경보|주의보)/);
       if(found){const type="풍랑"+found[1];add({type},type);}
       else if(/예비특보/.test(line))add({type:"풍랑 예비특보"},"풍랑 예비특보");
@@ -587,12 +606,13 @@ function renderWeather(){
       `<span class="weather-type ${getBadgeClass(a.type)}">${escapeHtml(a.type)}</span>`
     ).join("");
     const timesHtml=item.alerts
-      .filter(a=>a.announce||a.start||a.end)
+      .filter(a=>a.announce||a.start||a.end||a.releaseNotice)
       .map(a=>{
         const parts=[];
         if(a.announce)parts.push(`<strong>발표</strong>${escapeHtml(a.announce)}`);
         if(a.start)parts.push(`<strong>발효</strong>${escapeHtml(a.start)}`);
         if(a.end)parts.push(`<strong>해제</strong>${escapeHtml(a.end)}`);
+        if(a.releaseNotice)parts.push(`<strong>예고</strong>${escapeHtml(a.releaseNotice)}`);
         return `<span>${item.alerts.length>1?`[${escapeHtml(a.type.replace("풍랑 ",""))}] `:""}${parts.join(" · ")}</span>`;
       }).join("");
 
@@ -653,7 +673,7 @@ async function loadWeather(){
       const details=foundArea?getWeatherDetails(foundArea):[];
       nextWeather.push({
         area:target,
-        alerts:details.length?details:[{type:"특보 없음",announce:"",start:"",end:""}]
+        alerts:details.length?details:[{type:"특보 없음",announce:"",start:"",end:"",releaseNotice:""}]
       });
     });
     if(JSON.stringify(weatherData)!==JSON.stringify(nextWeather)){
