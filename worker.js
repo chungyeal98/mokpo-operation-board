@@ -10,6 +10,8 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
+const WORKER_VERSION = "2026-12-28-fix3";
+
 let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
 
@@ -402,14 +404,27 @@ function formatKmaDateTime(value) {
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
   if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
   m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
-  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${m[5]}`;
+  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5])}`;
   return "";
 }
 
 function formatShortReleaseDateTime(formatted) {
   const m = String(formatted || "").match(/^\d{4}\.(\d{2}\.\d{2})\s+(\d{2}:\d{2})$/);
   if (!m) return formatted || "";
-  return `${m[1]} ${m[2]} 해제 예정`;
+  return `해제예고 ${m[1]} ${m[2]}`;
+}
+
+function normalizeReleaseLabel(notice) {
+  const raw = String(notice || "").trim();
+  if (!raw) return "";
+  if (/^해제\s*예고/.test(raw)) {
+    return raw.replace(/^해제\s*예고\s*[:：]?\s*/, "해제예고 ");
+  }
+  if (/해제\s*예정/.test(raw)) {
+    const cleaned = raw.replace(/\s*해제\s*예정$/, "").trim();
+    return cleaned ? `해제예고 ${cleaned}` : "해제예고";
+  }
+  return `해제예고 ${raw}`;
 }
 
 function findDateTime(value) {
@@ -437,7 +452,7 @@ function extractReleaseNotice(text) {
     const cleaned = line.replace(/^[\sㅇ•·\-*※o]+/i, "");
     const m = cleaned.match(/해제\s*(?:예고|예정)\s*[:：]?\s*([^\n]+)/i);
     if (m && m[1]) {
-      return m[1].replace(/\s+/g, " ").trim().slice(0, 80);
+      return normalizeReleaseLabel(m[1].replace(/\s+/g, " ").trim().slice(0, 80));
     }
   }
   return "";
@@ -663,7 +678,7 @@ function getAreaHistoryDetails(historyRows, area) {
 
   if (!latestLevel) return [];
 
-  // 해제(command 2/8)라도 endTime/allEndTime이 미래면 해제예정 상태로 단일 등급만 보존
+  // 해제(command 2/8)라도 endTime/allEndTime이 미래면 해제예고 상태로 단일 등급만 보존
   if (historyIsReleaseCommand(latestRow)) {
     const futureEnd = latestEnd && !isPastDateTime(latestEnd)
       ? latestEnd
@@ -804,10 +819,13 @@ function extractAreaWarnings(weather) {
     const historyDetails = getAreaHistoryDetails(historyRows, area);
     const latestHistory = historyDetails[0] || null;
 
-    // 1. 현재 getPwnStatus(t6)에 잡힌 등급이 있으면 우선 반영하되, 과거 경보 잔류는 제거
     if (hasStatusSnapshot && target.statusLevels.size > 0) {
       target.currentDetails = target.currentDetails.filter(item => target.statusLevels.has(item.type));
       if (latestHistory) {
+        // getPwnCd 최신 이력이 풍랑주의보(warnStress 0)이면 잔류 풍랑경보 제거
+        if (latestHistory.type === "풍랑주의보") {
+          target.currentDetails = target.currentDetails.filter(item => item.type !== "풍랑경보");
+        }
         const existing = target.currentDetails.find(item => item.type === latestHistory.type);
         if (existing) {
           existing.announce_time = latestHistory.announce_time;
@@ -827,7 +845,6 @@ function extractAreaWarnings(weather) {
         }
       }
     } else if (latestHistory) {
-      // 2. t6에 없는 경우(해제 예정 전환 등) 최신 getPwnCd 1건만 반영
       target.currentDetails = [{
         type: latestHistory.type,
         text: `${latestHistory.type} : ${area.name}`,
@@ -841,10 +858,16 @@ function extractAreaWarnings(weather) {
       target.currentDetails = [];
     }
 
-    // 3. 해제예고 우선순위: 직접 통보문 > getPwnCd 미래 종료시각 > 광역 그룹 폴백
+    // 근거 없는 유령 풍랑경보(시각 정보 전부 공백) 제거
+    target.currentDetails = target.currentDetails.filter(item => {
+      if (item.type !== "풍랑경보") return true;
+      return Boolean(item.announce_time || item.start_time || item.end_time);
+    });
+
     const historyNotice = latestHistory?.release_notice || "";
     const groupNotice = groupFallbackNotices.get(target.group) || "";
-    const finalNotice = target.directReleaseNotice || historyNotice || groupNotice || "";
+    const rawNotice = target.directReleaseNotice || historyNotice || groupNotice || "";
+    const finalNotice = normalizeReleaseLabel(rawNotice);
 
     target.fallbackReleaseNotice = groupNotice;
     target.currentDetails.forEach(item => {
@@ -855,6 +878,7 @@ function extractAreaWarnings(weather) {
 
   return {
     success: true,
+    worker_version: WORKER_VERSION,
     updated_at: weather.updated_at,
     source: "기상청 특보현황·통보문 및 특보코드 조회서비스",
     history_from_date: weather.warning_history_info?.from_date || "",
@@ -895,9 +919,15 @@ export default {
     }
     if (path === "/api/health") {
       return json({
-        success: true, service: "mokpo-operation-board", worker: "connected",
-        kompasKey: Boolean(env.KOMPAS_SERVICE_KEY), weatherKey: Boolean(env.WEATHER_SERVICE_KEY),
-        fleetCount: FLEET.length, weatherAreaCount: WEATHER_AREA_LIST.length, time: new Date().toISOString()
+        success: true,
+        worker_version: WORKER_VERSION,
+        service: "mokpo-operation-board",
+        worker: "connected",
+        kompasKey: Boolean(env.KOMPAS_SERVICE_KEY),
+        weatherKey: Boolean(env.WEATHER_SERVICE_KEY),
+        fleetCount: FLEET.length,
+        weatherAreaCount: WEATHER_AREA_LIST.length,
+        time: new Date().toISOString()
       });
     }
     if (path === "/api/ships") {
@@ -935,6 +965,7 @@ export default {
 
         return json({
           success: true,
+          worker_version: WORKER_VERSION,
           status_count: weather.warnings?.length || 0,
           message_info: weather.warning_message_info,
           msg_count: weather.warning_messages?.length || 0,
