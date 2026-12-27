@@ -16,7 +16,7 @@
   --green:#0ea84b;
   --yellow:#ffd824;
   --footer-h:58px;
-  --row-h:clamp(38px, 4.5vh, 50px);
+  --row-h:clamp(50px, 6.2vh, 66px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -241,7 +241,7 @@ html,body{
   display:flex;
   align-items:center;
   gap:7px;
-  line-height:1.18;
+  line-height:1.25;
   overflow:hidden;
 }
 .status-pill{
@@ -256,17 +256,15 @@ html,body{
 .stopped-row .status-pill{background:var(--green)}
 .status-lines{
   min-width:0;flex:1 1 auto;
-  max-height:calc(var(--row-h) - 6px);
+  height:100%;
   display:flex;
   flex-direction:column;
   justify-content:center;
-  gap:1px;
+  gap:2px;
   font-size:clamp(11.5px,.96vw,14px);
   font-weight:800;
-  overflow-y:auto;
-  scrollbar-width:none;
+  overflow:hidden;
 }
-.status-lines::-webkit-scrollbar{display:none}
 .status-line{
   display:block;
   white-space:nowrap;
@@ -508,10 +506,16 @@ function formatCell(val) {
   return { text:s, cls:"" };
 }
 function splitReasonLines(reason) {
-  return String(reason ?? "")
+  const parts = String(reason ?? "")
     .split(/\s*\/\s*|\r?\n/)
     .map(s => s.trim())
     .filter(Boolean);
+
+  const lines = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    lines.push(parts.slice(i, i + 2).join(" / "));
+  }
+  return lines.slice(0, 2);
 }
 function renderStatusCell(status, reason) {
   const lines = splitReasonLines(reason);
