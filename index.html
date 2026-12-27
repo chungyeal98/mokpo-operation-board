@@ -15,8 +15,8 @@
   --red:#df1a37;
   --green:#0ea84b;
   --yellow:#ffd824;
-  --footer-h:58px;
-  --row-h:clamp(50px, 6.2vh, 66px);
+  --footer-h:54px;
+  --row-h:clamp(34px, 4.1vh, 44px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -28,15 +28,15 @@ html,body{
 .board{
   position:relative;isolation:isolate;
   width:100%;height:100dvh;min-height:560px;
-  padding:0 14px 8px;
+  padding:0 12px 6px;
   display:grid;
-  grid-template-rows:68px 76px minmax(0,1fr) var(--footer-h);
-  gap:6px;
+  grid-template-rows:62px 68px minmax(0,1fr) var(--footer-h);
+  gap:4px;
   overflow:hidden;
 }
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
-  height:162px;
+  height:146px;
   background:linear-gradient(135deg,#02152e 0%,#062c5c 55%,#0a4480 100%);
   border-bottom:2px solid #2b8fe0;
 }
@@ -44,37 +44,37 @@ html,body{
 /* 헤더 */
 .header{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:4px 18px;
+  padding:2px 16px;
   border-bottom:1.5px solid rgba(125,205,255,.32);
   color:#fff;min-width:0;
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand-logo{
-  display:block;width:auto;max-width:165px;height:36px;
+  display:block;width:auto;max-width:160px;height:34px;
   object-fit:contain;
 }
-.brand-divider{height:32px;width:2px;background:rgba(218,244,255,.65);flex:0 0 2px}
+.brand-divider{height:30px;width:2px;background:rgba(218,244,255,.65);flex:0 0 2px}
 .brand-title{
-  font-size:clamp(21px,2vw,35px);font-weight:900;
+  font-size:clamp(20px,1.9vw,33px);font-weight:900;
   letter-spacing:-1.2px;white-space:nowrap;
 }
 .header-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .header-info{
   display:flex;align-items:center;gap:9px;
-  padding:5px 12px;border:1px solid rgba(124,208,255,.55);border-radius:10px;
+  padding:4px 12px;border:1px solid rgba(124,208,255,.55);border-radius:10px;
   background:rgba(2,21,46,.68);
 }
-.clock-icon{font-size:19px;line-height:1}
-.date-clock{font-size:clamp(11px,.95vw,14px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock-icon{font-size:18px;line-height:1}
+.date-clock{font-size:clamp(11px,.92vw,13.5px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .date{font-size:.78em;color:#cfeaff;margin-bottom:1px}
 .refresh-label{
   font-size:11px;font-weight:800;white-space:nowrap;color:#e7f6ff;
   border-left:1px solid rgba(140,202,245,.45);padding-left:9px;
 }
 .screen-label{
-  padding:7px 11px;border:1px solid #8ad4ff;border-radius:8px;
+  padding:6px 11px;border:1px solid #8ad4ff;border-radius:8px;
   background:linear-gradient(180deg,#0f78d8,#08549e);
-  font-size:14px;font-weight:900;white-space:nowrap;
+  font-size:13.5px;font-weight:900;white-space:nowrap;
 }
 
 /* KPI 통합 바 */
@@ -88,18 +88,18 @@ html,body{
   overflow:hidden;
 }
 .summary-card{
-  padding:4px 24px;
+  padding:3px 22px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   color:#fff;min-width:0;
 }
 .summary-card + .summary-card{border-left:1px solid rgba(145,208,255,.18)}
 .summary-left{display:flex;align-items:center;gap:10px;min-width:0}
-.summary-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center}
+.summary-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center}
 .summary-icon svg{width:100%;height:100%;display:block}
-.summary-label{font-size:clamp(14px,1.15vw,19px);font-weight:800;white-space:nowrap;color:#e8f5ff}
+.summary-label{font-size:clamp(13.5px,1.1vw,18px);font-weight:800;white-space:nowrap;color:#e8f5ff}
 .summary-value{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
 .summary-sub{
-  font-size:clamp(24px,2.25vw,38px);
+  font-size:clamp(22px,2.05vw,34px);
   line-height:1;
   font-weight:900;
   color:#e8f5ff;
@@ -112,29 +112,29 @@ html,body{
   color:#7ec8ff;
   font-weight:700;
 }
-.summary-number{font-size:clamp(28px,2.7vw,44px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
+.summary-number{font-size:clamp(26px,2.45vw,40px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
 .summary-number.normal{color:#5ec4ff}
 .summary-number.control{color:#ff3d52}
 .summary-number.stopped{color:#4ee86f}
-.summary-unit{font-size:clamp(14px,1.15vw,19px);font-weight:900}
+.summary-unit{font-size:clamp(13.5px,1.1vw,18px);font-weight:900}
 
 /* 본문 컨테이너 */
 .board-body{
   min-height:0;height:100%;
-  display:flex;flex-direction:column;gap:6px;
+  display:flex;flex-direction:column;gap:4px;
   overflow:hidden;
 }
 
 /* 공용 테이블 헤더 */
 .master-head{
-  flex:0 0 36px;
+  flex:0 0 32px;
   display:grid;
   grid-template-columns:14% 15% 8% 7% 8% 48%;
   align-items:center;
   border:2px solid #167fd1;border-radius:8px;
   background:linear-gradient(180deg,#08468f,#053166);
   color:#eef7ff;
-  font-size:clamp(13px,1.15vw,17px);font-weight:900;
+  font-size:clamp(12.5px,1.08vw,16px);font-weight:900;
   text-align:center;
   box-shadow:0 2px 6px rgba(4,34,70,.18);
 }
@@ -145,55 +145,55 @@ html,body{
 .master-head > div:last-child{
   border-right:none;
   justify-content:start;
-  padding:0 12px;
+  padding:0 10px;
 }
 
 /* 선사별 카드 */
 .company-sections{
   flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:7px;
-  overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;gap:5px;
+  overflow:hidden;
 }
 .company-card{
   flex:0 0 auto;
   display:flex;flex-direction:column;
-  border:1.5px solid #2b89d4;border-radius:9px;overflow:hidden;
+  border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;
   background:#f8fcff;
-  box-shadow:0 2px 6px rgba(7,52,96,.12);
+  box-shadow:0 2px 5px rgba(7,52,96,.12);
 }
 .company-heading{
-  flex:0 0 32px;
+  flex:0 0 28px;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 14px;
+  padding:0 12px;
   background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
   color:#053166;border-bottom:1.5px solid #8bc1ea;
 }
 .company-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .company-dot{
-  width:8px;height:16px;border-radius:3px;
+  width:7px;height:14px;border-radius:3px;
   background:linear-gradient(180deg,#0b72d4,#043a78);
-  flex:0 0 8px;
+  flex:0 0 7px;
 }
 .company-logo{
-  height:20px;max-width:68px;width:auto;
+  height:18px;max-width:64px;width:auto;
   object-fit:contain;
-  padding:1px 5px;
+  padding:1px 4px;
   border-radius:4px;
   background:#fff;
   border:1px solid #c5dcf0;
   flex:0 0 auto;
 }
-.company-name{font-size:clamp(14.5px,1.3vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-name{font-size:clamp(13.5px,1.18vw,18px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .company-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .company-count{
-  padding:2px 10px;border-radius:999px;
+  padding:1px 9px;border-radius:999px;
   background:#0a5eb5;color:#fff;
-  font-size:clamp(12px,1vw,15px);font-weight:900;
+  font-size:clamp(11px,.92vw,14px);font-weight:900;
   font-variant-numeric:tabular-nums;
 }
 .company-badge{
-  padding:2px 9px;border-radius:999px;
-  font-size:clamp(11.5px,.95vw,14px);font-weight:900;
+  padding:1px 8px;border-radius:999px;
+  font-size:clamp(11px,.9vw,13px);font-weight:900;
   font-variant-numeric:tabular-nums;
 }
 .company-badge.ctrl{background:#ffe1e5;color:#b81028;border:1px solid #f29ea9}
@@ -210,24 +210,24 @@ html,body{
 .ship-table tbody tr{height:var(--row-h)}
 .ship-table tbody td{
   height:var(--row-h);
-  padding:0 8px;text-align:center;vertical-align:middle;
+  padding:0 7px;text-align:center;vertical-align:middle;
   border-top:1px solid #cfe3f5;
   border-right:1px solid #d9eaf7;
   background:#ffffff;color:#0a305c;
-  font-size:clamp(12.5px,1.05vw,16px);font-weight:800;
+  font-size:clamp(12px,.98vw,15px);font-weight:800;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ship-table tbody td:last-child{
   border-right:none;
   text-align:left;
-  padding:2px 11px;
+  padding:1px 9px;
   white-space:normal;
   overflow:hidden;
   text-overflow:clip;
 }
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
-.ship-name{font-size:clamp(13px,1.15vw,17.5px)!important;font-weight:900!important}
+.ship-name{font-size:clamp(12.5px,1.08vw,16.5px)!important;font-weight:900!important}
 
 /* 상태 강조 */
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
@@ -240,16 +240,16 @@ html,body{
   height:100%;
   display:flex;
   align-items:center;
-  gap:7px;
-  line-height:1.25;
+  gap:6px;
+  line-height:1.12;
   overflow:hidden;
 }
 .status-pill{
   flex:0 0 auto;
   display:inline-block;
-  padding:2px 8px;border-radius:999px;
+  padding:1px 7px;border-radius:999px;
   color:#fff;
-  font-size:clamp(10.5px,.9vw,13px);font-weight:900;line-height:1.2;
+  font-size:clamp(10px,.84vw,12px);font-weight:900;line-height:1.15;
   white-space:nowrap;
 }
 .control-row .status-pill{background:var(--red)}
@@ -260,8 +260,8 @@ html,body{
   display:flex;
   flex-direction:column;
   justify-content:center;
-  gap:2px;
-  font-size:clamp(11.5px,.96vw,14px);
+  gap:1px;
+  font-size:clamp(10.5px,.88vw,12.5px);
   font-weight:800;
   overflow:hidden;
 }
@@ -285,26 +285,26 @@ html,body{
 }
 .weather-title{
   flex:0 0 auto;display:flex;align-items:center;gap:6px;
-  font-size:clamp(14.5px,1.22vw,20px);font-weight:900;
+  font-size:clamp(14px,1.15vw,19px);font-weight:900;
   white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
 }
 .weather-slider{flex:1;min-width:0;height:var(--footer-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
 .weather-slide{height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 6px;white-space:nowrap;overflow:hidden}
 .weather-top{display:contents}
-.weather-area{font-size:clamp(13px,1.15vw,17.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
-.weather-type{font-size:clamp(12px,1.02vw,15px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
+.weather-area{font-size:clamp(12.5px,1.1vw,16.5px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.weather-type{font-size:clamp(11.5px,.98vw,14.5px);font-weight:900;color:#172b00;background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto}
 .weather-type-empty{
   background:#dce6ef;
   color:#40566d;
   border:1px solid #b8cbdc;
 }
-.weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11.5px,.95vw,14px);font-weight:800;overflow:hidden}
+.weather-times{display:flex;gap:12px;color:#e6f4ff;font-size:clamp(11px,.92vw,13.5px);font-weight:800;overflow:hidden}
 .weather-times strong{color:var(--yellow);margin-right:3px}
 .weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:13.5px;font-weight:800}
 .weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12.5px;font-variant-numeric:tabular-nums}
 .weather-count strong{color:#fff;font-size:16.5px}
-.footer-slogan{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(13.5px,1.22vw,20px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
+.footer-slogan{position:relative;z-index:1;flex:0 0 auto;font-size:clamp(13px,1.15vw,19px);font-weight:900;font-style:italic;white-space:nowrap;color:#eef8ff}
 .footer-wave{position:absolute;right:0;bottom:0;width:220px;height:52px;opacity:.3;pointer-events:none}
 
 @media(max-width:1100px){
@@ -454,7 +454,7 @@ let shipLoading = false, weatherLoading = false;
 
 function getSlideHeight() {
   const el = document.querySelector(".weather-slide");
-  return (el && el.offsetHeight) || 58;
+  return (el && el.offsetHeight) || 54;
 }
 function escapeHtml(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({
