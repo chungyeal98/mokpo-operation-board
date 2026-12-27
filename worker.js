@@ -402,7 +402,7 @@ function formatKmaDateTime(value) {
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
   if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
   m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
-  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5]).padStart(2,"0")}`;
+  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${m[5]}`;
   return "";
 }
 
@@ -661,12 +661,14 @@ function getAreaHistoryDetails(historyRows, area) {
   const latestAllEnd = historyAllEnd(latestRow);
   const latestLevel = historyWarningLevel(latestRow);
 
-  // 해제(command 2/8) 이더라도 endTime/allEndTime이 미래면 해제예정 상태로 보존
+  if (!latestLevel) return [];
+
+  // 해제(command 2/8)라도 endTime/allEndTime이 미래면 해제예정 상태로 단일 등급만 보존
   if (historyIsReleaseCommand(latestRow)) {
     const futureEnd = latestEnd && !isPastDateTime(latestEnd)
       ? latestEnd
       : (latestAllEnd && !isPastDateTime(latestAllEnd) ? latestAllEnd : "");
-    if (!futureEnd || !latestLevel) return [];
+    if (!futureEnd) return [];
     return [{
       type: latestLevel,
       announce_time: historyAnnouncement(latestRow),
@@ -674,6 +676,7 @@ function getAreaHistoryDetails(historyRows, area) {
       end_time: futureEnd,
       release_notice: formatShortReleaseDateTime(futureEnd),
       command: historyCommand(latestRow),
+      is_release_pending: true,
       area_name: getFirstValue(latestRow, ["areaName", "area_name"]),
       tm_seq: getFirstValue(latestRow, ["tmSeq", "tm_seq"]),
       all_end_time: latestAllEnd,
@@ -682,39 +685,25 @@ function getAreaHistoryDetails(historyRows, area) {
     }];
   }
 
+  if (!historyIsActiveCommand(latestRow)) return [];
   if (isPastDateTime(latestAllEnd) || (latestEnd && isPastDateTime(latestEnd))) {
     return [];
   }
 
-  const latestByLevel = new Map();
-  for (const row of matched) {
-    const level = historyWarningLevel(row);
-    if (!level) continue;
-    const old = latestByLevel.get(level);
-    if (!old || historySortValue(row) >= historySortValue(old)) latestByLevel.set(level, row);
-  }
-
-  const details = [];
-  for (const [level, row] of latestByLevel.entries()) {
-    if (historyIsReleaseCommand(row) || !historyIsActiveCommand(row)) continue;
-    const endTime = historyEnd(row);
-    const allEnd = historyAllEnd(row);
-    if (isPastDateTime(allEnd) || (endTime && isPastDateTime(endTime))) continue;
-    details.push({
-      type: level,
-      announce_time: historyAnnouncement(row),
-      start_time: historyStart(row),
-      end_time: endTime,
-      release_notice: endTime && !isPastDateTime(endTime) ? formatShortReleaseDateTime(endTime) : "",
-      command: historyCommand(row),
-      area_name: getFirstValue(row, ["areaName", "area_name"]),
-      tm_seq: getFirstValue(row, ["tmSeq", "tm_seq"]),
-      all_end_time: allEnd,
-      sort_value: historySortValue(row),
-      source_type: "getPwnCd"
-    });
-  }
-  return details;
+  return [{
+    type: latestLevel,
+    announce_time: historyAnnouncement(latestRow),
+    start_time: historyStart(latestRow),
+    end_time: latestEnd,
+    release_notice: latestEnd && !isPastDateTime(latestEnd) ? formatShortReleaseDateTime(latestEnd) : "",
+    command: historyCommand(latestRow),
+    is_release_pending: false,
+    area_name: getFirstValue(latestRow, ["areaName", "area_name"]),
+    tm_seq: getFirstValue(latestRow, ["tmSeq", "tm_seq"]),
+    all_end_time: latestAllEnd,
+    sort_value: historySortValue(latestRow),
+    source_type: "getPwnCd"
+  }];
 }
 
 function getWarningLevel(text, preliminary = false) {
@@ -736,7 +725,8 @@ function extractAreaWarnings(weather) {
       name: area.name,
       group: area.group,
       statusLevels: new Set(),
-      releaseNotice: "",
+      directReleaseNotice: "",
+      fallbackReleaseNotice: "",
       currentDetails: [],
       preliminaryDetails: []
     });
@@ -798,8 +788,11 @@ function extractAreaWarnings(weather) {
           });
         }
       }
-      if (areaMentionedInRow && noticeFromRow && !target.releaseNotice) {
-        target.releaseNotice = noticeFromRow;
+      if (!areaMentionedInRow && areaMentioned(combinedText, area)) {
+        areaMentionedInRow = true;
+      }
+      if (areaMentionedInRow && noticeFromRow && !target.directReleaseNotice) {
+        target.directReleaseNotice = noticeFromRow;
       }
     }
   }
@@ -809,46 +802,55 @@ function extractAreaWarnings(weather) {
   for (const area of WEATHER_AREA_LIST) {
     const target = areaResults.get(area.name);
     const historyDetails = getAreaHistoryDetails(historyRows, area);
+    const latestHistory = historyDetails[0] || null;
 
-    const filteredHistory = hasStatusSnapshot && target.statusLevels.size > 0
-      ? historyDetails.filter(h => target.statusLevels.has(h.type) || h.command === "2")
-      : historyDetails;
-
-    for (const history of filteredHistory) {
-      const existing = target.currentDetails.find(item => item.type === history.type);
-      if (existing) {
-        existing.announce_time = history.announce_time;
-        existing.start_time = history.start_time;
-        existing.end_time = history.end_time;
-        if (!existing.release_notice && history.release_notice) {
-          existing.release_notice = history.release_notice;
+    // 1. 현재 getPwnStatus(t6)에 잡힌 등급이 있으면 우선 반영하되, 과거 경보 잔류는 제거
+    if (hasStatusSnapshot && target.statusLevels.size > 0) {
+      target.currentDetails = target.currentDetails.filter(item => target.statusLevels.has(item.type));
+      if (latestHistory) {
+        const existing = target.currentDetails.find(item => item.type === latestHistory.type);
+        if (existing) {
+          existing.announce_time = latestHistory.announce_time;
+          existing.start_time = latestHistory.start_time;
+          existing.end_time = latestHistory.end_time;
+          existing.source_type = "getPwnCd";
+        } else if (latestHistory.is_release_pending) {
+          target.currentDetails.push({
+            type: latestHistory.type,
+            text: `${latestHistory.type} : ${area.name}`,
+            announce_time: latestHistory.announce_time,
+            start_time: latestHistory.start_time,
+            end_time: latestHistory.end_time,
+            release_notice: latestHistory.release_notice || "",
+            source_type: "getPwnCd"
+          });
         }
-        existing.source_type = "getPwnCd";
-      } else {
-        target.currentDetails.push({
-          type: history.type,
-          text: `${history.type} : ${area.name}`,
-          announce_time: history.announce_time,
-          start_time: history.start_time,
-          end_time: history.end_time,
-          release_notice: history.release_notice || "",
-          source_type: "getPwnCd"
-        });
       }
-      if (!target.releaseNotice && history.release_notice) {
-        target.releaseNotice = history.release_notice;
-      }
+    } else if (latestHistory) {
+      // 2. t6에 없는 경우(해제 예정 전환 등) 최신 getPwnCd 1건만 반영
+      target.currentDetails = [{
+        type: latestHistory.type,
+        text: `${latestHistory.type} : ${area.name}`,
+        announce_time: latestHistory.announce_time,
+        start_time: latestHistory.start_time,
+        end_time: latestHistory.end_time,
+        release_notice: latestHistory.release_notice || "",
+        source_type: "getPwnCd"
+      }];
+    } else {
+      target.currentDetails = [];
     }
 
-    if (!target.releaseNotice && groupFallbackNotices.has(target.group)) {
-      target.releaseNotice = groupFallbackNotices.get(target.group);
-    }
+    // 3. 해제예고 우선순위: 직접 통보문 > getPwnCd 미래 종료시각 > 광역 그룹 폴백
+    const historyNotice = latestHistory?.release_notice || "";
+    const groupNotice = groupFallbackNotices.get(target.group) || "";
+    const finalNotice = target.directReleaseNotice || historyNotice || groupNotice || "";
 
-    if (target.releaseNotice) {
-      target.currentDetails.forEach(item => {
-        if (!item.release_notice) item.release_notice = target.releaseNotice;
-      });
-    }
+    target.fallbackReleaseNotice = groupNotice;
+    target.currentDetails.forEach(item => {
+      item.release_notice = finalNotice;
+    });
+    target.finalReleaseNotice = finalNotice;
   }
 
   return {
@@ -868,7 +870,7 @@ function extractAreaWarnings(weather) {
         const preliminaryDetails = [...new Map(source.preliminaryDetails.map(d => [d.type, d])).values()];
         return {
           name: area.name,
-          release_notice: source.releaseNotice || "",
+          release_notice: source.finalReleaseNotice || "",
           current_status: currentDetails.length ? [...new Set(currentDetails.map(d => d.type))] : "특보 없음",
           preliminary_status: preliminaryDetails.map(d => d.text),
           current_details: currentDetails.map(({ type, text, announce_time, start_time, end_time, release_notice }) => ({
