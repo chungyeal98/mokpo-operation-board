@@ -70,15 +70,18 @@ html,body{
 .summary-number.stopped{color:#4ee86f}
 .summary-unit{font-size:clamp(13.5px,1.1vw,18px);font-weight:900}
 .board-body{min-height:0;height:100%;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-.master-head{
-  flex:0 0 32px;display:grid;grid-template-columns:13% 13% 6.5% 6.5% 5% 8% 6% 9.5% 26.5%;
-  align-items:center;border:2px solid #167fd1;border-radius:8px;
-  background:linear-gradient(180deg,#08468f,#053166);color:#eef7ff;
-  font-size:clamp(11.5px,.98vw,15px);font-weight:900;text-align:center;
+.head-table-wrap{
+  flex:0 0 32px;width:100%;border:2px solid #167fd1;border-radius:8px;overflow:hidden;
+  background:linear-gradient(180deg,#08468f,#053166);
   box-shadow:0 2px 6px rgba(4,34,70,.18);
 }
-.master-head>div{height:100%;display:grid;place-items:center;border-right:1px solid rgba(165,216,255,.32);padding:0 3px;white-space:nowrap}
-.master-head>div:last-child{border-right:none;justify-content:start;padding:0 8px}
+.head-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;color:#eef7ff}
+.head-table th{
+  height:28px;padding:0 5px;text-align:center;vertical-align:middle;
+  border-right:1px solid rgba(165,216,255,.32);
+  font-size:clamp(11.5px,.98vw,15px);font-weight:900;white-space:nowrap;overflow:hidden;
+}
+.head-table th:last-child{border-right:none;text-align:left;padding:0 7px}
 .company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
 .company-card{flex:0 0 auto;display:flex;flex-direction:column;border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;background:#f8fcff;box-shadow:0 2px 5px rgba(7,52,96,.12)}
 .company-heading{flex:0 0 32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);color:#053166;border-bottom:1.5px solid #8bc1ea}
@@ -92,15 +95,6 @@ html,body{
 .company-badge.ctrl{background:#ffe1e5;color:#b81028;border:1px solid #f29ea9}
 .company-badge.stop{background:#def7e0;color:#146c2a;border:1px solid #96dba2}
 .ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
-.ship-table col:nth-child(1){width:13%}
-.ship-table col:nth-child(2){width:13%}
-.ship-table col:nth-child(3){width:6.5%}
-.ship-table col:nth-child(4){width:6.5%}
-.ship-table col:nth-child(5){width:5%}
-.ship-table col:nth-child(6){width:8%}
-.ship-table col:nth-child(7){width:6%}
-.ship-table col:nth-child(8){width:9.5%}
-.ship-table col:nth-child(9){width:26.5%}
 .ship-table tbody tr{height:var(--row-h)}
 .ship-table tbody td{
   height:var(--row-h);padding:0 5px;text-align:center;vertical-align:middle;
@@ -108,7 +102,7 @@ html,body{
   background:#fff;color:#0a305c;font-size:clamp(11px,.92vw,14.5px);
   font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody td:last-child{border-right:none;text-align:left;padding:1px 7px;white-space:normal;overflow:hidden;text-overflow:clip}
+.ship-table tbody td:last-child{border-right:none;text-align:left;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
 .ship-name{font-size:clamp(12px,1.02vw,15.5px)!important;font-weight:900!important}
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
@@ -213,8 +207,20 @@ html,body{
 </section>
 
 <main class="board-body">
-  <div class="master-head">
-    <div>선박명</div><div>항로</div><div>톤수</div><div>정원</div><div>승무</div><div>진수</div><div>속력</div><div>선령</div><div>비고</div>
+  <div class="head-table-wrap">
+    <table class="head-table">
+      <colgroup>
+        <col style="width:13%"><col style="width:13%"><col style="width:6.5%">
+        <col style="width:6.5%"><col style="width:5%"><col style="width:8%">
+        <col style="width:6%"><col style="width:9.5%"><col style="width:26.5%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>선박명</th><th>항로</th><th>톤수</th><th>정원</th><th>승무</th>
+          <th>진수</th><th>속력</th><th>선령</th><th>비고</th>
+        </tr>
+      </thead>
+    </table>
   </div>
   <section class="company-sections" id="companySections">
     <div class="company-card"><div class="company-heading">운항정보 불러오는 중...</div></div>
@@ -424,7 +430,11 @@ function renderBoard(){
           </div>
         </div>
         <table class="ship-table">
-          <colgroup><col><col><col><col><col><col><col><col><col></colgroup>
+          <colgroup>
+            <col style="width:13%"><col style="width:13%"><col style="width:6.5%">
+            <col style="width:6.5%"><col style="width:5%"><col style="width:8%">
+            <col style="width:6%"><col style="width:9.5%"><col style="width:26.5%">
+          </colgroup>
           <tbody>
             ${companyShips.map(ship=>{
               const status=classifyStatus(ship);
