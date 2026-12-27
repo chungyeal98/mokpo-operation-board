@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2026-12-28-fix3";
+const WORKER_VERSION = "2026-12-28-fix4";
 
 let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
@@ -447,12 +447,20 @@ function findDateTime(value) {
 function extractReleaseNotice(text) {
   const normalized = normalizeWeatherText(text);
   if (!normalized) return "";
-  const lines = normalized.split(/\n/);
-  for (const line of lines) {
-    const cleaned = line.replace(/^[\sㅇ•·\-*※o]+/i, "");
-    const m = cleaned.match(/해제\s*(?:예고|예정)\s*[:：]?\s*([^\n]+)/i);
-    if (m && m[1]) {
-      return normalizeReleaseLabel(m[1].replace(/\s+/g, " ").trim().slice(0, 80));
+  const patterns = [
+    /해제\s*(?:예고|예정)\s*(?:시각|시간)?\s*[:：\-]?\s*([^\n]+)/i,
+    /(\d{1,2}\s*일\s*(?:오전|오후|새벽|아침|낮|저녁|밤)?\s*\(?\s*\d{1,2}\s*시?\s*~\s*\d{1,2}\s*시?\s*\)?)\s*해제/i
+  ];
+  for (const line of normalized.split(/\n/)) {
+    const cleaned = line.replace(/^[\sㅇ•·\-*※o(（\d.)]+/i, "");
+    for (const p of patterns) {
+      const m = cleaned.match(p);
+      if (m && m[1]) {
+        const val = m[1].replace(/\s+/g, " ").trim().slice(0, 80);
+        if (/해제|~\s*\d{1,2}|시/.test(val)) {
+          return normalizeReleaseLabel(val);
+        }
+      }
     }
   }
   return "";
@@ -675,10 +683,15 @@ function getAreaHistoryDetails(historyRows, area) {
   const latestEnd = historyEnd(latestRow);
   const latestAllEnd = historyAllEnd(latestRow);
   const latestLevel = historyWarningLevel(latestRow);
-
   if (!latestLevel) return [];
 
-  // 해제(command 2/8)라도 endTime/allEndTime이 미래면 해제예고 상태로 단일 등급만 보존
+  // 해제/조정(command 2/8) 시 startTime이 0이면 직전 활성 이력의 발표/발효 시각을 보조로 가져옴
+  const latestActiveRow = [...matched]
+    .reverse()
+    .find(row => historyIsActiveCommand(row) && (historyStart(row) || historyAnnouncement(row)));
+  const fallbackAnnounce = latestActiveRow ? historyAnnouncement(latestActiveRow) : "";
+  const fallbackStart = latestActiveRow ? historyStart(latestActiveRow) : "";
+
   if (historyIsReleaseCommand(latestRow)) {
     const futureEnd = latestEnd && !isPastDateTime(latestEnd)
       ? latestEnd
@@ -686,8 +699,8 @@ function getAreaHistoryDetails(historyRows, area) {
     if (!futureEnd) return [];
     return [{
       type: latestLevel,
-      announce_time: historyAnnouncement(latestRow),
-      start_time: historyStart(latestRow),
+      announce_time: historyAnnouncement(latestRow) || fallbackAnnounce,
+      start_time: historyStart(latestRow) || fallbackStart,
       end_time: futureEnd,
       release_notice: formatShortReleaseDateTime(futureEnd),
       command: historyCommand(latestRow),
@@ -707,8 +720,8 @@ function getAreaHistoryDetails(historyRows, area) {
 
   return [{
     type: latestLevel,
-    announce_time: historyAnnouncement(latestRow),
-    start_time: historyStart(latestRow),
+    announce_time: historyAnnouncement(latestRow) || fallbackAnnounce,
+    start_time: historyStart(latestRow) || fallbackStart,
     end_time: latestEnd,
     release_notice: latestEnd && !isPastDateTime(latestEnd) ? formatShortReleaseDateTime(latestEnd) : "",
     command: historyCommand(latestRow),
@@ -822,15 +835,14 @@ function extractAreaWarnings(weather) {
     if (hasStatusSnapshot && target.statusLevels.size > 0) {
       target.currentDetails = target.currentDetails.filter(item => target.statusLevels.has(item.type));
       if (latestHistory) {
-        // getPwnCd 최신 이력이 풍랑주의보(warnStress 0)이면 잔류 풍랑경보 제거
         if (latestHistory.type === "풍랑주의보") {
           target.currentDetails = target.currentDetails.filter(item => item.type !== "풍랑경보");
         }
         const existing = target.currentDetails.find(item => item.type === latestHistory.type);
         if (existing) {
-          existing.announce_time = latestHistory.announce_time;
-          existing.start_time = latestHistory.start_time;
-          existing.end_time = latestHistory.end_time;
+          existing.announce_time = latestHistory.announce_time || existing.announce_time;
+          existing.start_time = latestHistory.start_time || existing.start_time;
+          existing.end_time = latestHistory.end_time || existing.end_time;
           existing.source_type = "getPwnCd";
         } else if (latestHistory.is_release_pending) {
           target.currentDetails.push({
@@ -858,7 +870,6 @@ function extractAreaWarnings(weather) {
       target.currentDetails = [];
     }
 
-    // 근거 없는 유령 풍랑경보(시각 정보 전부 공백) 제거
     target.currentDetails = target.currentDetails.filter(item => {
       if (item.type !== "풍랑경보") return true;
       return Boolean(item.announce_time || item.start_time || item.end_time);
@@ -866,7 +877,7 @@ function extractAreaWarnings(weather) {
 
     const historyNotice = latestHistory?.release_notice || "";
     const groupNotice = groupFallbackNotices.get(target.group) || "";
-    const rawNotice = target.directReleaseNotice || historyNotice || groupNotice || "";
+    const rawNotice = target.directReleaseNotice || groupNotice || historyNotice || "";
     const finalNotice = normalizeReleaseLabel(rawNotice);
 
     target.fallbackReleaseNotice = groupNotice;
