@@ -420,6 +420,19 @@ function findDateTime(value) {
   return "";
 }
 
+function extractReleaseNotice(text) {
+  const normalized = normalizeWeatherText(text);
+  if (!normalized) return "";
+  const lines = normalized.split(/\n/);
+  for (const line of lines) {
+    const m = line.match(/해제\s*예고\s*[:：]?\s*([^\n]+)/i);
+    if (m && m[1]) {
+      return m[1].replace(/\s+/g, " ").trim().slice(0, 48);
+    }
+  }
+  return "";
+}
+
 function getFirstValue(row, keys) {
   for (const k of keys) {
     const v = row?.[k];
@@ -565,6 +578,13 @@ function historySortValue(row) {
   return `${tmFc}${tmSeq}`;
 }
 
+function isPastDateTime(formatted) {
+  if (!formatted) return false;
+  const digits = formatted.replace(/\D/g, "");
+  if (digits.length < 12) return false;
+  return digits.slice(0, 12) <= getKoreaDateTimeDigits();
+}
+
 function getAreaHistoryDetails(historyRows, area) {
   const matched = historyRows.filter(row =>
     historyAreaMatches(row, area) && historyWarningType(row) === "6" && !historyCancelled(row)
@@ -577,19 +597,16 @@ function getAreaHistoryDetails(historyRows, area) {
     if (!old || historySortValue(row) >= historySortValue(old)) latestByLevel.set(level, row);
   }
   const details = [];
-  const now = getKoreaDateTimeDigits();
   for (const [level, row] of latestByLevel.entries()) {
     if (historyIsReleaseCommand(row) || !historyIsActiveCommand(row)) continue;
+    const endTime = historyEnd(row);
     const allEnd = historyAllEnd(row);
-    if (allEnd) {
-      const digits = allEnd.replace(/\D/g, "");
-      if (digits.length >= 12 && digits <= now) continue;
-    }
+    if (isPastDateTime(allEnd) || (endTime && isPastDateTime(endTime))) continue;
     details.push({
       type: level,
       announce_time: historyAnnouncement(row),
       start_time: historyStart(row),
-      end_time: historyEnd(row),
+      end_time: endTime,
       command: historyCommand(row),
       area_name: getFirstValue(row, ["areaName", "area_name"]),
       tm_seq: getFirstValue(row, ["tmSeq", "tm_seq"]),
@@ -614,33 +631,72 @@ function extractAreaWarnings(weather) {
   const areaResults = new Map();
 
   for (const area of WEATHER_AREA_LIST) {
-    areaResults.set(area.name, { name: area.name, currentDetails: [], preliminaryDetails: [] });
+    areaResults.set(area.name, {
+      name: area.name,
+      statusLevels: new Set(),
+      releaseNotice: "",
+      currentDetails: [],
+      preliminaryDetails: []
+    });
   }
 
   for (const row of warningRows) {
     const currentLines = splitWeatherLines(row.current_status || row.raw?.t6 || "");
     const preliminaryLines = splitWeatherLines(row.preliminary_status || row.raw?.t7 || "");
+    const combinedText = [row.content, row.other, row.current_status, row.preliminary_status].filter(Boolean).join("\n");
+    const noticeFromRow = extractReleaseNotice(combinedText);
+
     for (const area of WEATHER_AREA_LIST) {
       const target = areaResults.get(area.name);
+      let areaMentionedInRow = false;
+
       for (const line of currentLines) {
         const level = getWarningLevel(line);
         if (!level || !areaMentioned(line, area)) continue;
+        areaMentionedInRow = true;
+        target.statusLevels.add(level);
         if (!target.currentDetails.some(item => item.type === level)) {
-          target.currentDetails.push({ type: level, text: `${level} : ${area.name}`, announce_time: "", start_time: "", end_time: "", source_type: "getPwnStatus" });
+          target.currentDetails.push({
+            type: level,
+            text: `${level} : ${area.name}`,
+            announce_time: "",
+            start_time: "",
+            end_time: "",
+            release_notice: "",
+            source_type: "getPwnStatus"
+          });
         }
       }
       for (const line of preliminaryLines) {
         if (!/예비특보/.test(line) || !areaMentioned(line, area)) continue;
+        areaMentionedInRow = true;
         if (!target.preliminaryDetails.some(item => item.type === "풍랑 예비특보")) {
-          target.preliminaryDetails.push({ type: "풍랑 예비특보", text: `풍랑 예비특보 : ${area.name}`, announce_time: "", start_time: findDateTime(line), end_time: "", source_type: "getPwnStatus" });
+          target.preliminaryDetails.push({
+            type: "풍랑 예비특보",
+            text: `풍랑 예비특보 : ${area.name}`,
+            announce_time: "",
+            start_time: findDateTime(line),
+            end_time: "",
+            release_notice: "",
+            source_type: "getPwnStatus"
+          });
         }
+      }
+      if (areaMentionedInRow && noticeFromRow && !target.releaseNotice) {
+        target.releaseNotice = noticeFromRow;
       }
     }
   }
 
   for (const area of WEATHER_AREA_LIST) {
     const target = areaResults.get(area.name);
-    for (const history of getAreaHistoryDetails(historyRows, area)) {
+    const historyDetails = getAreaHistoryDetails(historyRows, area);
+    const hasStatusSnapshot = warningRows.some(row => Boolean(row.current_status || row.raw?.t6));
+
+    for (const history of historyDetails) {
+      if (hasStatusSnapshot && target.statusLevels.size > 0 && !target.statusLevels.has(history.type)) {
+        continue;
+      }
       const existing = target.currentDetails.find(item => item.type === history.type);
       if (existing) {
         existing.announce_time = history.announce_time;
@@ -649,10 +705,21 @@ function extractAreaWarnings(weather) {
         existing.source_type = "getPwnCd";
       } else {
         target.currentDetails.push({
-          type: history.type, text: `${history.type} : ${area.name}`,
-          announce_time: history.announce_time, start_time: history.start_time, end_time: history.end_time, source_type: "getPwnCd"
+          type: history.type,
+          text: `${history.type} : ${area.name}`,
+          announce_time: history.announce_time,
+          start_time: history.start_time,
+          end_time: history.end_time,
+          release_notice: "",
+          source_type: "getPwnCd"
         });
       }
+    }
+
+    if (target.releaseNotice) {
+      target.currentDetails.forEach(item => {
+        if (!item.release_notice) item.release_notice = target.releaseNotice;
+      });
     }
   }
 
@@ -672,10 +739,15 @@ function extractAreaWarnings(weather) {
         const preliminaryDetails = [...new Map(source.preliminaryDetails.map(d => [d.type, d])).values()];
         return {
           name: area.name,
+          release_notice: source.releaseNotice || "",
           current_status: currentDetails.length ? [...new Set(currentDetails.map(d => d.type))] : "특보 없음",
           preliminary_status: preliminaryDetails.map(d => d.text),
-          current_details: currentDetails.map(({ type, text, announce_time, start_time, end_time }) => ({ type, text, announce_time, start_time, end_time })),
-          preliminary_details: preliminaryDetails.map(({ type, text, announce_time, start_time, end_time }) => ({ type, text, announce_time, start_time, end_time }))
+          current_details: currentDetails.map(({ type, text, announce_time, start_time, end_time, release_notice }) => ({
+            type, text, announce_time, start_time, end_time, release_notice
+          })),
+          preliminary_details: preliminaryDetails.map(({ type, text, announce_time, start_time, end_time, release_notice }) => ({
+            type, text, announce_time, start_time, end_time, release_notice
+          }))
         };
       })
     }))
