@@ -1,3 +1,4 @@
+
 const KOMPAS_API_URL =
   "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
 
@@ -295,6 +296,102 @@ function koreaDate() {
   return `${p.year}${p.month}${p.day}`;
 }
 
+// 한국 시간 기준 현재 시각을 분 단위로 반환
+function getKoreaMinutesNow() {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Seoul",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date()).map(x => [x.type, x.value])
+  );
+
+  return Number(parts.hour) * 60 + Number(parts.minute);
+}
+
+// KOMPAS 출항시간을 분 단위 숫자로 변환
+// 예: "600" → 360, "1400" → 840
+function getScheduleMinutes(row) {
+  const raw = String(row.sail_tm || "").trim();
+
+  if (!raw) return null;
+
+  let digits;
+
+  if (raw.includes(":")) {
+    const parts = raw.split(":");
+    const hour = Number(parts[0]);
+    const minute = Number(parts[1]);
+
+    if (
+      !Number.isInteger(hour) ||
+      !Number.isInteger(minute) ||
+      hour < 0 ||
+      hour > 23 ||
+      minute < 0 ||
+      minute > 59
+    ) {
+      return null;
+    }
+
+    return hour * 60 + minute;
+  }
+
+  digits = raw.replace(/\D/g, "");
+
+  if (!digits) return null;
+
+  digits = digits.padStart(4, "0");
+
+  const hour = Number(digits.slice(0, 2));
+  const minute = Number(digits.slice(2, 4));
+
+  if (
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59
+  ) {
+    return null;
+  }
+
+  return hour * 60 + minute;
+}
+
+// 화면에 표시할 출항시간
+function formatSailTime(row) {
+  const minutes = getScheduleMinutes(row);
+
+  if (minutes === null) {
+    return "시간 미확인";
+  }
+
+  const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const minute = String(minutes % 60).padStart(2, "0");
+
+  return `${hour}:${minute}`;
+}
+
+// 항차 정렬: 날짜 우선, 출항시간은 숫자 기준
+function compareScheduleRows(a, b) {
+  const dateA = String(a.rlvt_ymd || "");
+  const dateB = String(b.rlvt_ymd || "");
+
+  if (dateA !== dateB) {
+    return dateA.localeCompare(dateB);
+  }
+
+  const timeA = getScheduleMinutes(a);
+  const timeB = getScheduleMinutes(b);
+
+  if (timeA === null && timeB === null) return 0;
+  if (timeA === null) return 1;
+  if (timeB === null) return -1;
+
+  return timeA - timeB;
+}
+
 function rowsFromPayload(payload) {
   let node = payload;
 
@@ -374,7 +471,6 @@ async function fetchAllKompasRows(env, requestUrl) {
   let totalCount = 0;
   let pageNo = 1;
 
-  // API 전체 건수를 기준으로 페이지를 순차 조회
   while (pageNo <= 50) {
     const apiUrl = new URL(KOMPAS_API_URL);
 
@@ -497,9 +593,9 @@ function getApiStatus(row) {
   };
 }
 
-function getScheduleTime(row) {
-  return `${row.rlvt_ymd || ""}${row.sail_tm || ""}`;
-}
+// =============================================
+// 항차별 현재 상태 판정
+// =============================================
 
 function buildShipStatus(ship, rows) {
   const matchedRows = rows.filter(row =>
@@ -520,48 +616,86 @@ function buildShipStatus(ship, rows) {
     };
   }
 
-  const sorted = [...matchedRows].sort((a, b) =>
-    getScheduleTime(a).localeCompare(getScheduleTime(b))
-  );
+  // 1. 선박별 항차를 날짜와 출항시간 순으로 정렬
+  const sorted = [...matchedRows].sort(compareScheduleRows);
 
   const route = sorted
     .map(getApiRoute)
     .find(Boolean) || "";
 
-  const statuses = matchedRows.map(getApiStatus);
+  // 2. 한국 시간 기준 현재 시각 확인
+  const today = koreaDate();
+  const nowMinutes = getKoreaMinutesNow();
 
-  // 한 선박의 여러 항차 중 통제가 하나라도 있으면 통제로 표시
-  const control = statuses.find(item =>
-    item.status === "운항통제"
-  );
+  // 3. 현재 시각에 해당하는 항차 찾기
+  // 아직 첫 항차 출항시간 전이면 첫 항차를 적용
+  let currentIndex = 0;
 
-  const allStopped = statuses.every(item =>
-    item.status === "비운항"
-  );
+  for (let i = 0; i < sorted.length; i++) {
+    const row = sorted[i];
+    const rowDate = String(row.rlvt_ymd || today);
+    const rowMinutes = getScheduleMinutes(row);
 
-  let finalStatus;
-  let finalReason;
+    if (rowDate < today) {
+      currentIndex = i;
+      continue;
+    }
 
-  if (control) {
-    finalStatus = "운항통제";
-    finalReason = [
-      ...new Set(
-        statuses
-          .filter(item => item.status === "운항통제")
-          .map(item => item.reason)
-          .filter(Boolean)
-      )
-    ].join(" / ");
-  } else if (allStopped) {
-    finalStatus = "비운항";
-    finalReason = [
-      ...new Set(
-        statuses.map(item => item.reason).filter(Boolean)
-      )
-    ].join(" / ");
+    if (rowDate === today && rowMinutes !== null) {
+      if (rowMinutes <= nowMinutes) {
+        currentIndex = i;
+      }
+    }
+  }
+
+  const currentRow = sorted[currentIndex];
+  const currentStatus = getApiStatus(currentRow);
+
+  // 4. 현재 항차까지의 통제 이력만 추출
+  // 미래 항차의 통제 정보는 미리 표시하지 않음
+  const controlHistory = sorted
+    .slice(0, currentIndex + 1)
+    .map((row, index) => {
+      const status = getApiStatus(row);
+
+      if (status.status !== "운항통제") {
+        return null;
+      }
+
+      const time = formatSailTime(row);
+      const port = String(row.oport_nm || "").trim();
+      const departure = port
+        ? `${time} ${port}출항`
+        : `${time} 출항`;
+
+      return `${index + 1}항차(${departure}) 통제-${status.reason || "운항통제"}`;
+    })
+    .filter(Boolean);
+
+  // 5. 현재 항차 상태와 과거 통제 이력을 조합
+  let finalStatus = currentStatus.status;
+  let finalReason = "";
+
+  if (currentStatus.status === "운항통제") {
+    // 현재 항차가 통제라면 현재까지의 통제 이력을 모두 표시
+    finalReason = controlHistory.join(" / ");
+  } else if (currentStatus.status === "비운항") {
+    // 현재 항차가 비운항이어도 과거 통제 이력은 유지
+    const currentReason = currentStatus.reason || "비운항";
+
+    if (controlHistory.length) {
+      finalReason = [
+        ...controlHistory,
+        `현재 항차 비운항-${currentReason}`
+      ].join(" / ");
+    } else {
+      finalReason = currentReason;
+    }
   } else {
+    // 현재 항차가 정상이라면 상태는 정상으로 표시
+    // 과거 통제 이력만 사유란에 남김
     finalStatus = "운항 중";
-    finalReason = "";
+    finalReason = controlHistory.join(" / ");
   }
 
   return {
@@ -606,8 +740,9 @@ async function fetchShipBoard(env, requestUrl) {
     ships
   };
 
+  // 상태 전환 시 오래된 데이터가 오래 남지 않도록 10초 캐시
   shipCache = {
-    expires: Date.now() + 60000,
+    expires: Date.now() + 10000,
     data: result
   };
 
