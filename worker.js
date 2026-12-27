@@ -730,8 +730,18 @@ function extractAreaWarnings(weather) {
         preliminary_status: preliminary.length
           ? preliminary.map(item => item.text)
           : [],
-        current_details: current.map(item => item.text),
-        preliminary_details: preliminary.map(item => item.text)
+        current_details: current.map(item => ({
+          type: item.level,
+          text: item.text,
+          announce_time: weather.warnings?.[0]?.status_time || "",
+          start_time: weather.warnings?.[0]?.effective_time || ""
+        })),
+        preliminary_details: preliminary.map(item => ({
+          type: item.level,
+          text: item.text,
+          announce_time: weather.warnings?.[0]?.status_time || "",
+          start_time: weather.warnings?.[0]?.effective_time || ""
+        }))
       };
     })
   }));
