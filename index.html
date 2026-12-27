@@ -360,15 +360,13 @@ const EXCLUDED_SHIPS = [
   "산타모니카"
 ];
 
-// 관리 해역 9개
+// 실제 운항 관리 해역 7개 (바깥먼바다 제외)
 const WEATHER_TARGET_AREAS = [
   "전남북부서해앞바다",
   "전남중부서해앞바다",
   "전남남부서해앞바다",
   "서해남부북쪽안쪽먼바다",
-  "서해남부북쪽바깥먼바다",
   "서해남부남쪽안쪽먼바다",
-  "서해남부남쪽바깥먼바다",
   "전남서부남해앞바다",
   "남해서부서쪽먼바다"
 ];
@@ -681,8 +679,180 @@ function getWeatherAreaName(area) {
   ], "");
 }
 
+/*
+ * 기상특보 상세정보와 상태정보를 함께 확인한다.
+ * 상세정보에 시간이 없어도 current_status에 특보명이 있으면 표시한다.
+ * 상세정보와 상태정보가 중복으로 들어오면 같은 특보는 한 번만 표시한다.
+ */
 function getWeatherDetails(area) {
   const result = [];
+  const addedTypes = new Set();
+
+  const WARNING_NAMES = [
+    "풍랑경보",
+    "풍랑주의보",
+    "강풍경보",
+    "강풍주의보",
+    "호우경보",
+    "호우주의보",
+    "대설경보",
+    "대설주의보",
+    "태풍경보",
+    "태풍주의보",
+    "폭풍해일경보",
+    "폭풍해일주의보",
+    "지진해일경보",
+    "지진해일주의보"
+  ];
+
+  function addDetail(item, defaultType) {
+    if (typeof item === "string") {
+      const type = item.trim() || defaultType;
+
+      if (!addedTypes.has(type)) {
+        addedTypes.add(type);
+        result.push({
+          type,
+          announce:"",
+          start:"",
+          end:""
+        });
+      }
+      return;
+    }
+
+    if (!item || typeof item !== "object") return;
+
+    const type = String(getValue(
+      item,
+      ["type","warning_type","wrn_type","warning","name"],
+      defaultType
+    )).trim();
+
+    if (!type || type === "특보 없음" || type === "정보 없음") return;
+
+    const detail = {
+      type,
+      announce:getValue(item,[
+        "announce_time","announceTime","announce",
+        "status_time","tm_fc","발표시각"
+      ],""),
+      start:getValue(item,[
+        "start_time","startTime","start",
+        "effective_time","tm_ef","발효시각"
+      ],""),
+      end:getValue(item,[
+        "end_time","endTime","release_time",
+        "clear_time","해제시각"
+      ],"")
+    };
+
+    // 동일 특보가 이미 있으면 시간이 있는 상세정보를 우선 반영
+    const existing = result.find(x => x.type === type);
+
+    if (existing) {
+      existing.announce = existing.announce || detail.announce;
+      existing.start = existing.start || detail.start;
+      existing.end = existing.end || detail.end;
+    } else {
+      addedTypes.add(type);
+      result.push(detail);
+    }
+  }
+
+  function addItems(items, defaultType) {
+    if (items === undefined || items === null || items === "") return;
+
+    const list = Array.isArray(items) ? items : [items];
+
+    list.forEach(item => addDetail(item, defaultType));
+  }
+
+  function extractStatusText(value) {
+    if (value === undefined || value === null) return "";
+
+    if (typeof value === "string" || typeof value === "number") {
+      return String(value);
+    }
+
+    if (Array.isArray(value)) {
+      return value.map(extractStatusText).join(" ");
+    }
+
+    if (typeof value === "object") {
+      return Object.values(value).map(extractStatusText).join(" ");
+    }
+
+    return "";
+  }
+
+  function addStatus(statusValue, defaultType) {
+    const text = extractStatusText(statusValue)
+      .replace(/\s+/g," ")
+      .trim();
+
+    if (!text) return;
+
+    if (
+      text.includes("특보 없음") ||
+      text.includes("정보 없음") ||
+      text === "없음"
+    ) {
+      return;
+    }
+
+    // 상태 문자열에서 실제 특보명 추출
+    const foundNames = WARNING_NAMES.filter(name => text.includes(name));
+
+    foundNames.forEach(type => {
+      // 상세정보가 없는 경우에만 상태 문자열을 이용해 추가
+      if (!addedTypes.has(type)) {
+        addedTypes.add(type);
+        result.push({
+          type,
+          announce:"",
+          start:"",
+          end:""
+        });
+      }
+    });
+
+    // 상태값 자체가 특보명인 경우도 처리
+    if (
+      foundNames.length === 0 &&
+      WARNING_NAMES.includes(text) &&
+      !addedTypes.has(text)
+    ) {
+      addedTypes.add(text);
+      result.push({
+        type:text,
+        announce:"",
+        start:"",
+        end:""
+      });
+    }
+
+    // 예비특보라는 상태만 전달되는 경우
+    if (
+      text.includes("예비특보") &&
+      !result.some(x => x.type.includes("예비특보"))
+    ) {
+      addedTypes.add(defaultType);
+      result.push({
+        type:defaultType,
+        announce:"",
+        start:"",
+        end:""
+      });
+    }
+  }
+
+  // 상세정보 우선 처리
+  const preliminary = getValue(
+    area,
+    ["preliminary_details","preliminaryDetails","preliminary"],
+    []
+  );
 
   const current = getValue(
     area,
@@ -690,39 +860,26 @@ function getWeatherDetails(area) {
     []
   );
 
-  const preliminary = getValue(
-    area,
-    ["preliminary_details","preliminaryDetails","preliminary"],
-    []
-  );
-
-  function addItems(items, defaultType) {
-    const list = Array.isArray(items)
-      ? items
-      : (items ? [items] : []);
-
-    list.forEach(item => {
-      if (typeof item === "string") {
-        result.push({
-          type:defaultType,
-          announce:"",
-          start:"",
-          end:""
-        });
-        return;
-      }
-
-      result.push({
-        type:getValue(item,["type","warning_type","wrn_type"],defaultType),
-        announce:getValue(item,["announce_time","announceTime","announce","status_time","tm_fc","발표시각"],""),
-        start:getValue(item,["start_time","startTime","start","effective_time","tm_ef","발효시각"],""),
-        end:getValue(item,["end_time","endTime","release_time","clear_time","해제시각"],"")
-      });
-    });
-  }
-
   addItems(preliminary,"예비특보");
   addItems(current,"풍랑주의보");
+
+  // 상세정보가 비어 있어도 상태 문자열을 확인
+  addStatus(
+    getValue(area,[
+      "preliminary_status",
+      "preliminaryStatus"
+    ],""),
+    "예비특보"
+  );
+
+  addStatus(
+    getValue(area,[
+      "current_status",
+      "currentStatus",
+      "status"
+    ],""),
+    "풍랑주의보"
+  );
 
   return result;
 }
@@ -837,7 +994,7 @@ async function loadWeather() {
     );
 
     if (!r.ok) {
-      throw new Error("기상특보 API 오류");
+      throw new Error("기상특보 API 오류: " + r.status);
     }
 
     const data = await r.json();
@@ -848,7 +1005,7 @@ async function loadWeather() {
 
     const nextWeather = [];
 
-    // 관리 해역 9개를 기준으로 표시
+    // 실제 관리 해역 7개만 표시
     WEATHER_TARGET_AREAS.forEach(target => {
       let foundArea = null;
 
