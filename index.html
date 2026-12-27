@@ -7,221 +7,238 @@
 
 <style>
 :root{
-  --navy:#06264b;
-  --navy2:#0b3d70;
-  --blue:#0878d8;
-  --sky:#b9e3ff;
+  --navy:#04244a;
+  --navy2:#08488a;
+  --blue:#0a7ce6;
   --line:#74b4e8;
-  --ink:#082b55;
-  --muted:#52718e;
-  --red:#e21b37;
-  --green:#0ca54a;
-  --yellow:#ffdf32;
-  --slide-h:64px;
+  --ink:#07284f;
+  --red:#df1a37;
+  --green:#0ea84b;
+  --yellow:#ffd824;
+  --slide-h:54px;
 }
 *{box-sizing:border-box}
 html,body{
   margin:0;width:100%;height:100%;overflow:hidden;
   font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;
   color:var(--ink);
-  background:radial-gradient(ellipse at 50% 0%,#e9f6ff 0%,#c3e2fa 55%,#97c4ea 100%);
+  background:linear-gradient(180deg,#d6ecff 0%,#b4daf8 52%,#8ec1eb 100%);
 }
 .board{
   position:relative;isolation:isolate;
   width:100%;height:100dvh;min-height:560px;
-  padding:0 16px 10px;
-  display:flex;flex-direction:column;gap:7px;overflow:hidden;
+  padding:0 14px 8px;
+  display:flex;flex-direction:column;gap:6px;overflow:hidden;
 }
 .board::before{
   content:"";position:absolute;z-index:-1;top:0;left:0;right:0;
-  height:21vh;min-height:156px;max-height:215px;
+  height:21.5vh;min-height:156px;max-height:220px;
   background:
-    linear-gradient(90deg,rgba(2,26,64,.92) 0%,rgba(4,44,92,.72) 45%,rgba(3,33,72,.28) 78%,rgba(2,25,58,.62) 100%),
+    linear-gradient(90deg,rgba(2,27,65,.95) 0%,rgba(4,47,96,.78) 44%,rgba(4,42,86,.34) 74%,rgba(2,25,58,.68) 100%),
     url("mokpo-harbor-selected.jpg") right center/cover no-repeat;
 }
 
 /* 헤더 */
 .header{
   position:relative;z-index:1;
-  flex:0 0 8.8vh;min-height:72px;max-height:94px;
-  display:flex;align-items:center;justify-content:space-between;gap:18px;
-  padding:8px 20px;
-  border-bottom:2px solid rgba(72,188,255,.75);
+  flex:0 0 72px;min-height:66px;max-height:78px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:6px 18px;
+  border-bottom:2px solid rgba(90,196,255,.8);
   color:#fff;min-width:0;
 }
-.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{
+  width:46px;height:46px;flex:0 0 46px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#48c8ff,#0656a8 72%);
+  border:2px solid rgba(196,238,255,.75);
+  display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,14,36,.45);
+}
 .brand-logo{
-  display:block;width:210px;max-width:20vw;height:auto;max-height:64px;
+  display:block;width:auto;max-width:190px;height:46px;
   object-fit:contain;
-  filter:drop-shadow(0 2px 6px rgba(0,14,36,.65));
+  filter:drop-shadow(0 1px 4px rgba(0,14,36,.65));
 }
-.brand-divider{height:48px;width:2px;background:rgba(210,240,255,.85);flex:0 0 2px}
+.brand-divider{height:42px;width:2px;background:rgba(218,244,255,.85);flex:0 0 2px}
 .brand-title{
-  font-size:clamp(22px,2.15vw,38px);font-weight:900;
-  letter-spacing:-1.4px;white-space:nowrap;
-  text-shadow:0 2px 8px rgba(0,14,38,.75);
+  font-size:clamp(22px,2.1vw,36px);font-weight:900;
+  letter-spacing:-1.3px;white-space:nowrap;
+  text-shadow:0 2px 8px rgba(0,14,38,.78);
 }
-.header-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.header-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .header-info{
-  display:flex;align-items:center;gap:10px;
-  padding:7px 13px;border:1px solid rgba(114,204,255,.7);border-radius:10px;
-  background:rgba(3,28,62,.78);backdrop-filter:blur(4px);
+  display:flex;align-items:center;gap:9px;
+  padding:6px 12px;border:1px solid rgba(124,208,255,.72);border-radius:10px;
+  background:rgba(3,27,60,.82);
 }
-.clock-icon{font-size:22px;line-height:1}
-.date-clock{font-size:clamp(12px,1vw,16px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.date{font-size:.78em;color:#cfeaff;margin-bottom:2px}
+.clock-icon{font-size:20px;line-height:1}
+.date-clock{font-size:clamp(11px,.96vw,15px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.date{font-size:.78em;color:#cfeaff;margin-bottom:1px}
 .refresh-label{
-  font-size:12px;font-weight:800;white-space:nowrap;color:#e7f6ff;
-  border-left:1px solid rgba(140,202,245,.45);padding-left:10px;
+  font-size:11px;font-weight:800;white-space:nowrap;color:#e7f6ff;
+  border-left:1px solid rgba(140,202,245,.45);padding-left:9px;
 }
 .screen-label{
-  padding:8px 12px;border:1px solid #8ad4ff;border-radius:9px;
-  background:linear-gradient(180deg,#0e74d1,#08549e);
-  font-size:15px;font-weight:900;white-space:nowrap;
+  padding:7px 11px;border:1px solid #8ad4ff;border-radius:8px;
+  background:linear-gradient(180deg,#0f78d8,#08549e);
+  font-size:14px;font-weight:900;white-space:nowrap;
 }
 
-/* KPI 요약 */
+/* KPI 통합 바 */
 .summary{
   position:relative;z-index:1;
-  flex:0 0 10.6vh;min-height:76px;max-height:104px;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
-  width:58%;max-width:960px;
+  flex:0 0 82px;min-height:72px;max-height:88px;
+  display:grid;grid-template-columns:1.25fr 1fr 1fr;
+  width:59%;max-width:960px;
+  border:2px solid #2398ec;border-radius:12px;
+  background:linear-gradient(180deg,rgba(7,60,118,.96),rgba(3,31,69,.98));
+  box-shadow:0 4px 12px rgba(3,28,60,.36);
+  overflow:hidden;
 }
 .summary-card{
-  padding:8px 16px;border:2px solid #289cf0;border-radius:11px;
-  background:linear-gradient(145deg,rgba(8,66,128,.96),rgba(3,33,74,.97));
-  color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  box-shadow:0 4px 12px rgba(4,34,72,.35);
+  padding:6px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  color:#fff;
 }
-.summary-icon{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center}
+.summary-card + .summary-card{border-left:1px solid rgba(126,204,255,.32)}
+.summary-left{display:flex;align-items:center;gap:10px;min-width:0}
+.summary-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center}
 .summary-icon svg{width:100%;height:100%;display:block}
-.summary-label{font-size:clamp(14px,1.2vw,20px);font-weight:900;white-space:nowrap;line-height:1.15}
-.summary-value{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
-.summary-number{font-size:clamp(30px,3vw,50px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffda19}
-.summary-number.control{color:#ff475a}
-.summary-number.stopped{color:#7ef274}
-.summary-unit{font-size:clamp(14px,1.25vw,21px);font-weight:900}
+.summary-label{font-size:clamp(13px,1.1vw,18px);font-weight:800;white-space:nowrap;line-height:1.15;color:#e8f5ff}
+.summary-value{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.summary-sub{font-size:clamp(14px,1.25vw,20px);font-weight:900;color:#d6ecff;margin-right:4px}
+.summary-number{font-size:clamp(28px,2.7vw,44px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffdc26}
+.summary-number.control{color:#ff3d52}
+.summary-number.stopped{color:#4ee86f}
+.summary-unit{font-size:clamp(13px,1.15vw,19px);font-weight:900}
 
 /* 선사별 카드 */
 .section-title{display:none}
 .company-sections{
   flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:7px;
-  overflow:hidden;padding-top:1px;
+  display:flex;flex-direction:column;gap:5px;
+  overflow:hidden;
 }
 .company-card{
   flex:0 0 auto;min-height:0;
-  border:2px solid #167fd1;border-radius:11px;overflow:hidden;
-  background:#f2f9ff;
-  box-shadow:0 3px 8px rgba(7,52,96,.16);
+  border:2px solid #167fd1;border-radius:10px;overflow:hidden;
+  background:#eef7ff;
+  box-shadow:0 2px 7px rgba(7,52,96,.16);
 }
 .company-heading{
-  height:clamp(32px,4.1vh,42px);
+  height:31px;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 12px 0 14px;
-  background:linear-gradient(90deg,#05377a,#0a5bb5 55%,#05377a);
-  color:#fff;border-bottom:1px solid #1e88d8;
+  padding:0 12px 0 12px;
+  background:linear-gradient(90deg,#043474 0%,#095ab5 50%,#043474 100%);
+  color:#fff;border-bottom:1px solid #1d86d6;
 }
-.company-brand{display:flex;align-items:center;gap:10px;min-width:0}
-.company-wave{
-  width:36px;height:24px;border-radius:6px;
-  background:rgba(255,255,255,.14);border:1px solid rgba(164,225,255,.45);
-  display:grid;place-items:center;color:#62d2ff;font-size:21px;font-weight:900;line-height:1;flex:0 0 36px;
+.company-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.company-badge{
+  width:34px;height:21px;border-radius:999px;flex:0 0 34px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#2bc4ff,#0665c7);
+  border:1px solid rgba(215,244,255,.7);
+  color:#fff;font-size:13px;font-weight:900;line-height:1;
 }
+.company-card:nth-child(4n+2) .company-badge{background:linear-gradient(135deg,#ff6b7b,#c91732)}
+.company-card:nth-child(4n+3) .company-badge{background:linear-gradient(135deg,#55e2c4,#0b8b9e)}
+.company-card:nth-child(4n+4) .company-badge{background:linear-gradient(135deg,#66b8ff,#0d4fa6)}
 .company-name{
-  font-size:clamp(16px,1.5vw,24px);font-weight:900;letter-spacing:-.4px;
+  font-size:clamp(15px,1.35vw,21px);font-weight:900;letter-spacing:-.4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .company-count{
-  min-width:60px;text-align:center;padding:2px 10px;border-radius:8px;
-  background:rgba(255,255,255,.16);border:1px solid rgba(188,233,255,.55);
-  color:#fff;font-size:clamp(15px,1.35vw,21px);font-weight:900;line-height:1.2;
+  min-width:56px;text-align:center;padding:1px 10px;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(190,234,255,.65);
+  color:#fff;font-size:clamp(13px,1.15vw,18px);font-weight:900;line-height:1.25;
 }
 
 .ship-table{width:100%;border-collapse:collapse;table-layout:fixed}
-.ship-table col:nth-child(1){width:20%}
+.ship-table col:nth-child(1){width:19%}
 .ship-table col:nth-child(2){width:19%}
 .ship-table col:nth-child(3){width:14%}
 .ship-table col:nth-child(4){width:14%}
-.ship-table col:nth-child(5){width:14%}
+.ship-table col:nth-child(5){width:15%}
 .ship-table col:nth-child(6){width:19%}
 .ship-table thead th{
-  height:clamp(25px,3.4vh,34px);
-  background:linear-gradient(180deg,#dcefff,#b0dcfb);
-  color:#062e5b;border:1px solid #8ec0e6;
-  font-size:clamp(12px,1.05vw,17px);font-weight:900;text-align:center;padding:2px 6px;
+  height:23px;
+  background:linear-gradient(180deg,#dfeffc,#b5dcf8);
+  color:#062e5b;border:1px solid #90c1e6;
+  font-size:clamp(11px,.96vw,15px);font-weight:900;text-align:center;padding:1px 5px;
 }
 .ship-table tbody td{
-  height:clamp(24px,3.4vh,33px);padding:1px 6px;text-align:center;
-  border:1px solid #a8d0ef;background:#f9fcff;color:#092f5c;
-  font-size:clamp(12px,1.05vw,17px);font-weight:800;
+  height:24px;padding:0 6px;text-align:center;
+  border:1px solid #abd2ef;background:#f8fcff;color:#092f5c;
+  font-size:clamp(11px,.98vw,15px);font-weight:800;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ship-table tbody tr.control-row td{background:#ffdce1;color:#8c0d22}
 .ship-table tbody tr.stopped-row td{background:#dcf6d8;color:#125925}
-.ship-name{font-size:clamp(13px,1.15vw,18px)!important;font-weight:900!important}
+.ship-name{font-size:clamp(12px,1.06vw,16px)!important;font-weight:900!important}
 
 .status-pill{
-  display:inline-block;min-width:92px;max-width:96%;
-  padding:2px 10px;border-radius:20px;
-  background:#0878ed;color:#fff;
-  font-size:clamp(10px,.92vw,14px);font-weight:900;line-height:1.25;
+  display:inline-block;min-width:86px;max-width:95%;
+  padding:1px 10px;border-radius:999px;
+  background:#0a78ed;color:#fff;
+  font-size:clamp(10px,.88vw,13px);font-weight:900;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .control-row .status-pill{background:var(--red);color:#fff}
 .stopped-row .status-pill{background:var(--green);color:#fff}
-.status-reason{font-size:.8em;font-weight:800;margin-left:6px}
+.status-reason{font-size:.78em;font-weight:800;margin-left:6px}
 
 /* 하단 기상특보 바 */
 .footer{
   position:relative;
   flex:0 0 var(--slide-h);height:var(--slide-h);
-  display:flex;align-items:center;gap:13px;
-  padding:0 18px;
-  background:linear-gradient(100deg,#05346c,#0859a4 65%,#05376e);
-  border:2px solid #168be0;border-radius:10px;
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;
+  background:linear-gradient(95deg,#043166 0%,#0758a6 58%,#053973 100%);
+  border:2px solid #188ee2;border-radius:10px;
   color:#fff;overflow:hidden;
   box-shadow:0 3px 10px rgba(6,52,98,.28);
 }
 .weather-title{
-  flex:0 0 auto;font-size:clamp(15px,1.3vw,21px);font-weight:900;
-  white-space:nowrap;padding-right:14px;border-right:1px solid rgba(173,222,255,.55);
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;
+  font-size:clamp(14px,1.2vw,19px);font-weight:900;
+  white-space:nowrap;padding-right:12px;border-right:1px solid rgba(173,222,255,.55);
 }
 .weather-slider{flex:1;min-width:0;height:var(--slide-h);overflow:hidden;position:relative}
 .weather-track{width:100%;transition:transform .65s ease-in-out;will-change:transform}
 .weather-slide{
-  height:var(--slide-h);display:flex;align-items:center;gap:14px;
-  padding:0 8px;white-space:nowrap;overflow:hidden;
+  height:var(--slide-h);display:flex;align-items:center;gap:12px;
+  padding:0 6px;white-space:nowrap;overflow:hidden;
 }
 .weather-top{display:contents}
-.weather-area{font-size:clamp(13px,1.2vw,18px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.weather-area{font-size:clamp(12px,1.12vw,17px);font-weight:900;overflow:hidden;text-overflow:ellipsis}
 .weather-type{
-  font-size:clamp(12px,1.1vw,17px);font-weight:900;color:#172b00;
-  background:var(--yellow);padding:4px 12px;border-radius:16px;flex:0 0 auto;
+  font-size:clamp(11px,1vw,15px);font-weight:900;color:#172b00;
+  background:var(--yellow);padding:3px 11px;border-radius:999px;flex:0 0 auto;
 }
 .weather-times{
-  display:flex;gap:16px;color:#e6f4ff;font-size:clamp(11px,.95vw,15px);
+  display:flex;gap:14px;color:#e6f4ff;font-size:clamp(11px,.92vw,14px);
   font-weight:800;overflow:hidden;
 }
-.weather-times strong{color:var(--yellow);margin-right:4px}
-.weather-empty{height:var(--slide-h);display:flex;align-items:center;color:#e4f3ff;font-size:14px;font-weight:800}
+.weather-times strong{color:var(--yellow);margin-right:3px}
+.weather-sep{opacity:.5}
+.weather-empty{height:var(--slide-h);display:flex;align-items:center;color:#e4f3ff;font-size:13px;font-weight:800}
 .weather-count{flex:0 0 54px;text-align:center;color:#d5ecff;font-size:12px;font-variant-numeric:tabular-nums}
-.weather-count strong{color:#fff;font-size:17px}
+.weather-count strong{color:#fff;font-size:16px}
 .footer-slogan{
   position:relative;z-index:1;
-  flex:0 0 auto;font-size:clamp(14px,1.25vw,20px);font-weight:900;
-  font-style:italic;white-space:nowrap;color:#eef8ff;padding-left:8px;
+  flex:0 0 auto;font-size:clamp(13px,1.2vw,19px);font-weight:900;
+  font-style:italic;white-space:nowrap;color:#eef8ff;padding-left:6px;
 }
 .footer-wave{
-  position:absolute;right:0;bottom:0;width:230px;height:52px;
-  opacity:.24;pointer-events:none;
+  position:absolute;right:0;bottom:0;width:240px;height:54px;
+  opacity:.32;pointer-events:none;
 }
 
 @media(max-width:1100px){
   .footer-slogan,.footer-wave{display:none}
-  .brand-logo{width:150px}
-  .brand-title{font-size:22px}
-  .summary{width:74%;max-width:74%}
+  .brand-logo{max-width:140px;height:38px}
+  .brand-title{font-size:21px}
+  .summary{width:76%;max-width:76%}
 }
 </style>
 </head>
@@ -231,6 +248,12 @@ html,body{
 
   <header class="header">
     <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="26" height="26">
+          <path d="M5 21c6-9 18-11 26-4-7-1-15 3-20 11-2 2-4 1-6-7z" fill="#fff"/>
+          <path d="M8 27c7-4 15-4 22 0" fill="none" stroke="#b9e8ff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
       <img class="brand-logo" src="komsa-logo-transparent.png" alt="한국해양교통안전공단 KOMSA 로고"
            onerror="this.onerror=null;this.src='komsa-logo-white.png';this.style.mixBlendMode='screen';">
       <div class="brand-divider"></div>
@@ -251,18 +274,27 @@ html,body{
 
   <section class="summary">
     <div class="summary-card">
-      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
-      <div class="summary-label">관리 선박<br><small style="font-size:.72em;font-weight:800;color:#d9efff">26항로</small></div>
-      <div class="summary-value"><span class="summary-number" id="managedCount">38</span><span class="summary-unit">척</span></div>
+      <div class="summary-left">
+        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 37h48l-8 13H18z" fill="#fff"/><path d="M17 34V19h20v15M22 19v-7h10v7M41 34V24h9v10" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 54q8-5 16 0t16 0t16 0" fill="none" stroke="#8fd7ff" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="summary-label">관리 선박</div>
+      </div>
+      <div class="summary-value">
+        <span class="summary-sub">26항로</span>
+        <span class="summary-number" id="managedCount">38</span><span class="summary-unit">척</span>
+      </div>
     </div>
     <div class="summary-card">
-      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 54H4z" fill="#f12a40"/><path d="M32 20v17" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="45" r="3.5" fill="#fff"/></svg></div>
-      <div class="summary-label">운항통제</div>
+      <div class="summary-left">
+        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 54H4z" fill="#f12a40"/><path d="M32 20v17" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="45" r="3.5" fill="#fff"/></svg></div>
+        <div class="summary-label">운항통제</div>
+      </div>
       <div class="summary-value"><span class="summary-number control" id="controlCount">0</span><span class="summary-unit">척</span></div>
     </div>
     <div class="summary-card">
-      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M23 19v26M41 19v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
-      <div class="summary-label">비운항</div>
+      <div class="summary-left">
+        <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M23 19v26M41 19v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+        <div class="summary-label">비운항</div>
+      </div>
       <div class="summary-value"><span class="summary-number stopped" id="stoppedCount">0</span><span class="summary-unit">척</span></div>
     </div>
   </section>
@@ -276,7 +308,12 @@ html,body{
   </section>
 
   <footer class="footer">
-    <div class="weather-title"><span style="font-size:1.15em;margin-right:7px">◀</span>기상특보 현황</div>
+    <div class="weather-title">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 10h4l6-5v14l-6-5H4zm13-2a5 5 0 0 1 0 8" fill="none" stroke="#ffdf32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      기상특보 현황
+    </div>
     <div class="weather-slider">
       <div class="weather-track" id="weatherTrack">
         <div class="weather-empty">기상특보 정보를 조회하고 있습니다.</div>
@@ -285,7 +322,8 @@ html,body{
     <div class="weather-count" id="weatherCount"><strong>0</strong> / 0</div>
     <div class="footer-slogan">안전한 바다, 행복한 국민</div>
     <svg class="footer-wave" viewBox="0 0 240 60" aria-hidden="true">
-      <path d="M0 44 C50 18, 95 58, 150 32 C188 14, 215 24, 240 16 L240 60 L0 60 Z" fill="#8ce0ff"/>
+      <path d="M0 46 C48 20, 94 58, 148 32 C186 14, 214 25, 240 16 L240 60 L0 60 Z" fill="#9ce6ff"/>
+      <path d="M35 54 C80 34, 128 58, 178 38 C206 27, 224 33, 240 29 L240 60 L35 60 Z" fill="#ffffff" opacity=".45"/>
     </svg>
   </footer>
 
@@ -314,6 +352,11 @@ let weatherIndex = 0;
 let weatherTimer = null;
 let shipLoading = false;
 let weatherLoading = false;
+
+function getSlideHeight() {
+  const el = document.querySelector(".weather-slide");
+  return (el && el.offsetHeight) || 54;
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -390,7 +433,7 @@ function renderBoard() {
     html += `
       <article class="company-card">
         <div class="company-heading">
-          <div class="company-brand"><span class="company-wave">≋</span><span class="company-name">${escapeHtml(companyShortNames[company] || company)}</span></div>
+          <div class="company-brand"><span class="company-badge">~</span><span class="company-name">${escapeHtml(companyShortNames[company] || company)}</span></div>
           <span class="company-count">${companyShips.length}척</span>
         </div>
         <table class="ship-table">
@@ -464,14 +507,15 @@ function getWeatherDetails(area) {
     const list = Array.isArray(items) ? items : (items ? [items] : []);
     list.forEach(item => {
       if (typeof item === "string") {
-        result.push({ type:defaultType, text:item, announce:"", start:"" });
+        result.push({ type:defaultType, text:item, announce:"", start:"", end:"" });
         return;
       }
       result.push({
         type:getValue(item,["type","warning_type","wrn_type"],defaultType),
         text:getValue(item,["text","title","name","warning"],"풍랑특보"),
         announce:getValue(item,["announce_time","announceTime","announce","status_time","tm_fc","발표시각"],""),
-        start:getValue(item,["start_time","startTime","start","effective_time","tm_ef","발효시각"],"")
+        start:getValue(item,["start_time","startTime","start","effective_time","tm_ef","발효시각"],""),
+        end:getValue(item,["end_time","endTime","release_time","clear_time","해제시각"],""),
       });
     });
   }
@@ -480,7 +524,7 @@ function getWeatherDetails(area) {
   return result;
 }
 function formatWeatherTime(value) {
-  if (!value) return "정보 없음";
+  if (!value) return "-";
   const str = String(value);
   if (/^\d{12}$/.test(str)) return `${str.slice(4,6)}.${str.slice(6,8)} ${str.slice(8,10)}:${str.slice(10,12)}`;
   if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
@@ -505,7 +549,10 @@ function renderWeather() {
       </div>
       <div class="weather-times">
         <span><strong>발표</strong>${escapeHtml(formatWeatherTime(item.announce))}</span>
+        <span class="weather-sep">|</span>
         <span><strong>발효</strong>${escapeHtml(formatWeatherTime(item.start))}</span>
+        <span class="weather-sep">|</span>
+        <span><strong>해제</strong>${escapeHtml(formatWeatherTime(item.end))}</span>
       </div>
     </div>
   `).join("");
@@ -519,8 +566,9 @@ function renderWeather() {
 
 function updateWeatherPosition(animate=true) {
   const track = document.getElementById("weatherTrack");
+  const h = getSlideHeight();
   track.style.transition = animate ? "transform .65s ease-in-out" : "none";
-  track.style.transform = `translateY(-${weatherIndex * 64}px)`;
+  track.style.transform = `translateY(-${weatherIndex * h}px)`;
   document.getElementById("weatherCount").innerHTML = `<strong>${weatherData.length ? weatherIndex + 1 : 0}</strong> / ${weatherData.length}`;
 }
 
@@ -548,30 +596,3 @@ async function loadWeather() {
         const target = WEATHER_TARGET_AREAS.find(t => normalize(t) === normalize(getWeatherAreaName(area)));
         if (!target) return;
         getWeatherDetails(area).forEach(detail => {
-          nextWeather.push({ area:target, type:detail.type, announce:detail.announce, start:detail.start });
-        });
-      });
-    });
-    nextWeather.sort((a,b) => WEATHER_TARGET_AREAS.indexOf(a.area) - WEATHER_TARGET_AREAS.indexOf(b.area));
-    if (JSON.stringify(weatherData) !== JSON.stringify(nextWeather)) {
-      weatherData = nextWeather;
-      renderWeather();
-    }
-  } catch (e) {
-    console.error("기상특보 조회 오류:", e);
-  } finally {
-    weatherLoading = false;
-  }
-}
-
-async function initialLoad() {
-  await Promise.all([loadShips(), loadWeather()]);
-  renderBoard();
-  renderWeather();
-  startWeatherSlide();
-}
-initialLoad();
-setInterval(() => { loadShips(); loadWeather(); }, 300000);
-</script>
-</body>
-</html>
