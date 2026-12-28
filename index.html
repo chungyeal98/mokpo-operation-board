@@ -216,7 +216,7 @@ html,body{
   </div>
   <div class="summary-card">
     <div class="summary-left">
-      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M23 19v26M41 19v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+      <div class="summary-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#13b84d"/><path d="M21.5 21.5l21 21M42.5 21.5l-21 21" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg></div>
       <div class="summary-label">비운항</div>
     </div>
     <div class="summary-value"><span class="summary-number stopped" id="stoppedCount">0</span><span class="summary-unit">척</span></div>
@@ -327,7 +327,7 @@ function escapeHtml(v){
 function normalize(v){
   return String(v??"").replace(/\s/g,"").replace(/[()（）]/g,"").replace(/㈜/g,"").replace(/주식회사/g,"").trim();
 }
-function normalizeShipKey(v){return normalize(v).replace(/호$/g,"").replace(/카페리$/g,"")}
+function normalizeShipKey(v){return normalize(v).replace(/호$/,"").replace(/카페리$/g,"")}
 function isExcludedShip(name){
   const n=normalizeShipKey(name);
   return EXCLUDED_SHIPS.some(ex=>{const e=normalizeShipKey(ex);return n===e||n.startsWith(e)});
