@@ -1,3 +1,15 @@
+const KOMPAS_API_URL =
+  "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
+
+const KMA_API_URL =
+  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus";
+
+const KMA_HISTORY_API_URL =
+  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnCd";
+
+const KMA_MSG_API_URL =
+  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
+
 const WORKER_VERSION = "2026-12-29-weather-active-only-1";
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
