@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2026-12-29-weather-active-only-1";
+const WORKER_VERSION = "2026-12-29-weather-active-only-2";
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let shipCache = { expires: 0, data: null };
@@ -379,6 +379,16 @@ function normalizeReleaseLabel(notice) {
   return `해제예고 ${raw}`;
 }
 
+function isPastKoreanDayNotice(notice) {
+  const m = String(notice || "").match(/(\d{1,2})\s*일/);
+  if (!m) return false;
+  const noticeDay = Number(m[1]);
+  const todayStr = koreaDate();
+  const todayDay = Number(todayStr.slice(6, 8));
+  if (Math.abs(todayDay - noticeDay) > 20) return false;
+  return noticeDay < todayDay;
+}
+
 function findDateTime(value) {
   const text = normalizeWeatherText(value);
   if (!text) return "";
@@ -406,7 +416,11 @@ function extractReleaseNotice(text) {
       const m = cleaned.match(p);
       if (m && m[1]) {
         const val = m[1].replace(/\s+/g, " ").trim().slice(0, 80);
-        if (/해제|~\s*\d{1,2}|시/.test(val)) return normalizeReleaseLabel(val);
+        if (/해제|~\s*\d{1,2}|시/.test(val)) {
+          const label = normalizeReleaseLabel(val);
+          if (isPastKoreanDayNotice(label)) continue;
+          return label;
+        }
       }
     }
   }
@@ -722,7 +736,7 @@ function extractAreaWarnings(weather) {
     const hasAnyAlert = target.currentDetails.length > 0 || target.preliminaryDetails.length > 0;
     const groupNotice = groupFallbackNotices.get(target.group)?.notice || "";
     const finalNotice = hasAnyAlert
-      ? normalizeReleaseLabel(target.directReleaseNotice || groupNotice || latestHistory?.release_notice || "")
+      ? normalizeReleaseLabel(latestHistory?.release_notice || target.directReleaseNotice || groupNotice || "")
       : "";
 
     areas.push({
