@@ -10,10 +10,55 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2026-12-28-fix5";
+const WORKER_VERSION = "2026-12-28-override-compact-1";
 
 let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
+
+const RESERVE_SHIPS = new Set(["엔젤호", "섬사랑17"]);
+
+const TRIP_OVERRIDES = {
+  // 씨월드 계열 (목포·제주 출항 기준 2항차)
+  "퀸제누비아": { mode: "fixed", trips: 2 },
+  "퀸제누비아2": { mode: "fixed", trips: 2 },
+  "퀸메리": { mode: "fixed", trips: 2 },
+
+  // 방향·고정·순환 기준
+  "뉴퀸": { mode: "direction", port: "목포", trips: 2 },
+  "뉴돌핀": { mode: "direction", port: "목포", trips: 2, swapGroup: "fast3" },
+  "썬라이즈호": { mode: "direction", port: "목포", trips: 1, swapGroup: "fast3" },
+  "뉴엔젤": { mode: "rotation", group: "fast3" },
+  "대흥고속카페리": { mode: "direction", port: "남강", trips: 4 },
+  "섬드리비금농협고속페리": { mode: "direction", port: "남강", trips: 6 },
+  "뉴드림": { mode: "fixed", trips: 1 },
+  "우도랜드1호": { mode: "fixed", trips: 4 },
+  "퍼스트엔젤": { mode: "fixed", trips: 2 },
+  "영광사랑": { mode: "fixed", trips: 4 },
+  "천사1": { mode: "direction", port: "목포", trips: 3 },
+  "천사3": { mode: "direction", port: "목포", trips: 3 },
+  "천사2": { mode: "direction", port: "송도", trips: 5 },
+  "슬로시티": { mode: "direction", port: "증도", trips: 4 },
+  "슬로시티3": { mode: "direction", port: "하의", trips: 4 },
+  "슬로시티5": { mode: "fixed", trips: 4 },
+  "슬로시티6": { mode: "fixed", trips: 4 },
+  "섬사랑3": { mode: "fixed", trips: 2 },
+  "섬사랑6": { mode: "fixed", trips: 2 },
+  "섬사랑11": { mode: "fixed", trips: 2 },
+  "섬사랑15": { mode: "fixed", trips: 2 },
+  "섬사랑12": { mode: "direction", port: "향화", trips: 3 },
+  "섬사랑16": { mode: "variable", port: "계마", candidates: [1, 2] },
+
+  // 일별 교대
+  "섬사랑10": { mode: "daily_swap", pair: "섬사랑13", trips: 1 },
+  "섬사랑13": { mode: "daily_swap", pair: "섬사랑10", trips: 1 },
+
+  // 요일별 분기 (목·금 사치 기항 / 셋째주 토요일 예외 확인 필요)
+  "도초카훼리": { mode: "weekday_table", thuFriTrips: 7, defaultTrips: 6, excludeThirdSaturday: true },
+
+  // 예비선 (기본 kompas 유지)
+  "엔젤호": { mode: "reserve_fallback" },
+  "섬사랑17": { mode: "reserve_fallback" }
+};
 
 const FLEET = [
   { company: "씨월드고속훼리(주)", name: "퀸제누비아", aliases: ["퀸제누비아"], tonnage: "27,391", capacity: "1,284", crew: "13", launch: "20.03.20", speed: "22.0" },
@@ -136,12 +181,6 @@ function getScheduleMinutes(row) {
   return h * 60 + m;
 }
 
-function formatSailTime(row) {
-  const minutes = getScheduleMinutes(row);
-  if (minutes === null) return "시간 미확인";
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
 function compareScheduleRows(a, b) {
   const dateA = String(a.rlvt_ymd || "");
   const dateB = String(b.rlvt_ymd || "");
@@ -232,15 +271,63 @@ function getApiStatus(row) {
   return { status: "운항 중", reason: "" };
 }
 
-function buildShipStatus(ship, rows) {
+function getEffectiveTripCount(ship, matchedRows, dateStr) {
+  const ov = TRIP_OVERRIDES[ship.name];
+  if (!ov) return matchedRows.length;
+  if (ov.mode === "fixed" || ov.mode === "daily_swap") return ov.trips;
+  if (ov.mode === "direction") {
+    const dirCount = matchedRows.filter(r => String(r.oport_nm || "").includes(ov.port)).length;
+    return dirCount || ov.trips;
+  }
+  if (ov.mode === "weekday_table") {
+    const y = Number(dateStr.slice(0, 4));
+    const m = Number(dateStr.slice(4, 6)) - 1;
+    const d = Number(dateStr.slice(6, 8));
+    const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+    if (dow === 4 || dow === 5) return ov.thuFriTrips;
+    const weekOfMonth = Math.ceil((d + new Date(Date.UTC(y, m, 1)).getUTCDay()) / 7);
+    if (dow === 6 && ov.excludeThirdSaturday && weekOfMonth === 3) return ov.defaultTrips;
+    return ov.defaultTrips;
+  }
+  return matchedRows.length;
+}
+
+function buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips) {
+  if (RESERVE_SHIPS.has(ship.name)) {
+    if (currentStatus.status === "운항통제") return currentStatus.reason || "운항통제";
+    if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
+    return "";
+  }
+
+  // 현재 시각 기준 항차가 정상 운항이면 비고 공란(12시 항차 정상 전환 시 혼선 방지)
+  if (currentStatus.status === "운항 중") return "";
+
+  if (currentStatus.status === "비운항") {
+    return currentStatus.reason || "비운항";
+  }
+
+  const statuses = matchedRows.map(r => getApiStatus(r));
+  const controlledCount = statuses.filter(s => s.status === "운항통제").length;
+  const reason = currentStatus.reason || "운항통제";
+  const isAllControlled =
+    matchedRows.length > 0 &&
+    (controlledCount === matchedRows.length || (effectiveTrips > 0 && controlledCount >= effectiveTrips));
+
+  return isAllControlled ? `전항차 통제-${reason}` : `일부 통제-${reason}`;
+}
+
+function buildShipStatus(ship, rows, dateStr) {
   const matchedRows = rows.filter(row => matchesFleetShip(ship, row)).sort(compareScheduleRows);
   const baseSpec = {
     company: ship.company, name: ship.name, launch: ship.launch || "", tonnage: ship.tonnage || "",
     capacity: ship.capacity || "", crew: ship.crew || "", speed: ship.speed || "", age: calcShipAge(ship.launch)
   };
-  if (!matchedRows.length) return { ...baseSpec, route: "", status: "비운항", reason: "금일 운항일정 없음", schedule_count: 0 };
+  if (!matchedRows.length) {
+    return { ...baseSpec, route: "", status: "비운항", reason: "금일 운항일정 없음", schedule_count: 0 };
+  }
+
   const route = matchedRows.map(getApiRoute).find(Boolean) || "";
-  const today = koreaDate();
+  const today = dateStr || koreaDate();
   const nowMinutes = getKoreaMinutesNow();
   let currentIndex = -1, firstTodayIndex = -1, lastPastIndex = -1;
   matchedRows.forEach((row, index) => {
@@ -253,29 +340,35 @@ function buildShipStatus(ship, rows) {
   });
   if (currentIndex === -1) currentIndex = firstTodayIndex !== -1 ? firstTodayIndex : lastPastIndex;
   if (currentIndex === -1) currentIndex = 0;
+
   const currentRow = matchedRows[currentIndex];
   const currentStatus = getApiStatus(currentRow);
-  const controlHistory = matchedRows.slice(0, currentIndex + 1).map((row, index) => {
-    const status = getApiStatus(row);
-    if (status.status !== "운항통제") return null;
-    const time = formatSailTime(row);
-    const port = String(row.oport_nm || "").trim();
-    return `${index + 1}항차(${port ? `${time} ${port}출항` : `${time} 출항`}) 통제-${status.reason || "운항통제"}`;
-  }).filter(Boolean);
-  let finalStatus = currentStatus.status, finalReason = "";
-  if (currentStatus.status === "운항통제") finalReason = controlHistory.join(" / ");
-  else if (currentStatus.status === "비운항") finalReason = controlHistory.length ? [...controlHistory, `현재 항차 비운항-${currentStatus.reason || "비운항"}`].join(" / ") : (currentStatus.reason || "비운항");
-  else { finalStatus = "운항 중"; finalReason = controlHistory.join(" / "); }
-  return { ...baseSpec, route, status: finalStatus, reason: finalReason, schedule_count: matchedRows.length };
+  const effectiveTrips = getEffectiveTripCount(ship, matchedRows, today);
+  const finalReason = buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips);
+
+  return {
+    ...baseSpec,
+    route,
+    status: currentStatus.status,
+    reason: finalReason,
+    schedule_count: effectiveTrips
+  };
 }
 
 async function fetchShipBoard(env, requestUrl) {
-  if (shipCache.data && Date.now() < shipCache.expires && !requestUrl.searchParams.has("refresh")) return shipCache.data;
+  const forceRefresh = requestUrl.searchParams.has("refresh");
+  if (shipCache.data && Date.now() < shipCache.expires && !forceRefresh) return shipCache.data;
   const schedule = await fetchAllKompasRows(env, requestUrl);
-  const ships = FLEET.map(ship => buildShipStatus(ship, schedule.rows));
+  const ships = FLEET.map(ship => buildShipStatus(ship, schedule.rows, schedule.date));
   const result = {
-    success: true, date: schedule.date, updated_at: new Date().toISOString(),
-    total_count: ships.length, kompas_total_count: schedule.totalCount, kompas_fetched_count: schedule.fetchedCount, ships
+    success: true,
+    version: WORKER_VERSION,
+    date: schedule.date,
+    updated_at: new Date().toISOString(),
+    total_count: ships.length,
+    kompas_total_count: schedule.totalCount,
+    kompas_fetched_count: schedule.fetchedCount,
+    ships
   };
   shipCache = { expires: Date.now() + 10000, data: result };
   return result;
@@ -443,7 +536,8 @@ async function fetchKmaWarningHistory(env) {
 }
 
 async function fetchKmaWeather(env, requestUrl) {
-  if (weatherCache.data && Date.now() < weatherCache.expires && !requestUrl.searchParams.has("refresh")) return weatherCache.data;
+  const forceRefresh = requestUrl.searchParams.has("refresh");
+  if (weatherCache.data && Date.now() < weatherCache.expires && !forceRefresh) return weatherCache.data;
   const [status, history, messages] = await Promise.all([fetchKmaStatus(env), fetchKmaWarningHistory(env), fetchKmaWarningMessages(env)]);
   const result = {
     success: true, updated_at: new Date().toISOString(), total_count: status.total_count,
@@ -588,6 +682,7 @@ function extractAreaWarnings(weather) {
   }
 
   const hasStatusSnapshot = warningRows.some(row => Boolean(row.current_status || row.raw?.t6));
+  const areas = [];
 
   for (const area of WEATHER_AREA_LIST) {
     const target = areaResults.get(area.name);
@@ -619,52 +714,37 @@ function extractAreaWarnings(weather) {
     }
 
     target.currentDetails = target.currentDetails.filter(item => item.type !== "풍랑경보" || Boolean(item.announce_time || item.start_time || item.end_time));
-
     const finalNotice = normalizeReleaseLabel(target.directReleaseNotice || groupFallbackNotices.get(target.group) || latestHistory?.release_notice || "");
-    target.currentDetails.forEach(item => { item.release_notice = finalNotice; });
-    target.finalReleaseNotice = finalNotice;
+
+    areas.push({
+      name: target.name,
+      group: target.group,
+      current_status: target.currentDetails.map(d => d.type).join(", ") || "특보 없음",
+      current_details: target.currentDetails,
+      preliminary_details: target.preliminaryDetails,
+      release_notice: finalNotice
+    });
   }
 
-  return {
-    success: true, worker_version: WORKER_VERSION, updated_at: weather.updated_at,
-    source: "기상청 특보현황·통보문 및 특보코드 조회서비스",
-    history_from_date: weather.warning_history_info?.from_date || "", history_to_date: weather.warning_history_info?.to_date || "",
-    history_count: historyRows.length, message_count: messageRows.length, total_area_count: 7,
-    areas: WEATHER_AREAS.map(group => ({
-      group: group.group,
-      areas: group.areas.map(area => {
-        const source = areaResults.get(area.name);
-        const currentDetails = [...new Map(source.currentDetails.map(d => [d.type, d])).values()];
-        const preliminaryDetails = [...new Map(source.preliminaryDetails.map(d => [d.type, d])).values()];
-        return {
-          name: area.name, release_notice: source.finalReleaseNotice || "",
-          current_status: currentDetails.length ? [...new Set(currentDetails.map(d => d.type))] : "특보 없음",
-          preliminary_status: preliminaryDetails.map(d => d.text), current_details: currentDetails, preliminary_details: preliminaryDetails
-        };
-      })
-    }))
-  };
+  return areas;
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const path = url.pathname;
-    if (path.startsWith("/api/") && request.method !== "GET") return json({ success: false, message: "GET 요청만 허용됩니다." }, 405);
-    if (path === "/api/health") return json({ success: true, worker_version: WORKER_VERSION, service: "mokpo-operation-board", worker: "connected", kompasKey: Boolean(env.KOMPAS_SERVICE_KEY), weatherKey: Boolean(env.WEATHER_SERVICE_KEY), fleetCount: FLEET.length, weatherAreaCount: WEATHER_AREA_LIST.length, time: new Date().toISOString() });
-    if (path === "/api/ships") { try { return json(await fetchShipBoard(env, url)); } catch (e) { return json({ success: false, message: "KOMPAS 선박 현황 조회에 실패했습니다.", detail: e.message, ships: [] }, 502); } }
-    if (path === "/api/kompas") { try { const r = await fetchAllKompasRows(env, url); return json({ success: true, date: r.date, total_count: r.totalCount, fetched_count: r.fetchedCount, items: r.rows }); } catch (e) { return json({ success: false, message: "KOMPAS 운항정보 조회에 실패했습니다.", detail: e.message }, 502); } }
-    if (path === "/api/weather/areas") { try { return json(extractAreaWarnings(await fetchKmaWeather(env, url))); } catch (e) { return json({ success: false, message: "해역별 기상특보 조회에 실패했습니다.", detail: e.message, total_area_count: 7, areas: [] }, 502); } }
-    if (path === "/api/weather/history") { try { const w = await fetchKmaWeather(env, url); return json({ success: true, source: "기상청 특보코드 조회서비스 getPwnCd", info: w.warning_history_info, rows: w.warning_history }); } catch (e) { return json({ success: false, message: "기상특보 이력 조회에 실패했습니다.", detail: e.message }, 502); } }
-    if (path === "/api/weather/debug") {
-      try {
+    try {
+      if (url.pathname === "/api/ships") {
+        const board = await fetchShipBoard(env, url);
+        return json(board);
+      }
+      if (url.pathname === "/api/weather") {
         const weather = await fetchKmaWeather(env, url);
-        const extracted = extractAreaWarnings(weather);
-        const southWestArea = WEATHER_AREA_LIST.find(a => a.name === "남해서부서쪽먼바다");
-        const southWestHistory = (weather.warning_history || []).filter(r => historyAreaMatches(r, southWestArea) && historyWarningType(r) === "6").sort((a, b) => historySortValue(b).localeCompare(historySortValue(a))).slice(0, 5);
-        return json({ success: true, worker_version: WORKER_VERSION, status_count: weather.warnings?.length || 0, message_info: weather.warning_message_info, msg_count: weather.warning_messages?.length || 0, south_west_sea_history: southWestHistory, extracted_areas: extracted.areas });
-      } catch (e) { return json({ success: false, message: "디버그 조회 실패", detail: e.message }, 502); }
+        const areas = extractAreaWarnings(weather);
+        return json({ success: true, updated_at: weather.updated_at, areas });
+      }
+      return json({ success: false, error: "Not Found" }, 404);
+    } catch (error) {
+      return json({ success: false, error: error.message || String(error) }, 500);
     }
-    return json({ success: false, message: "Not Found" }, 404);
   }
 };
