@@ -10,7 +10,8 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2026-12-28-override-compact-1";
+const WORKER_VERSION = "2026-12-28-override-compact-3";
+const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let shipCache = { expires: 0, data: null };
 let weatherCache = { expires: 0, data: null };
@@ -538,16 +539,24 @@ async function fetchKmaWarningHistory(env) {
 async function fetchKmaWeather(env, requestUrl) {
   const forceRefresh = requestUrl.searchParams.has("refresh");
   if (weatherCache.data && Date.now() < weatherCache.expires && !forceRefresh) return weatherCache.data;
-  const [status, history, messages] = await Promise.all([fetchKmaStatus(env), fetchKmaWarningHistory(env), fetchKmaWarningMessages(env)]);
+  const [status, history, messages] = await Promise.all([
+    fetchKmaStatus(env),
+    fetchKmaWarningHistory(env),
+    fetchKmaWarningMessages(env)
+  ]);
   const result = {
-    success: true, updated_at: new Date().toISOString(), total_count: status.total_count,
-    warnings: status.warnings, warning_messages: messages.messages,
+    success: true,
+    updated_at: new Date().toISOString(),
+    cache_ttl_ms: WEATHER_CACHE_TTL_MS,
+    total_count: status.total_count,
+    warnings: status.warnings,
+    warning_messages: messages.messages,
     warning_message_info: { ok: messages.ok, error: messages.error || "", from_date: messages.from_date, to_date: messages.to_date, total_count: messages.total_count },
     warning_history: history.rows,
     warning_history_info: { from_date: history.from_date, to_date: history.to_date, total_count: history.total_count, fetched_count: history.fetched_count },
     raw: status.raw
   };
-  weatherCache = { expires: Date.now() + 180000, data: result };
+  weatherCache = { expires: Date.now() + WEATHER_CACHE_TTL_MS, data: result };
   return result;
 }
 
@@ -733,14 +742,25 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === "/api/ships") {
+      if (url.pathname === "/api/ships" || url.pathname.endsWith("/ships")) {
         const board = await fetchShipBoard(env, url);
         return json(board);
       }
-      if (url.pathname === "/api/weather") {
+      if (
+        url.pathname === "/api/weather" ||
+        url.pathname === "/api/weather/areas" ||
+        url.pathname.endsWith("/weather") ||
+        url.pathname.endsWith("/areas")
+      ) {
         const weather = await fetchKmaWeather(env, url);
         const areas = extractAreaWarnings(weather);
-        return json({ success: true, updated_at: weather.updated_at, areas });
+        return json({
+          success: true,
+          version: WORKER_VERSION,
+          updated_at: weather.updated_at,
+          cache_ttl_ms: WEATHER_CACHE_TTL_MS,
+          areas
+        });
       }
       return json({ success: false, error: "Not Found" }, 404);
     } catch (error) {
