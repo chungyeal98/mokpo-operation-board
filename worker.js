@@ -1,16 +1,4 @@
-const KOMPAS_API_URL =
-  "https://apis.data.go.kr/B554035/oprt-schd-info-v2/get-oprt-schd-info-v2";
-
-const KMA_API_URL =
-  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus";
-
-const KMA_HISTORY_API_URL =
-  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnCd";
-
-const KMA_MSG_API_URL =
-  "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
-
-const WORKER_VERSION = "2026-12-28-override-compact-3";
+const WORKER_VERSION = "2026-12-29-weather-active-only-1";
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let shipCache = { expires: 0, data: null };
@@ -19,12 +7,9 @@ let weatherCache = { expires: 0, data: null };
 const RESERVE_SHIPS = new Set(["엔젤호", "섬사랑17"]);
 
 const TRIP_OVERRIDES = {
-  // 씨월드 계열 (목포·제주 출항 기준 2항차)
   "퀸제누비아": { mode: "fixed", trips: 2 },
   "퀸제누비아2": { mode: "fixed", trips: 2 },
   "퀸메리": { mode: "fixed", trips: 2 },
-
-  // 방향·고정·순환 기준
   "뉴퀸": { mode: "direction", port: "목포", trips: 2 },
   "뉴돌핀": { mode: "direction", port: "목포", trips: 2, swapGroup: "fast3" },
   "썬라이즈호": { mode: "direction", port: "목포", trips: 1, swapGroup: "fast3" },
@@ -48,15 +33,9 @@ const TRIP_OVERRIDES = {
   "섬사랑15": { mode: "fixed", trips: 2 },
   "섬사랑12": { mode: "direction", port: "향화", trips: 3 },
   "섬사랑16": { mode: "variable", port: "계마", candidates: [1, 2] },
-
-  // 일별 교대
   "섬사랑10": { mode: "daily_swap", pair: "섬사랑13", trips: 1 },
   "섬사랑13": { mode: "daily_swap", pair: "섬사랑10", trips: 1 },
-
-  // 요일별 분기 (목·금 사치 기항 / 셋째주 토요일 예외 확인 필요)
   "도초카훼리": { mode: "weekday_table", thuFriTrips: 7, defaultTrips: 6, excludeThirdSaturday: true },
-
-  // 예비선 (기본 kompas 유지)
   "엔젤호": { mode: "reserve_fallback" },
   "섬사랑17": { mode: "reserve_fallback" }
 };
@@ -299,21 +278,14 @@ function buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips) {
     if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
     return "";
   }
-
-  // 현재 시각 기준 항차가 정상 운항이면 비고 공란(12시 항차 정상 전환 시 혼선 방지)
   if (currentStatus.status === "운항 중") return "";
-
-  if (currentStatus.status === "비운항") {
-    return currentStatus.reason || "비운항";
-  }
-
+  if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
   const statuses = matchedRows.map(r => getApiStatus(r));
   const controlledCount = statuses.filter(s => s.status === "운항통제").length;
   const reason = currentStatus.reason || "운항통제";
   const isAllControlled =
     matchedRows.length > 0 &&
     (controlledCount === matchedRows.length || (effectiveTrips > 0 && controlledCount >= effectiveTrips));
-
   return isAllControlled ? `전항차 통제-${reason}` : `일부 통제-${reason}`;
 }
 
@@ -326,7 +298,6 @@ function buildShipStatus(ship, rows, dateStr) {
   if (!matchedRows.length) {
     return { ...baseSpec, route: "", status: "비운항", reason: "금일 운항일정 없음", schedule_count: 0 };
   }
-
   const route = matchedRows.map(getApiRoute).find(Boolean) || "";
   const today = dateStr || koreaDate();
   const nowMinutes = getKoreaMinutesNow();
@@ -341,19 +312,11 @@ function buildShipStatus(ship, rows, dateStr) {
   });
   if (currentIndex === -1) currentIndex = firstTodayIndex !== -1 ? firstTodayIndex : lastPastIndex;
   if (currentIndex === -1) currentIndex = 0;
-
   const currentRow = matchedRows[currentIndex];
   const currentStatus = getApiStatus(currentRow);
   const effectiveTrips = getEffectiveTripCount(ship, matchedRows, today);
   const finalReason = buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips);
-
-  return {
-    ...baseSpec,
-    route,
-    status: currentStatus.status,
-    reason: finalReason,
-    schedule_count: effectiveTrips
-  };
+  return { ...baseSpec, route, status: currentStatus.status, reason: finalReason, schedule_count: effectiveTrips };
 }
 
 async function fetchShipBoard(env, requestUrl) {
@@ -362,14 +325,8 @@ async function fetchShipBoard(env, requestUrl) {
   const schedule = await fetchAllKompasRows(env, requestUrl);
   const ships = FLEET.map(ship => buildShipStatus(ship, schedule.rows, schedule.date));
   const result = {
-    success: true,
-    version: WORKER_VERSION,
-    date: schedule.date,
-    updated_at: new Date().toISOString(),
-    total_count: ships.length,
-    kompas_total_count: schedule.totalCount,
-    kompas_fetched_count: schedule.fetchedCount,
-    ships
+    success: true, version: WORKER_VERSION, date: schedule.date, updated_at: new Date().toISOString(),
+    total_count: ships.length, kompas_total_count: schedule.totalCount, kompas_fetched_count: schedule.fetchedCount, ships
   };
   shipCache = { expires: Date.now() + 10000, data: result };
   return result;
@@ -389,7 +346,7 @@ function formatKmaDateTime(value) {
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
   if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
   m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
-  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${String(m[4]).padStart(2,"0")}:${String(m[5])}`;
+  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${m[4]}:${m[5]}`;
   return "";
 }
 
@@ -488,9 +445,7 @@ async function fetchKmaStatus(env) {
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   const apiUrl = new URL(KMA_API_URL);
   apiUrl.searchParams.set("serviceKey", serviceKey);
-  apiUrl.searchParams.set("pageNo", "1");
-  apiUrl.searchParams.set("numOfRows", "100");
-  apiUrl.searchParams.set("dataType", "JSON");
+  apiUrl.searchParams.set("pageNo", "1"); apiUrl.searchParams.set("numOfRows", "100"); apiUrl.searchParams.set("dataType", "JSON");
   const payload = await callExternalApi(apiUrl.toString());
   const rows = rowsFromPayload(payload);
   return { updated_at: new Date().toISOString(), total_count: Number(payload?.response?.body?.totalCount || rows.length), warnings: rows.map(mapWarningRow), raw: payload };
@@ -499,7 +454,7 @@ async function fetchKmaStatus(env) {
 async function fetchKmaWarningMessages(env) {
   const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
-  const fromDate = getDateDaysAgo(6), toDate = koreaDate();
+  const fromDate = getDateDaysAgo(2), toDate = koreaDate();
   const apiUrl = new URL(KMA_MSG_API_URL);
   apiUrl.searchParams.set("serviceKey", serviceKey);
   apiUrl.searchParams.set("pageNo", "1"); apiUrl.searchParams.set("numOfRows", "100"); apiUrl.searchParams.set("dataType", "JSON");
@@ -516,7 +471,7 @@ async function fetchKmaWarningMessages(env) {
 async function fetchKmaWarningHistory(env) {
   const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
-  const fromDate = getDateDaysAgo(6), toDate = koreaDate();
+  const fromDate = getDateDaysAgo(2), toDate = koreaDate();
   const allRows = [];
   const numOfRows = 100;
   let pageNo = 1, totalCount = 0;
@@ -545,12 +500,8 @@ async function fetchKmaWeather(env, requestUrl) {
     fetchKmaWarningMessages(env)
   ]);
   const result = {
-    success: true,
-    updated_at: new Date().toISOString(),
-    cache_ttl_ms: WEATHER_CACHE_TTL_MS,
-    total_count: status.total_count,
-    warnings: status.warnings,
-    warning_messages: messages.messages,
+    success: true, updated_at: new Date().toISOString(), cache_ttl_ms: WEATHER_CACHE_TTL_MS,
+    total_count: status.total_count, warnings: status.warnings, warning_messages: messages.messages,
     warning_message_info: { ok: messages.ok, error: messages.error || "", from_date: messages.from_date, to_date: messages.to_date, total_count: messages.total_count },
     warning_history: history.rows,
     warning_history_info: { from_date: history.from_date, to_date: history.to_date, total_count: history.total_count, fetched_count: history.fetched_count },
@@ -640,6 +591,15 @@ function getWarningLevel(text, preliminary = false) {
   return "";
 }
 
+function getRowTmFcDigits(row) {
+  return String(
+    getFirstValue(row, ["tmFc", "tm_fc", "TM_FC"]) ||
+    row?.raw?.tmFc ||
+    row?.raw?.tm_fc ||
+    ""
+  ).replace(/\D/g, "");
+}
+
 function extractAreaWarnings(weather) {
   const warningRows = Array.isArray(weather.warnings) ? weather.warnings : [];
   const messageRows = Array.isArray(weather.warning_messages) ? weather.warning_messages : [];
@@ -647,20 +607,35 @@ function extractAreaWarnings(weather) {
   const areaResults = new Map();
 
   for (const area of WEATHER_AREA_LIST) {
-    areaResults.set(area.name, { name: area.name, group: area.group, statusLevels: new Set(), directReleaseNotice: "", currentDetails: [], preliminaryDetails: [] });
+    areaResults.set(area.name, {
+      name: area.name, group: area.group, statusLevels: new Set(),
+      directReleaseNotice: "", directNoticeTmFc: "",
+      currentDetails: [], preliminaryDetails: []
+    });
   }
 
   const groupFallbackNotices = new Map();
-  for (const row of [...warningRows, ...messageRows]) {
+  const allTextRows = [...warningRows, ...messageRows].sort((a, b) =>
+    getRowTmFcDigits(b).localeCompare(getRowTmFcDigits(a))
+  );
+
+  for (const row of allTextRows) {
+    const rowTmFc = getRowTmFcDigits(row);
     const currentLines = splitWeatherLines(row.current_status || row.raw?.t6 || "");
     const preliminaryLines = splitWeatherLines(row.preliminary_status || row.raw?.t7 || "");
-    const combinedText = [row.title, row.affected_area, row.content, row.other, row.current_status, row.preliminary_status].filter(Boolean).join("\n");
+    const combinedText = [
+      row.title, row.affected_area, row.content, row.other, row.current_status, row.preliminary_status
+    ].filter(Boolean).join("\n");
     const noticeFromRow = extractReleaseNotice(combinedText);
 
     if (noticeFromRow) {
       for (const group of WEATHER_AREAS) {
-        if (normalizeAreaName(combinedText).includes(normalizeAreaName(group.group)) && !groupFallbackNotices.has(group.group)) {
-          groupFallbackNotices.set(group.group, noticeFromRow);
+        const prev = groupFallbackNotices.get(group.group);
+        if (
+          normalizeAreaName(combinedText).includes(normalizeAreaName(group.group)) &&
+          (!prev || rowTmFc > prev.tmFc)
+        ) {
+          groupFallbackNotices.set(group.group, { notice: noticeFromRow, tmFc: rowTmFc });
         }
       }
     }
@@ -668,6 +643,7 @@ function extractAreaWarnings(weather) {
     for (const area of WEATHER_AREA_LIST) {
       const target = areaResults.get(area.name);
       let mentioned = false;
+
       for (const line of currentLines) {
         if (/해제/.test(line) && !/예고/.test(line)) continue;
         const level = getWarningLevel(line);
@@ -675,18 +651,29 @@ function extractAreaWarnings(weather) {
         mentioned = true;
         target.statusLevels.add(level);
         if (!target.currentDetails.some(item => item.type === level)) {
-          target.currentDetails.push({ type: level, text: `${level} : ${area.name}`, announce_time: "", start_time: "", end_time: "", release_notice: "" });
+          target.currentDetails.push({
+            type: level, text: `${level} : ${area.name}`,
+            announce_time: "", start_time: "", end_time: "", release_notice: ""
+          });
         }
       }
+
       for (const line of preliminaryLines) {
         if (!/예비특보/.test(line) || !areaMentioned(line, area)) continue;
         mentioned = true;
         if (!target.preliminaryDetails.some(item => item.type === "풍랑 예비특보")) {
-          target.preliminaryDetails.push({ type: "풍랑 예비특보", text: `풍랑 예비특보 : ${area.name}`, announce_time: "", start_time: findDateTime(line), end_time: "", release_notice: "" });
+          target.preliminaryDetails.push({
+            type: "풍랑 예비특보", text: `풍랑 예비특보 : ${area.name}`,
+            announce_time: "", start_time: findDateTime(line), end_time: "", release_notice: ""
+          });
         }
       }
+
       if (!mentioned && areaMentioned(combinedText, area)) mentioned = true;
-      if (mentioned && noticeFromRow && !target.directReleaseNotice) target.directReleaseNotice = noticeFromRow;
+      if (mentioned && noticeFromRow && (!target.directReleaseNotice || rowTmFc > target.directNoticeTmFc)) {
+        target.directReleaseNotice = noticeFromRow;
+        target.directNoticeTmFc = rowTmFc;
+      }
     }
   }
 
@@ -697,20 +684,14 @@ function extractAreaWarnings(weather) {
     const target = areaResults.get(area.name);
     const latestHistory = getAreaHistoryDetails(historyRows, area)[0] || null;
 
-    if (hasStatusSnapshot && target.statusLevels.size > 0) {
+    if (hasStatusSnapshot) {
       target.currentDetails = target.currentDetails.filter(item => target.statusLevels.has(item.type));
-      if (latestHistory) {
-        if (latestHistory.type === "풍랑주의보") target.currentDetails = target.currentDetails.filter(item => item.type !== "풍랑경보");
+      if (latestHistory && target.statusLevels.has(latestHistory.type)) {
         const existing = target.currentDetails.find(item => item.type === latestHistory.type);
         if (existing) {
           existing.announce_time = latestHistory.announce_time || existing.announce_time;
           existing.start_time = latestHistory.start_time || existing.start_time;
           existing.end_time = latestHistory.end_time || existing.end_time;
-        } else if (latestHistory.is_release_pending) {
-          target.currentDetails.push({
-            type: latestHistory.type, text: `${latestHistory.type} : ${area.name}`,
-            announce_time: latestHistory.announce_time, start_time: latestHistory.start_time, end_time: latestHistory.end_time, release_notice: ""
-          });
         }
       }
     } else if (latestHistory) {
@@ -722,8 +703,15 @@ function extractAreaWarnings(weather) {
       target.currentDetails = [];
     }
 
-    target.currentDetails = target.currentDetails.filter(item => item.type !== "풍랑경보" || Boolean(item.announce_time || item.start_time || item.end_time));
-    const finalNotice = normalizeReleaseLabel(target.directReleaseNotice || groupFallbackNotices.get(target.group) || latestHistory?.release_notice || "");
+    target.currentDetails = target.currentDetails.filter(
+      item => item.type !== "풍랑경보" || Boolean(item.announce_time || item.start_time || item.end_time)
+    );
+
+    const hasAnyAlert = target.currentDetails.length > 0 || target.preliminaryDetails.length > 0;
+    const groupNotice = groupFallbackNotices.get(target.group)?.notice || "";
+    const finalNotice = hasAnyAlert
+      ? normalizeReleaseLabel(target.directReleaseNotice || groupNotice || latestHistory?.release_notice || "")
+      : "";
 
     areas.push({
       name: target.name,
@@ -743,8 +731,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/api/ships" || url.pathname.endsWith("/ships")) {
-        const board = await fetchShipBoard(env, url);
-        return json(board);
+        return json(await fetchShipBoard(env, url));
       }
       if (
         url.pathname === "/api/weather" ||
@@ -753,13 +740,9 @@ export default {
         url.pathname.endsWith("/areas")
       ) {
         const weather = await fetchKmaWeather(env, url);
-        const areas = extractAreaWarnings(weather);
         return json({
-          success: true,
-          version: WORKER_VERSION,
-          updated_at: weather.updated_at,
-          cache_ttl_ms: WEATHER_CACHE_TTL_MS,
-          areas
+          success: true, version: WORKER_VERSION, updated_at: weather.updated_at,
+          cache_ttl_ms: WEATHER_CACHE_TTL_MS, areas: extractAreaWarnings(weather)
         });
       }
       return json({ success: false, error: "Not Found" }, 404);
