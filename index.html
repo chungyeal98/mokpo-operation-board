@@ -10,7 +10,7 @@
   --navy:#04244a;--navy-dark:#031a36;--blue:#0a7ce6;
   --ink:#07284f;--muted:#7a96b2;--red:#df1a37;
   --green:#0ea84b;--yellow:#ffd824;--footer-h:66px;
-  --row-h:clamp(46px, 5.55vh, 68px);
+  --row-h:clamp(54px, 6.6vh, 82px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -82,14 +82,14 @@ html,body{
   font-size:clamp(17.5px,1.55vw,24px);font-weight:900;white-space:nowrap;overflow:hidden;
 }
 .head-table th:last-child{border-right:none;text-align:left;padding:0 10px}
-.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px;overflow:hidden}
+.company-sections{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .company-card{
   flex:0 0 auto;display:flex;flex-direction:column;
   border:1.5px solid #2b89d4;border-radius:8px;overflow:hidden;
   background:#f8fcff;box-shadow:0 2px 5px rgba(7,52,96,.12);
 }
 .company-heading{
-  flex:0 0 34px;display:flex;align-items:center;justify-content:space-between;
+  flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;
   padding:0 12px;background:linear-gradient(90deg,#d8ecfd 0%,#eef7ff 100%);
   color:#053166;border-bottom:1.5px solid #8bc1ea;
 }
@@ -107,17 +107,17 @@ html,body{
 .ship-table tbody td{
   height:var(--row-h);padding:0 4px;text-align:center;vertical-align:middle;
   border-top:1px solid #cfe3f5;border-right:1px solid #d9eaf7;
-  background:#fff;color:#0a305c;font-size:clamp(17px,1.52vw,23.5px);
+  background:#fff;color:#0a305c;font-size:clamp(17.5px,1.58vw,24.5px);
   font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ship-table tbody td:nth-child(2){font-size:clamp(18.5px,1.68vw,25.5px)!important;font-weight:900!important}
+.ship-table tbody td:nth-child(2){font-size:clamp(19px,1.74vw,26.5px)!important;font-weight:900!important}
 .ship-table tbody td:last-child{border-right:none;text-align:left;padding:1px 9px;white-space:normal;overflow:hidden;text-overflow:clip}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
-.ship-name{font-size:clamp(20.5px,1.92vw,29.5px)!important;font-weight:900!important}
+.ship-name{font-size:clamp(21px,2vw,31px)!important;font-weight:900!important}
 .ship-name.ship-name-wrap{
   height:auto!important;min-height:var(--row-h);
-  white-space:normal!important;word-break:keep-all;line-height:1.06!important;
-  font-size:clamp(15px,1.25vw,18.5px)!important;padding:1px 4px!important;
+  white-space:normal!important;word-break:keep-all;line-height:1.08!important;
+  font-size:clamp(15.5px,1.3vw,19.5px)!important;padding:1px 4px!important;
 }
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
@@ -125,10 +125,10 @@ html,body{
 .ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 5px 0 0 var(--green)}
 .ship-table tbody tr.normal-row td:first-child{box-shadow:inset 5px 0 0 #0a78ed}
 .status-cell{height:100%;display:flex;align-items:center;gap:7px;line-height:1.15;overflow:hidden}
-.status-pill{flex:0 0 auto;display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-size:clamp(13.5px,1.15vw,16.5px);font-weight:900;line-height:1.15;white-space:nowrap}
+.status-pill{flex:0 0 auto;display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-size:clamp(14px,1.2vw,17px);font-weight:900;line-height:1.15;white-space:nowrap}
 .control-row .status-pill{background:var(--red)}
 .stopped-row .status-pill{background:var(--green)}
-.status-lines{min-width:0;flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:clamp(16px,1.42vw,21.5px);font-weight:800;overflow:hidden}
+.status-lines{min-width:0;flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:clamp(16.5px,1.46vw,22.5px);font-weight:800;overflow:hidden}
 .status-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-muted{color:var(--muted);font-weight:700}
 .footer{
@@ -273,11 +273,6 @@ const TV_GROUPS = {
   3:["(유)신진해운","(유)해진해운","(주)해광운수","도초농업협동조합"]
 };
 
-const TV_3_EXTRA_SHIPS = [
-  {company:"신안군",name:"섬사랑15"},
-  {company:"신안군",name:"섬사랑17"}
-];
-
 const COMPANY_LOGOS = {
   "씨월드고속훼리(주)":"logos/seaworld.png",
   "(주)남해고속":"logos/namhae.png",
@@ -336,13 +331,6 @@ function normalizeShipKey(v){return normalize(v).replace(/호$/,"").replace(/카
 function isExcludedShip(name){
   const n=normalizeShipKey(name);
   return EXCLUDED_SHIPS.some(ex=>{const e=normalizeShipKey(ex);return n===e||n.startsWith(e)});
-}
-function isTv3ExtraShip(ship){
-  const companyNorm=normalize(getValue(ship,["company","oper_cmpny_nm"],""));
-  const shipNorm=normalizeShipKey(getValue(ship,["name","psnshp_nm"],""));
-  return TV_3_EXTRA_SHIPS.some(ex=>
-    normalize(ex.company)===companyNorm && normalizeShipKey(ex.name)===shipNorm
-  );
 }
 function getValue(obj,keys,fallback=""){
   for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&String(obj[k]).trim()!=="")return obj[k];
@@ -448,13 +436,7 @@ function renderBoard(){
   document.getElementById("controlCount").textContent=controlCount;
   document.getElementById("stoppedCount").textContent=stoppedCount;
 
-  const displayShips=allShips.filter(s=>{
-    const inCompany=companies.some(c=>normalize(c)===normalize(s.company));
-    if(!inCompany)return false;
-    if(currentScreen===2)return !isTv3ExtraShip(s);
-    return true;
-  });
-
+  const displayShips=allShips.filter(s=>companies.some(c=>normalize(c)===normalize(s.company)));
   const container=document.getElementById("companySections");
   const companyShortNames={
     "씨월드고속훼리(주)":"씨월드고속훼리(주)",
@@ -529,65 +511,6 @@ function renderBoard(){
         </table>
       </article>`;
   });
-
-  if(currentScreen===3){
-    const extraShips=allShips.filter(isTv3ExtraShip);
-    if(extraShips.length){
-      const ctrlCnt=extraShips.filter(s=>classifyStatus(s)==="운항통제").length;
-      const stopCnt=extraShips.filter(s=>classifyStatus(s)==="비운항").length;
-      const logoSrc=COMPANY_LOGOS["신안군"];
-      html+=`
-        <article class="company-card">
-          <div class="company-heading">
-            <div class="company-brand">
-              <span class="company-dot"></span>
-              ${logoSrc?`<img class="company-logo" src="${escapeHtml(logoSrc)}" alt="신안군 로고" onerror="this.style.display='none'">`:""}
-              <span class="company-name">신안군 (예비·별도)</span>
-            </div>
-            <div class="company-meta">
-              ${ctrlCnt?`<span class="company-badge ctrl">통제 ${ctrlCnt}</span>`:""}
-              ${stopCnt?`<span class="company-badge stop">비운항 ${stopCnt}</span>`:""}
-              <span class="company-count">${extraShips.length}척</span>
-            </div>
-          </div>
-          <table class="ship-table">
-            <colgroup>
-              <col style="width:12.5%"><col style="width:12.5%"><col style="width:5.7%">
-              <col style="width:5.7%"><col style="width:4.3%"><col style="width:6.2%">
-              <col style="width:4.7%"><col style="width:8.1%"><col style="width:40.3%">
-            </colgroup>
-            <tbody>
-              ${extraShips.map(ship=>{
-                const status=classifyStatus(ship);
-                const rowClass=getStatusClass(status);
-                const name=getValue(ship,["name","psnshp_nm"],"-");
-                const shipNameMeta=formatShipNameHtml(name);
-                const route=formatCell(getValue(ship,["route","license_route","lcns_seawy_nm"],"-"));
-                const tonnage=formatCell(getValue(ship,["tonnage","total_tonnage"],"-"));
-                const capacity=formatCell(getValue(ship,["capacity","passenger_capacity"],"-"));
-                const crew=formatCell(getValue(ship,["crew","crew_count"],"-"));
-                const launchRaw=getValue(ship,["launch","launch_date","jinsudate"],"");
-                const launch=formatCell(launchRaw);
-                const speed=formatCell(getValue(ship,["speed","max_speed"],"-"));
-                const age=formatCell(getValue(ship,["age","ship_age"])||calcShipAgeFallback(launchRaw));
-                const reason=getValue(ship,["reason","cntrl_rsn_nm","nnavi_rsn_nm","cnls_etc_rsn"],"");
-                return `<tr class="${rowClass}">
-                  <td class="${shipNameMeta.cls}">${shipNameMeta.html}</td>
-                  <td class="${route.cls}">${escapeHtml(route.text)}</td>
-                  <td class="${tonnage.cls}">${escapeHtml(tonnage.text)}</td>
-                  <td class="${capacity.cls}">${escapeHtml(capacity.text)}</td>
-                  <td class="${crew.cls}">${escapeHtml(crew.text)}</td>
-                  <td class="${launch.cls}">${escapeHtml(launch.text)}</td>
-                  <td class="${speed.cls}">${escapeHtml(speed.text)}</td>
-                  <td class="${age.cls}">${escapeHtml(age.text)}</td>
-                  <td>${renderStatusCell(status,reason)}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-        </article>`;
-    }
-  }
 
   if(!html)html='<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
   if(container.dataset.snapshot!==html){container.innerHTML=html;container.dataset.snapshot=html;}
