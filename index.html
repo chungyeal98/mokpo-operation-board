@@ -110,6 +110,11 @@ html,body{
   background:#fff;color:#0a305c;font-size:clamp(17.5px,1.58vw,24.5px);
   font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.ship-table tbody td:nth-child(n+3):nth-child(-n+7){
+  font-size:clamp(14.5px,1.25vw,19.5px);
+  font-weight:700;
+  color:#2b537d;
+}
 .ship-table tbody td:nth-child(2){font-size:clamp(19px,1.74vw,26.5px)!important;font-weight:900!important}
 .ship-table tbody td:last-child{border-right:none;text-align:left;padding:1px 9px;white-space:normal;overflow:hidden;text-overflow:clip}
 .ship-table tbody td.empty-val{color:var(--muted);font-weight:700}
@@ -120,8 +125,10 @@ html,body{
   font-size:clamp(15.5px,1.3vw,19.5px)!important;padding:1px 4px!important;
 }
 .ship-table tbody tr.control-row td{background:#fff1f3;color:#8c0d22}
+.ship-table tbody tr.control-row td:nth-child(n+3):nth-child(-n+7){color:#9c2c3d}
 .ship-table tbody tr.control-row td:first-child{box-shadow:inset 5px 0 0 var(--red)}
 .ship-table tbody tr.stopped-row td{background:#f1fbf2;color:#125925}
+.ship-table tbody tr.stopped-row td:nth-child(n+3):nth-child(-n+7){color:#2b6e3d}
 .ship-table tbody tr.stopped-row td:first-child{box-shadow:inset 5px 0 0 var(--green)}
 .ship-table tbody tr.normal-row td:first-child{box-shadow:inset 5px 0 0 #0a78ed}
 .status-cell{height:100%;display:flex;align-items:center;gap:7px;line-height:1.15;overflow:hidden}
