@@ -10,7 +10,7 @@
   --navy:#04244a;--navy-dark:#031a36;--blue:#0a7ce6;
   --ink:#07284f;--muted:#7a96b2;--red:#df1a37;
   --green:#0ea84b;--yellow:#ffd824;--footer-h:66px;
-  --row-h:clamp(54px, 6.6vh, 82px);
+  --row-h:clamp(46px, 5.5vh, 74px);
 }
 *{box-sizing:border-box}
 html,body{
@@ -402,6 +402,35 @@ function formatShipNameHtml(name){
   return {cls:"ship-name",html:escapeHtml(raw)};
 }
 
+function fitRowHeightToViewport(){
+  const sections=document.getElementById("companySections");
+  if(!sections)return;
+  const availH=sections.clientHeight;
+  if(!availH)return;
+
+  const headingEl=sections.querySelector(".company-heading");
+  const headingH=(headingEl&&headingEl.offsetHeight)||36;
+  const gapH=5;
+
+  const tvSpecs=[
+    {cards:5,rows:9,wrapExtra:12},
+    {cards:2,rows:12,wrapExtra:0},
+    {cards:4,rows:10,wrapExtra:0}
+  ];
+
+  const safety=10;
+  let minAllowedRowH=74;
+
+  for(const spec of tvSpecs){
+    const usedFixed=headingH*spec.cards+gapH*Math.max(0,spec.cards-1)+spec.wrapExtra+safety;
+    const allowed=Math.floor((availH-usedFixed)/spec.rows);
+    if(allowed<minAllowedRowH)minAllowedRowH=allowed;
+  }
+
+  const clamped=Math.max(34,minAllowedRowH);
+  document.documentElement.style.setProperty("--row-h",`${clamped}px`);
+}
+
 function renderBoard(){
   const companies=TV_GROUPS[currentScreen];
   const uniqueShips=new Map();
@@ -514,6 +543,7 @@ function renderBoard(){
 
   if(!html)html='<article class="company-card"><div class="company-heading">해당 화면에 표시할 선박정보가 없습니다.</div></article>';
   if(container.dataset.snapshot!==html){container.innerHTML=html;container.dataset.snapshot=html;}
+  fitRowHeightToViewport();
 }
 
 async function loadShips(forceRefresh=false){
@@ -727,11 +757,15 @@ async function loadWeather(forceRefresh=false){
   }catch(e){console.error(e)}finally{weatherLoading=false}
 }
 
-window.addEventListener("resize",()=>updateWeatherPosition(false));
+window.addEventListener("resize",()=>{
+  fitRowHeightToViewport();
+  updateWeatherPosition(false);
+});
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden){
     loadShips(false);
     loadWeather(false);
+    fitRowHeightToViewport();
     updateWeatherPosition(false);
   }
 });
