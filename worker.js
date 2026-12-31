@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2027-01-01-fixed-release-and-priority";
+const WORKER_VERSION = "2027-01-01-trip-count-no-preview";
 const SHIP_CACHE_TTL_MS = 5 * 60 * 1000;
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -174,14 +174,6 @@ function getScheduleMinutes(row) {
   return h * 60 + m;
 }
 
-function formatSailTime(row) {
-  const mins = getScheduleMinutes(row);
-  if (mins === null) return "";
-  const h = String(Math.floor(mins / 60)).padStart(2, "0");
-  const m = String(mins % 60).padStart(2, "0");
-  return `${h}:${m}`;
-}
-
 function compareScheduleRows(a, b) {
   const dateA = String(a.rlvt_ymd || "");
   const dateB = String(b.rlvt_ymd || "");
@@ -307,7 +299,8 @@ function buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips) {
   const isAllControlled =
     matchedRows.length > 0 &&
     (controlledCount === matchedRows.length || (effectiveTrips > 0 && controlledCount >= effectiveTrips));
-  return isAllControlled ? `전항차 통제-${reason}` : `일부 통제-${reason}`;
+  if (isAllControlled) return `전항차 통제-${reason}`;
+  return `${Math.max(1, controlledCount)}항차 통제-${reason}`;
 }
 
 function buildShipStatus(ship, rows, dateStr) {
@@ -324,33 +317,6 @@ function buildShipStatus(ship, rows, dateStr) {
   const nowMinutes = getKoreaMinutesNow();
   const effectiveTrips = getEffectiveTripCount(ship, matchedRows, today);
 
-  const annotated = matchedRows.map(row => ({
-    row,
-    date: String(row.rlvt_ymd || today),
-    minutes: getScheduleMinutes(row),
-    ...getApiStatus(row)
-  }));
-
-  const controlled = annotated.filter(item => item.status === "운항통제");
-  const activeControlled = controlled.filter(item =>
-    item.date < today || (item.date === today && (item.minutes === null || item.minutes <= nowMinutes))
-  );
-  const upcomingControlled = controlled.filter(item =>
-    item.date > today || (item.date === today && item.minutes !== null && item.minutes > nowMinutes)
-  );
-
-  // 통제 시각 도달(또는 시각 미기재) -> 빨간 행 전환
-  if (activeControlled.length > 0) {
-    const target = activeControlled[activeControlled.length - 1];
-    return {
-      ...baseSpec,
-      route,
-      status: "운항통제",
-      reason: buildCompactReason(ship, matchedRows, target, effectiveTrips),
-      schedule_count: effectiveTrips
-    };
-  }
-
   let currentIndex = -1, firstTodayIndex = -1, lastPastIndex = -1;
   matchedRows.forEach((row, index) => {
     const rowDate = String(row.rlvt_ymd || today);
@@ -363,22 +329,8 @@ function buildShipStatus(ship, rows, dateStr) {
   if (currentIndex === -1) currentIndex = firstTodayIndex !== -1 ? firstTodayIndex : lastPastIndex;
   if (currentIndex === -1) currentIndex = 0;
 
-  const currentStatus = getApiStatus(matchedRows[currentIndex]);
-
-  // 통제 시각 도래 전 -> 정상(또는 비운항) 행 유지 + 비고에 예고 표시
-  if (upcomingControlled.length > 0 && !RESERVE_SHIPS.has(ship.name)) {
-    const nextCtrl = upcomingControlled[0];
-    const sailTime = formatSailTime(nextCtrl.row);
-    const rsn = nextCtrl.reason || "운항통제";
-    return {
-      ...baseSpec,
-      route,
-      status: currentStatus.status === "비운항" ? "비운항" : "운항 중",
-      reason: sailTime ? `통제예고 ${sailTime} - ${rsn}` : `통제예고 - ${rsn}`,
-      schedule_count: effectiveTrips
-    };
-  }
-
+  const currentRow = matchedRows[currentIndex];
+  const currentStatus = getApiStatus(currentRow);
   const finalReason = buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips);
   return { ...baseSpec, route, status: currentStatus.status, reason: finalReason, schedule_count: effectiveTrips };
 }
@@ -439,9 +391,7 @@ function isPastKoreanDayNotice(notice) {
   const todayMonth = Number(today.slice(4, 6));
   const todayDay = Number(today.slice(6, 8));
 
-  // 연초(1월 1~3일)에 지난달 말(25~31일) 예고는 과거로 판단
   if (todayMonth === 1 && todayDay <= 3 && noticeDay >= 25) return true;
-  // 연말(12월 28~31일)에 다음달 초(1~3일) 예고는 미래로 판단
   if (todayMonth === 12 && todayDay >= 28 && noticeDay <= 3) return false;
 
   if (Math.abs(todayDay - noticeDay) > 20) return false;
@@ -829,7 +779,6 @@ function extractAreaWarnings(weather) {
       target.currentDetails = [];
     }
 
-    // 해역별 최상위 특보 1개만 유지 (경보 > 주의보 > 예비특보)
     if (target.currentDetails.length > 0) {
       target.currentDetails.sort((a, b) => warningPriority(b.type) - warningPriority(a.type));
       target.currentDetails = [target.currentDetails[0]];
@@ -839,7 +788,6 @@ function extractAreaWarnings(weather) {
     }
 
     const hasAnyAlert = target.currentDetails.length > 0 || target.preliminaryDetails.length > 0;
-    // 통보문 명시 예고(directReleaseNotice) 우선, 없을 때만 getPwnCd 종료시각 사용 (그룹 폴백 교차 오염 차단)
     const finalNotice = hasAnyAlert
       ? normalizeReleaseLabel(target.directReleaseNotice || latestHistory?.release_notice || "")
       : "";
