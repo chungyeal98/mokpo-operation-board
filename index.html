@@ -164,7 +164,6 @@ html,body{
 .weather-type-empty{background:#dce6ef;color:#40566d;border:1px solid #b8cbdc}
 .weather-times{display:flex;gap:10px;color:#e6f4ff;font-size:clamp(15px,1.3vw,19px);font-weight:800;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .weather-times strong{color:var(--yellow);margin-right:3px}
-.weather-release-notice{color:var(--yellow);font-weight:900}
 .weather-empty{height:var(--footer-h);display:flex;align-items:center;color:#e4f3ff;font-size:17.5px;font-weight:800}
 .weather-count{flex:0 0 70px;text-align:center;color:#d5ecff;font-size:15.5px;font-variant-numeric:tabular-nums}
 .weather-count strong{color:#fff;font-size:21.5px}
@@ -235,9 +234,9 @@ html,body{
   <div class="head-table-wrap">
     <table class="head-table">
       <colgroup>
-        <col style="width:12.5%"><col style="width:12.5%"><col style="width:5.7%">
-        <col style="width:5.7%"><col style="width:4.3%"><col style="width:6.2%">
-        <col style="width:4.7%"><col style="width:8.1%"><col style="width:40.3%">
+        <col style="width:12.5%"><col style="width:12.5%"><col style="width:5.0%">
+        <col style="width:5.0%"><col style="width:4.3%"><col style="width:6.2%">
+        <col style="width:4.7%"><col style="width:8.1%"><col style="width:41.7%">
       </colgroup>
       <thead>
         <tr>
@@ -525,9 +524,9 @@ function renderBoard(){
         </div>
         <table class="ship-table">
           <colgroup>
-            <col style="width:12.5%"><col style="width:12.5%"><col style="width:5.7%">
-            <col style="width:5.7%"><col style="width:4.3%"><col style="width:6.2%">
-            <col style="width:4.7%"><col style="width:8.1%"><col style="width:40.3%">
+            <col style="width:12.5%"><col style="width:12.5%"><col style="width:5.0%">
+            <col style="width:5.0%"><col style="width:4.3%"><col style="width:6.2%">
+            <col style="width:4.7%"><col style="width:8.1%"><col style="width:41.7%">
           </colgroup>
           <tbody>
             ${companyShips.map(ship=>{
@@ -605,11 +604,6 @@ function isExpiredTime(v){
     String(kst.getMinutes()).padStart(2,"0");
   return digits.slice(0,12)<=nowDigits;
 }
-function formatReleaseNoticeDisplay(notice){
-  const s=String(notice||"").trim();
-  if(!s)return "";
-  return /^해제\s*예고/.test(s)?s:`해제예고 ${s}`;
-}
 function getWeatherDetails(area){
   const result=[];
   const seen=new Map();
@@ -617,7 +611,7 @@ function getWeatherDetails(area){
   function add(item,defaultType){
     if(typeof item==="string"){
       const type=item.trim()||defaultType;
-      if(type&&!seen.has(type)){seen.set(type,true);result.push({type,announce:"",start:"",end:"",releaseNotice:""});}
+      if(type&&!seen.has(type)){seen.set(type,true);result.push({type,announce:"",start:"",end:""});}
       return;
     }
     if(!item||typeof item!=="object")return;
@@ -629,8 +623,7 @@ function getWeatherDetails(area){
       type,
       announce:formatWeatherTime(getValue(item,["announce_time","announcement_time","announceTime","announce","tm_fc","tmFc","발표시각"],"")),
       start:formatWeatherTime(getValue(item,["start_time","startTime","start","effective_time","tm_ef","tmEf","발효시각"],"")),
-      end:formatWeatherTime(endRaw),
-      releaseNotice:formatReleaseNoticeDisplay(getValue(item,["release_notice","releaseNotice","해제예고"],"")||getValue(area,["release_notice","releaseNotice"],""))
+      end:formatWeatherTime(endRaw)
     };
     if(!seen.has(type)){
       seen.set(type,detail);
@@ -640,7 +633,6 @@ function getWeatherDetails(area){
       if(!prev.announce&&detail.announce)prev.announce=detail.announce;
       if(!prev.start&&detail.start)prev.start=detail.start;
       if(!prev.end&&detail.end)prev.end=detail.end;
-      if(!prev.releaseNotice&&detail.releaseNotice)prev.releaseNotice=detail.releaseNotice;
     }
   }
   function addItems(value,defaultType){
@@ -694,7 +686,7 @@ function normalizeWeatherPayload(data){
     const alerts=getWeatherDetails(area);
     return {
       area:targetName,
-      alerts:alerts.length?alerts:[{type:"특보 없음",announce:"",start:"",end:"",releaseNotice:""}]
+      alerts:alerts.length?alerts:[{type:"특보 없음",announce:"",start:"",end:""}]
     };
   });
 }
@@ -716,13 +708,12 @@ function renderWeather(){
       `<span class="weather-type ${getBadgeClass(a.type)}">${escapeHtml(a.type)}</span>`
     ).join("");
     const timesHtml=item.alerts
-      .filter(a=>a.announce||a.start||a.end||a.releaseNotice)
+      .filter(a=>a.announce||a.start||a.end)
       .map(a=>{
         const parts=[];
         if(a.announce)parts.push(`<span><strong>발표</strong>${escapeHtml(a.announce)}</span>`);
         if(a.start)parts.push(`<span><strong>발효</strong>${escapeHtml(a.start)}</span>`);
         if(a.end)parts.push(`<span><strong>해제</strong>${escapeHtml(a.end)}</span>`);
-        if(a.releaseNotice)parts.push(`<span class="weather-release-notice">${escapeHtml(a.releaseNotice)}</span>`);
         return parts.join("");
       }).join("");
 
