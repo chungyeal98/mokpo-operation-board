@@ -63,16 +63,10 @@ const FLEET = [
   { company: "㈜동양훼리", name: "썬라이즈호", aliases: ["썬라이즈호", "썬라이즈"], tonnage: "388", capacity: "447", crew: "4", launch: "11.10.11", speed: "38.0" },
   { company: "(합)대흥", name: "대흥고속카페리", aliases: ["대흥고속카페리"], tonnage: "424", capacity: "350", crew: "4", launch: "11.07.15", speed: "14.5" },
   { company: "비금농업협동조합", name: "섬드리비금농협고속페리", aliases: ["섬드리비금농협고속페리"], tonnage: "580", capacity: "290", crew: "3", launch: "16.06.30", speed: "13.5" },
-  { company: "(유)해진해운", name: "뉴드림", aliases: ["뉴드림"], tonnage: "2,103", capacity: "270", crew: "5", launch: "15.02.17", speed: "12.5" },
-  { company: "(유)해진해운", name: "우도랜드1호", aliases: ["우도랜드1호", "우도랜드"], tonnage: "171", capacity: "200", crew: "3", launch: "13.06.03", speed: "12.0" },
-  { company: "(유)신진해운", name: "퍼스트엔젤", aliases: ["퍼스트엔젤"], tonnage: "170", capacity: "200", crew: "3", launch: "09.01.01", speed: "23.0" },
-  { company: "(유)신진해운", name: "영광사랑", aliases: ["영광사랑"], tonnage: "166", capacity: "146", crew: "3", launch: "16.12.17", speed: "12.0" },
-  { company: "(유)신진해운", name: "엔젤호", aliases: ["엔젤호", "엔젤"], tonnage: "280", capacity: "252", crew: "4", launch: "04.12.01", speed: "23.0" },
   { company: "(재)신안교통재단", name: "천사1", aliases: ["천사1", "천사1호"], tonnage: "486", capacity: "357", crew: "3", launch: "16.01.13", speed: "14.0" },
   { company: "(재)신안교통재단", name: "천사3", aliases: ["천사3", "천사3호"], tonnage: "720", capacity: "429", crew: "3", launch: "17.05.31", speed: "14.0" },
   { company: "(재)신안교통재단", name: "슬로시티3", aliases: ["슬로시티3", "슬로시티3호"], tonnage: "130", capacity: "125", crew: "3", launch: "14.06.17", speed: "12.0" },
   { company: "(재)신안교통재단", name: "슬로시티5", aliases: ["슬로시티5", "슬로시티5호"], tonnage: "167", capacity: "184", crew: "3", launch: "17.04.29", speed: "12.0" },
-  { company: "도초농업협동조합", name: "도초카훼리", aliases: ["도초카훼리", "도초카페리"], tonnage: "466", capacity: "250", crew: "3", launch: "14.10.28", speed: "13.5" },
   { company: "신안군", name: "천사2", aliases: ["천사2", "천사2호"], tonnage: "364", capacity: "234", crew: "3", launch: "16.06.11", speed: "14.0" },
   { company: "신안군", name: "슬로시티", aliases: ["슬로시티", "슬로시티호"], tonnage: "281", capacity: "150", crew: "3", launch: "16.06.24", speed: "12.0" },
   { company: "신안군", name: "슬로시티6", aliases: ["슬로시티6", "슬로시티6호"], tonnage: "337", capacity: "250", crew: "3", launch: "24.02.28", speed: "12.0" },
@@ -80,11 +74,17 @@ const FLEET = [
   { company: "신안군", name: "섬사랑6", aliases: ["섬사랑6", "섬사랑6호"], routeMustContain: ["도초", "우이"], tonnage: "185", capacity: "120", crew: "4", launch: "24.06.27", speed: "13.5" },
   { company: "신안군", name: "섬사랑11", aliases: ["섬사랑11", "섬사랑11호"], tonnage: "109", capacity: "60", crew: "3", launch: "12.11.19", speed: "12.5" },
   { company: "신안군", name: "섬사랑15", aliases: ["섬사랑15", "섬사랑15호"], tonnage: "118", capacity: "60", crew: "4", launch: "16.06.08", speed: "12.8" },
-  { company: "(주)해광운수", name: "섬사랑17", aliases: ["섬사랑17", "섬사랑17호"], tonnage: "125", capacity: "50", crew: "4", launch: "17.08.26", speed: "12.5" },
+  { company: "(유)신진해운", name: "퍼스트엔젤", aliases: ["퍼스트엔젤"], tonnage: "170", capacity: "200", crew: "3", launch: "09.01.01", speed: "23.0" },
+  { company: "(유)신진해운", name: "영광사랑", aliases: ["영광사랑"], tonnage: "166", capacity: "146", crew: "3", launch: "16.12.17", speed: "12.0" },
+  { company: "(유)신진해운", name: "엔젤호", aliases: ["엔젤호", "엔젤"], tonnage: "280", capacity: "252", crew: "4", launch: "04.12.01", speed: "23.0" },
+  { company: "(유)해진해운", name: "뉴드림", aliases: ["뉴드림"], tonnage: "2,103", capacity: "270", crew: "5", launch: "15.02.17", speed: "12.5" },
+  { company: "(유)해진해운", name: "우도랜드1호", aliases: ["우도랜드1호", "우도랜드"], tonnage: "171", capacity: "200", crew: "3", launch: "13.06.03", speed: "12.0" },
+  { company: "도초농업협동조합", name: "도초카훼리", aliases: ["도초카훼리", "도초카페리"], tonnage: "466", capacity: "250", crew: "3", launch: "14.10.28", speed: "13.5" },
   { company: "(주)해광운수", name: "섬사랑10", aliases: ["섬사랑10", "섬사랑10호"], tonnage: "158", capacity: "61", crew: "4", launch: "09.11.24", speed: "12.0" },
   { company: "(주)해광운수", name: "섬사랑12", aliases: ["섬사랑12", "섬사랑12호"], tonnage: "180", capacity: "96", crew: "4", launch: "14.04.18", speed: "13.5" },
   { company: "(주)해광운수", name: "섬사랑13", aliases: ["섬사랑13", "섬사랑13호"], tonnage: "155", capacity: "54", crew: "4", launch: "16.05.06", speed: "12.0" },
-  { company: "(주)해광운수", name: "섬사랑16", aliases: ["섬사랑16", "섬사랑16호"], tonnage: "187", capacity: "120", crew: "4", launch: "17.04.27", speed: "14.5" }
+  { company: "(주)해광운수", name: "섬사랑16", aliases: ["섬사랑16", "섬사랑16호"], tonnage: "187", capacity: "120", crew: "4", launch: "17.04.27", speed: "14.5" },
+  { company: "(주)해광운수", name: "섬사랑17", aliases: ["섬사랑17", "섬사랑17호"], tonnage: "125", capacity: "50", crew: "4", launch: "17.08.26", speed: "12.5" }
 ];
 
 const WEATHER_AREAS = [
@@ -350,7 +350,7 @@ async function fetchShipBoard(env, requestUrl) {
 
 function normalizeWeatherText(value) {
   return String(value || "")
-    .replace(/&nbsp;/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/gi, " ")
     .replace(/\u00a0/g, " ").replace(/\r/g, "\n").replace(/[ \t]+/g, " ").trim();
 }
 
