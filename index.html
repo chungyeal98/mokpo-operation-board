@@ -278,7 +278,11 @@ const WEATHER_SLIDE_MS = 5000;
 const TV_GROUPS = {
   1:["씨월드고속훼리(주)","(주)남해고속","㈜동양훼리","(합)대흥","비금농업협동조합"],
   2:["(재)신안교통재단","신안군"],
-  3:["(유)신진해운","(유)해진해운","(주)해광운수","도초농업협동조합"]
+  3:["(유)신진해운","(유)해진해운","도초농업협동조합","(주)해광운수"]
+};
+
+const COMPANY_SHIP_ORDER = {
+  "(주)해광운수":["섬사랑10","섬사랑12","섬사랑13","섬사랑16","섬사랑17"]
 };
 
 const COMPANY_LOGOS = {
@@ -415,7 +419,7 @@ function fitRowHeightToViewport(){
   const tvSpecs=[
     {cards:5,rows:9,wrapExtra:12},
     {cards:2,rows:12,wrapExtra:0},
-    {cards:4,rows:10,wrapExtra:0}
+    {cards:4,rows:11,wrapExtra:0}
   ];
 
   const safety=10;
@@ -429,6 +433,19 @@ function fitRowHeightToViewport(){
 
   const clamped=Math.max(34,minAllowedRowH);
   document.documentElement.style.setProperty("--row-h",`${clamped}px`);
+}
+
+function sortCompanyShips(company,ships){
+  const order=COMPANY_SHIP_ORDER[company];
+  if(!order)return ships;
+  const rankMap=new Map(order.map((name,idx)=>[normalizeShipKey(name),idx]));
+  return [...ships].sort((a,b)=>{
+    const keyA=normalizeShipKey(getValue(a,["name","psnshp_nm"],""));
+    const keyB=normalizeShipKey(getValue(b,["name","psnshp_nm"],""));
+    const rankA=rankMap.has(keyA)?rankMap.get(keyA):999;
+    const rankB=rankMap.has(keyB)?rankMap.get(keyB):999;
+    return rankA-rankB;
+  });
 }
 
 function renderBoard(){
@@ -483,7 +500,10 @@ function renderBoard(){
 
   let html="";
   companies.forEach(company=>{
-    const companyShips=displayShips.filter(s=>normalize(s.company)===normalize(company));
+    const companyShips=sortCompanyShips(
+      company,
+      displayShips.filter(s=>normalize(s.company)===normalize(company))
+    );
     if(!companyShips.length)return;
     const ctrlCnt=companyShips.filter(s=>classifyStatus(s)==="운항통제").length;
     const stopCnt=companyShips.filter(s=>classifyStatus(s)==="비운항").length;
