@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2027-01-01-trip-count-no-preview";
+const WORKER_VERSION = "2027-01-01-partial-ctrl-no-release-notice";
 const SHIP_CACHE_TTL_MS = 5 * 60 * 1000;
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -174,6 +174,24 @@ function getScheduleMinutes(row) {
   return h * 60 + m;
 }
 
+function formatSailTime(row) {
+  const raw = String(row?.sail_tm ?? row?.sailTm ?? row?.etd ?? "").trim();
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length >= 4) {
+    const p = digits.padStart(4, "0");
+    return `${p.slice(0, 2)}:${p.slice(2, 4)}`;
+  }
+  const match = raw.match(/(\d{1,2}):(\d{2})/);
+  return match ? `${match[1].padStart(2, "0")}:${match[2]}` : "";
+}
+
+function formatDeparturePort(row) {
+  const port = String(row?.oport_nm ?? row?.oportNm ?? row?.departure ?? "")
+    .replace(/출항$/g, "")
+    .trim();
+  return port ? `${port}출항` : "";
+}
+
 function compareScheduleRows(a, b) {
   const dateA = String(a.rlvt_ymd || "");
   const dateB = String(b.rlvt_ymd || "");
@@ -285,7 +303,7 @@ function getEffectiveTripCount(ship, matchedRows, dateStr) {
   return matchedRows.length;
 }
 
-function buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips) {
+function buildCompactReason(ship, matchedRows, currentRow, currentStatus, effectiveTrips) {
   if (RESERVE_SHIPS.has(ship.name)) {
     if (currentStatus.status === "운항통제") return currentStatus.reason || "운항통제";
     if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
@@ -293,14 +311,46 @@ function buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips) {
   }
   if (currentStatus.status === "운항 중") return "";
   if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
-  const statuses = matchedRows.map(r => getApiStatus(r));
-  const controlledCount = statuses.filter(s => s.status === "운항통제").length;
+
+  const controlledEntries = matchedRows
+    .map((row, idx) => ({ row, idx, st: getApiStatus(row) }))
+    .filter(item => item.st.status === "운항통제");
+
+  const controlledCount = controlledEntries.length;
   const reason = currentStatus.reason || "운항통제";
   const isAllControlled =
     matchedRows.length > 0 &&
     (controlledCount === matchedRows.length || (effectiveTrips > 0 && controlledCount >= effectiveTrips));
+
   if (isAllControlled) return `전항차 통제-${reason}`;
-  return `${Math.max(1, controlledCount)}항차 통제-${reason}`;
+
+  const tripNos = Array.from(
+    new Set(
+      controlledEntries.map(({ row, idx }) => {
+        const n = Number(row?.nvg_tme ?? row?.trip_no ?? idx + 1);
+        return Number.isFinite(n) && n > 0 ? n : idx + 1;
+      })
+    )
+  ).sort((a, b) => a - b);
+
+  const firstRow = controlledEntries[0]?.row || currentRow || {};
+  const timeStr = formatSailTime(firstRow);
+  const portStr = formatDeparturePort(firstRow);
+  const isMulti = tripNos.length > 1;
+  const tripLabel = tripNos.length ? `${tripNos.join(",")}항차` : "1항차";
+
+  if (timeStr && portStr) {
+    const timePart = isMulti ? `${timeStr}~` : timeStr;
+    return `${tripLabel}(${timePart} ${portStr})통제-${reason}`;
+  }
+  if (timeStr) {
+    const timePart = isMulti ? `${timeStr}~` : timeStr;
+    return `${tripLabel}(${timePart})통제-${reason}`;
+  }
+  if (portStr) {
+    return `${tripLabel}(${portStr})통제-${reason}`;
+  }
+  return `${tripLabel}통제-${reason}`;
 }
 
 function buildShipStatus(ship, rows, dateStr) {
@@ -331,7 +381,7 @@ function buildShipStatus(ship, rows, dateStr) {
 
   const currentRow = matchedRows[currentIndex];
   const currentStatus = getApiStatus(currentRow);
-  const finalReason = buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips);
+  const finalReason = buildCompactReason(ship, matchedRows, currentRow, currentStatus, effectiveTrips);
   return { ...baseSpec, route, status: currentStatus.status, reason: finalReason, schedule_count: effectiveTrips };
 }
 
@@ -366,74 +416,9 @@ function formatKmaDateTime(value) {
   return "";
 }
 
-function formatShortReleaseDateTime(formatted) {
-  const m = String(formatted || "").match(/^\d{4}\.(\d{2}\.\d{2})\s+(\d{2}:\d{2})$/);
-  if (!m) return formatted || "";
-  return `해제예고 ${m[1]} ${m[2]}`;
-}
-
-function normalizeReleaseLabel(notice) {
-  const raw = String(notice || "").trim();
-  if (!raw) return "";
-  if (/^해제\s*예고/.test(raw)) return raw.replace(/^해제\s*예고\s*[:：]?\s*/, "해제예고 ");
-  if (/해제\s*예정/.test(raw)) {
-    const cleaned = raw.replace(/\s*해제\s*예정$/, "").trim();
-    return cleaned ? `해제예고 ${cleaned}` : "해제예고";
-  }
-  return `해제예고 ${raw}`;
-}
-
-function isPastKoreanDayNotice(notice) {
-  const m = String(notice || "").match(/(\d{1,2})\s*일/);
-  if (!m) return false;
-  const noticeDay = Number(m[1]);
-  const today = koreaDate();
-  const todayMonth = Number(today.slice(4, 6));
-  const todayDay = Number(today.slice(6, 8));
-
-  if (todayMonth === 1 && todayDay <= 3 && noticeDay >= 25) return true;
-  if (todayMonth === 12 && todayDay >= 28 && noticeDay <= 3) return false;
-
-  if (Math.abs(todayDay - noticeDay) > 20) return false;
-  return noticeDay < todayDay;
-}
-
-function findDateTime(value) {
-  const text = normalizeWeatherText(value);
-  if (!text) return "";
-  for (const p of [
-    /\d{4}\s*[년./-]\s*\d{1,2}\s*[월./-]\s*\d{1,2}\s*일?\s*\d{1,2}\s*시?\s*\d{1,2}\s*분?/,
-    /\d{4}\d{2}\d{2}\d{4}/,
-    /\d{4}[-./]\d{1,2}[-./]\d{1,2}[ T]\d{1,2}:\d{2}/
-  ]) {
-    const match = text.match(p);
-    if (match) { const formatted = formatKmaDateTime(match[0]); if (formatted) return formatted; }
-  }
-  return "";
-}
-
-function extractReleaseNotice(text) {
-  const normalized = normalizeWeatherText(text);
-  if (!normalized) return "";
-  const patterns = [
-    /해제\s*(?:예고|예정)\s*(?:시각|시간)?\s*[:：\-]?\s*([^\n]+)/i,
-    /(\d{1,2}\s*일\s*(?:오전|오후|새벽|아침|낮|저녁|밤)?\s*\(?\s*\d{1,2}\s*시?\s*~\s*\d{1,2}\s*시?\s*\)?)\s*해제/i
-  ];
-  for (const line of normalized.split(/\n/)) {
-    const cleaned = line.replace(/^[\sㅇ•·\-*※o(（\d.)]+/i, "");
-    for (const p of patterns) {
-      const m = cleaned.match(p);
-      if (m && m[1]) {
-        const val = m[1].replace(/\s+/g, " ").trim().slice(0, 80);
-        if (/해제|~\s*\d{1,2}|시/.test(val)) {
-          const label = normalizeReleaseLabel(val);
-          if (isPastKoreanDayNotice(label)) continue;
-          return label;
-        }
-      }
-    }
-  }
-  return "";
+function findDateTime(text) {
+  const m = String(text || "").match(/(\d{1,2}\s*월\s*\d{1,2}\s*일\s*(?:오전|오후)?\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?|\d{2,4}[-./]\d{1,2}[-./]\d{1,2}\s+\d{1,2}:\d{2})/);
+  return m ? formatKmaDateTime(m[1]) || m[1].trim() : "";
 }
 
 function getFirstValue(row, keys) {
@@ -476,7 +461,7 @@ function mapWarningRow(item) {
 }
 
 async function fetchKmaStatus(env) {
-  const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
+  const serviceKey = String(env.WEATHER_SERVICE_KEY || env.KOMPAS_SERVICE_KEY || "").trim();
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   const apiUrl = new URL(KMA_API_URL);
   apiUrl.searchParams.set("serviceKey", serviceKey);
@@ -487,7 +472,7 @@ async function fetchKmaStatus(env) {
 }
 
 async function fetchKmaWarningMessages(env) {
-  const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
+  const serviceKey = String(env.WEATHER_SERVICE_KEY || env.KOMPAS_SERVICE_KEY || "").trim();
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   const fromDate = getDateDaysAgo(2), toDate = koreaDate();
   const apiUrl = new URL(KMA_MSG_API_URL);
@@ -504,7 +489,7 @@ async function fetchKmaWarningMessages(env) {
 }
 
 async function fetchKmaWarningHistory(env) {
-  const serviceKey = String(env.WEATHER_SERVICE_KEY || "").trim();
+  const serviceKey = String(env.WEATHER_SERVICE_KEY || env.KOMPAS_SERVICE_KEY || "").trim();
   if (!serviceKey) throw new Error("WEATHER_SERVICE_KEY Secret이 등록되어 있지 않습니다.");
   const fromDate = getDateDaysAgo(2), toDate = koreaDate();
   const allRows = [];
@@ -622,7 +607,6 @@ function getAreaHistoryState(historyRows, area) {
     return { hasHistory: true, isReleased: false, latestTmFc, detail: null };
   }
 
-  const futureEnd = latestEnd && !isPastDateTime(latestEnd) ? latestEnd : "";
   return {
     hasHistory: true,
     isReleased: false,
@@ -633,7 +617,7 @@ function getAreaHistoryState(historyRows, area) {
       announce_time: historyAnnouncement(latestRow) || fallbackAnnounce,
       start_time: historyStart(latestRow) || fallbackStart,
       end_time: latestEnd,
-      release_notice: futureEnd ? formatShortReleaseDateTime(futureEnd) : "",
+      release_notice: "",
       command: cmd,
       is_release_pending: false,
       source_type: "getPwnCd"
@@ -669,8 +653,6 @@ function extractAreaWarnings(weather) {
       statusLevels: new Set(),
       explicitReleased: false,
       explicitReleaseTmFc: "",
-      directReleaseNotice: "",
-      directNoticeTmFc: "",
       currentDetails: [],
       preliminaryDetails: []
     });
@@ -679,27 +661,17 @@ function extractAreaWarnings(weather) {
   const allTextRows = [...warningRows, ...messageRows].sort((a, b) =>
     getRowTmFcDigits(b).localeCompare(getRowTmFcDigits(a))
   );
-  const latestGlobalTmFc = allTextRows[0] ? getRowTmFcDigits(allTextRows[0]) : "";
-  const latestDayPrefix = latestGlobalTmFc.slice(0, 8) || koreaDate();
 
   for (const row of allTextRows) {
     const rowTmFc = getRowTmFcDigits(row);
-    const isRecentRow = !rowTmFc || rowTmFc.slice(0, 8) >= latestDayPrefix || rowTmFc >= getDateDaysAgo(1) + "0000";
-
     const currentLines = splitWeatherLines(row.current_status || row.raw?.t6 || "");
     const preliminaryLines = splitWeatherLines(row.preliminary_status || row.raw?.t7 || "");
-    const combinedText = [
-      row.title, row.affected_area, row.content, row.other, row.current_status, row.preliminary_status
-    ].filter(Boolean).join("\n");
-    const noticeFromRow = isRecentRow ? extractReleaseNotice(combinedText) : "";
 
     for (const area of WEATHER_AREA_LIST) {
       const target = areaResults.get(area.name);
-      let mentioned = false;
 
       for (const line of currentLines) {
         if (!areaMentioned(line, area)) continue;
-        mentioned = true;
 
         if (/해제/.test(line) && !/예고/.test(line)) {
           if (!target.explicitReleaseTmFc || rowTmFc >= target.explicitReleaseTmFc) {
@@ -722,19 +694,12 @@ function extractAreaWarnings(weather) {
 
       for (const line of preliminaryLines) {
         if (!/예비특보/.test(line) || !areaMentioned(line, area)) continue;
-        mentioned = true;
         if (!target.preliminaryDetails.some(item => item.type === "풍랑 예비특보")) {
           target.preliminaryDetails.push({
             type: "풍랑 예비특보", text: `풍랑 예비특보 : ${area.name}`,
             announce_time: "", start_time: findDateTime(line), end_time: "", release_notice: ""
           });
         }
-      }
-
-      if (!mentioned && areaMentioned(combinedText, area)) mentioned = true;
-      if (mentioned && noticeFromRow && (!target.directReleaseNotice || rowTmFc > target.directNoticeTmFc)) {
-        target.directReleaseNotice = noticeFromRow;
-        target.directNoticeTmFc = rowTmFc;
       }
     }
   }
@@ -787,18 +752,13 @@ function extractAreaWarnings(weather) {
       target.preliminaryDetails = [target.preliminaryDetails[0]];
     }
 
-    const hasAnyAlert = target.currentDetails.length > 0 || target.preliminaryDetails.length > 0;
-    const finalNotice = hasAnyAlert
-      ? normalizeReleaseLabel(target.directReleaseNotice || latestHistory?.release_notice || "")
-      : "";
-
     areas.push({
       name: target.name,
       group: target.group,
       current_status: target.currentDetails.map(d => d.type).join(", ") || "특보 없음",
       current_details: target.currentDetails,
       preliminary_details: target.preliminaryDetails,
-      release_notice: finalNotice
+      release_notice: ""
     });
   }
 
