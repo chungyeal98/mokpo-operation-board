@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2027-01-01-partial-ctrl-no-release-notice";
+const WORKER_VERSION = "2027-01-01-partial-ctrl-stop-no-release-notice";
 const SHIP_CACHE_TTL_MS = 5 * 60 * 1000;
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -310,30 +310,32 @@ function buildCompactReason(ship, matchedRows, currentRow, currentStatus, effect
     return "";
   }
   if (currentStatus.status === "운항 중") return "";
-  if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
 
-  const controlledEntries = matchedRows
+  const targetStatus = currentStatus.status;
+  const actionLabel = targetStatus === "운항통제" ? "통제" : "비운항";
+  const reason = currentStatus.reason || targetStatus;
+
+  const targetEntries = matchedRows
     .map((row, idx) => ({ row, idx, st: getApiStatus(row) }))
-    .filter(item => item.st.status === "운항통제");
+    .filter(item => item.st.status === targetStatus);
 
-  const controlledCount = controlledEntries.length;
-  const reason = currentStatus.reason || "운항통제";
-  const isAllControlled =
+  const targetCount = targetEntries.length;
+  const isAllTarget =
     matchedRows.length > 0 &&
-    (controlledCount === matchedRows.length || (effectiveTrips > 0 && controlledCount >= effectiveTrips));
+    (targetCount === matchedRows.length || (effectiveTrips > 0 && targetCount >= effectiveTrips));
 
-  if (isAllControlled) return `전항차 통제-${reason}`;
+  if (isAllTarget) return `전항차 ${actionLabel}-${reason}`;
 
   const tripNos = Array.from(
     new Set(
-      controlledEntries.map(({ row, idx }) => {
+      targetEntries.map(({ row, idx }) => {
         const n = Number(row?.nvg_tme ?? row?.trip_no ?? idx + 1);
         return Number.isFinite(n) && n > 0 ? n : idx + 1;
       })
     )
   ).sort((a, b) => a - b);
 
-  const firstRow = controlledEntries[0]?.row || currentRow || {};
+  const firstRow = targetEntries[0]?.row || currentRow || {};
   const timeStr = formatSailTime(firstRow);
   const portStr = formatDeparturePort(firstRow);
   const isMulti = tripNos.length > 1;
@@ -341,16 +343,16 @@ function buildCompactReason(ship, matchedRows, currentRow, currentStatus, effect
 
   if (timeStr && portStr) {
     const timePart = isMulti ? `${timeStr}~` : timeStr;
-    return `${tripLabel}(${timePart} ${portStr})통제-${reason}`;
+    return `${tripLabel}(${timePart} ${portStr})${actionLabel}-${reason}`;
   }
   if (timeStr) {
     const timePart = isMulti ? `${timeStr}~` : timeStr;
-    return `${tripLabel}(${timePart})통제-${reason}`;
+    return `${tripLabel}(${timePart})${actionLabel}-${reason}`;
   }
   if (portStr) {
-    return `${tripLabel}(${portStr})통제-${reason}`;
+    return `${tripLabel}(${portStr})${actionLabel}-${reason}`;
   }
-  return `${tripLabel}통제-${reason}`;
+  return `${tripLabel}${actionLabel}-${reason}`;
 }
 
 function buildShipStatus(ship, rows, dateStr) {
@@ -412,7 +414,7 @@ function formatKmaDateTime(value) {
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
   if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
   m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
-  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${m[4]}:${m[5]}`;
+  if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
   return "";
 }
 
