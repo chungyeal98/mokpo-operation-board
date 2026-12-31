@@ -809,6 +809,19 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/api/debug/raw") {
+        const schedule = await fetchAllKompasRows(env, url);
+        const keyword = (url.searchParams.get("q") || "섬사랑15").trim();
+        const matched = schedule.rows.filter(r => JSON.stringify(r).includes(keyword));
+        return json({
+          date: schedule.date,
+          totalCount: schedule.totalCount,
+          fetchedCount: schedule.fetchedCount,
+          sampleKeys: schedule.rows[0] ? Object.keys(schedule.rows[0]) : [],
+          matchedCount: matched.length,
+          matched: matched.slice(0, 5)
+        });
+      }
       if (url.pathname === "/api/ships" || url.pathname.endsWith("/ships")) {
         return json(await fetchShipBoard(env, url));
       }
