@@ -80,7 +80,7 @@ const FLEET = [
   { company: "신안군", name: "섬사랑6", aliases: ["섬사랑6", "섬사랑6호"], routeMustContain: ["도초", "우이"], tonnage: "185", capacity: "120", crew: "4", launch: "24.06.27", speed: "13.5" },
   { company: "신안군", name: "섬사랑11", aliases: ["섬사랑11", "섬사랑11호"], tonnage: "109", capacity: "60", crew: "3", launch: "12.11.19", speed: "12.5" },
   { company: "신안군", name: "섬사랑15", aliases: ["섬사랑15", "섬사랑15호"], tonnage: "118", capacity: "60", crew: "4", launch: "16.06.08", speed: "12.8" },
-  { company: "신안군", name: "섬사랑17", aliases: ["섬사랑17", "섬사랑17호"], tonnage: "125", capacity: "50", crew: "4", launch: "17.08.26", speed: "12.5" },
+  { company: "(주)해광운수", name: "섬사랑17", aliases: ["섬사랑17", "섬사랑17호"], tonnage: "125", capacity: "50", crew: "4", launch: "17.08.26", speed: "12.5" },
   { company: "(주)해광운수", name: "섬사랑10", aliases: ["섬사랑10", "섬사랑10호"], tonnage: "158", capacity: "61", crew: "4", launch: "09.11.24", speed: "12.0" },
   { company: "(주)해광운수", name: "섬사랑12", aliases: ["섬사랑12", "섬사랑12호"], tonnage: "180", capacity: "96", crew: "4", launch: "14.04.18", speed: "13.5" },
   { company: "(주)해광운수", name: "섬사랑13", aliases: ["섬사랑13", "섬사랑13호"], tonnage: "155", capacity: "54", crew: "4", launch: "16.05.06", speed: "12.0" },
@@ -809,19 +809,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === "/api/debug/raw") {
-        const schedule = await fetchAllKompasRows(env, url);
-        const keyword = (url.searchParams.get("q") || "섬사랑15").trim();
-        const matched = schedule.rows.filter(r => JSON.stringify(r).includes(keyword));
-        return json({
-          date: schedule.date,
-          totalCount: schedule.totalCount,
-          fetchedCount: schedule.fetchedCount,
-          sampleKeys: schedule.rows[0] ? Object.keys(schedule.rows[0]) : [],
-          matchedCount: matched.length,
-          matched: matched.slice(0, 5)
-        });
-      }
       if (url.pathname === "/api/ships" || url.pathname.endsWith("/ships")) {
         return json(await fetchShipBoard(env, url));
       }
