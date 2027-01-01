@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2027-01-02-fix-warning-downgrade-priority";
+const WORKER_VERSION = "2027-01-02-two-line-compact-reason";
 const SHIP_CACHE_TTL_MS = 5 * 60 * 1000;
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -303,56 +303,96 @@ function getEffectiveTripCount(ship, matchedRows, dateStr) {
   return matchedRows.length;
 }
 
+function compressTripNumbers(tripNos) {
+  const nums = Array.from(new Set(tripNos)).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+  if (!nums.length) return "1항차";
+  const ranges = [];
+  let start = nums[0];
+  let prev = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    if (nums[i] === prev + 1) {
+      prev = nums[i];
+    } else {
+      ranges.push(start === prev ? `${start}` : `${start}~${prev}`);
+      start = nums[i];
+      prev = nums[i];
+    }
+  }
+  ranges.push(start === prev ? `${start}` : `${start}~${prev}`);
+  return `${ranges.join(",")}항차`;
+}
+
+function formatEntryLine(entries, actionLabel, reason, isNormal = false) {
+  if (!entries.length) return "";
+  const tripNos = entries.map(({ row, idx }) => {
+    const n = Number(row?.nvg_tme ?? row?.trip_no ?? idx + 1);
+    return Number.isFinite(n) && n > 0 ? n : idx + 1;
+  });
+  const firstRow = entries[0]?.row || {};
+  const timeStr = formatSailTime(firstRow);
+  const portStr = formatDeparturePort(firstRow);
+  const isMulti = new Set(tripNos).size > 1;
+  const tripLabel = compressTripNumbers(tripNos);
+
+  let prefix = tripLabel;
+  if (timeStr && portStr) {
+    const timePart = isMulti ? `${timeStr}~` : timeStr;
+    prefix = `${tripLabel}(${timePart} ${portStr})`;
+  } else if (timeStr) {
+    const timePart = isMulti ? `${timeStr}~` : timeStr;
+    prefix = `${tripLabel}(${timePart})`;
+  } else if (portStr) {
+    prefix = `${tripLabel}(${portStr})`;
+  }
+
+  return isNormal ? `${prefix} 정상운항` : `${prefix}${actionLabel}-${reason}`;
+}
+
 function buildCompactReason(ship, matchedRows, currentRow, currentStatus, effectiveTrips) {
   if (RESERVE_SHIPS.has(ship.name)) {
     if (currentStatus.status === "운항통제") return currentStatus.reason || "운항통제";
     if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
     return "";
   }
-  if (currentStatus.status === "운항 중") return "";
 
-  const targetStatus = currentStatus.status;
-  const actionLabel = targetStatus === "운항통제" ? "통제" : "비운항";
-  const reason = currentStatus.reason || targetStatus;
+  const allEntries = matchedRows.map((row, idx) => ({ row, idx, st: getApiStatus(row) }));
+  const nonNormalEntries = allEntries.filter(item => item.st.status !== "운항 중");
+  const normalEntries = allEntries.filter(item => item.st.status === "운항 중");
 
-  const targetEntries = matchedRows
-    .map((row, idx) => ({ row, idx, st: getApiStatus(row) }))
-    .filter(item => item.st.status === targetStatus);
+  // 전 항차 정상운항이면 비고란 비움
+  if (!nonNormalEntries.length) return "";
 
-  const targetCount = targetEntries.length;
-  const isAllTarget =
+  const controlEntries = nonNormalEntries.filter(item => item.st.status === "운항통제");
+  const stoppedEntries = nonNormalEntries.filter(item => item.st.status === "비운항");
+
+  const isAllSameNonNormal =
     matchedRows.length > 0 &&
-    (targetCount === matchedRows.length || (effectiveTrips > 0 && targetCount >= effectiveTrips));
+    !normalEntries.length &&
+    (
+      (controlEntries.length && !stoppedEntries.length && (controlEntries.length === matchedRows.length || (effectiveTrips > 0 && controlEntries.length >= effectiveTrips))) ||
+      (stoppedEntries.length && !controlEntries.length && (stoppedEntries.length === matchedRows.length || (effectiveTrips > 0 && stoppedEntries.length >= effectiveTrips)))
+    );
 
-  if (isAllTarget) return `전항차 ${actionLabel}-${reason}`;
-
-  const tripNos = Array.from(
-    new Set(
-      targetEntries.map(({ row, idx }) => {
-        const n = Number(row?.nvg_tme ?? row?.trip_no ?? idx + 1);
-        return Number.isFinite(n) && n > 0 ? n : idx + 1;
-      })
-    )
-  ).sort((a, b) => a - b);
-
-  const firstRow = targetEntries[0]?.row || currentRow || {};
-  const timeStr = formatSailTime(firstRow);
-  const portStr = formatDeparturePort(firstRow);
-  const isMulti = tripNos.length > 1;
-  const tripLabel = tripNos.length ? `${tripNos.join(",")}항차` : "1항차";
-
-  if (timeStr && portStr) {
-    const timePart = isMulti ? `${timeStr}~` : timeStr;
-    return `${tripLabel}(${timePart} ${portStr})${actionLabel}-${reason}`;
+  if (isAllSameNonNormal) {
+    const targetStatus = controlEntries.length ? "운항통제" : "비운항";
+    const actionLabel = targetStatus === "운항통제" ? "통제" : "비운항";
+    const reason = (controlEntries[0] || stoppedEntries[0])?.st.reason || targetStatus;
+    return `전항차 ${actionLabel}-${reason}`;
   }
-  if (timeStr) {
-    const timePart = isMulti ? `${timeStr}~` : timeStr;
-    return `${tripLabel}(${timePart})${actionLabel}-${reason}`;
+
+  // 1줄: 통제/비운항, 2줄: 정상운항
+  const lines = [];
+  if (controlEntries.length) {
+    lines.push(formatEntryLine(controlEntries, "통제", controlEntries[0].st.reason || "운항통제", false));
   }
-  if (portStr) {
-    return `${tripLabel}(${portStr})${actionLabel}-${reason}`;
+  if (stoppedEntries.length) {
+    lines.push(formatEntryLine(stoppedEntries, "비운항", stoppedEntries[0].st.reason || "비운항", false));
   }
-  return `${tripLabel}${actionLabel}-${reason}`;
+  if (normalEntries.length) {
+    lines.push(formatEntryLine(normalEntries, "", "", true));
+  }
+
+  return lines.join("\n");
 }
 
 function buildShipStatus(ship, rows, dateStr) {
@@ -697,7 +737,6 @@ function extractAreaWarnings(weather) {
     getRowTmFcDigits(b).localeCompare(getRowTmFcDigits(a))
   );
 
-  // 현재 현황 스냅샷(getPwnStatus)이 있으면 그것만 기준 텍스트로 사용 (과거 3일치 경보 혼입 방지)
   const hasStatusSnapshot = sortedStatusRows.some(row => Boolean(row.current_status || row.raw?.t6));
   const textRowsForCurrent = hasStatusSnapshot ? sortedStatusRows : sortedMessageRows;
 
@@ -733,7 +772,6 @@ function extractAreaWarnings(weather) {
         const level = getWarningLevel(line);
         if (!level) continue;
 
-        // 이미 더 최신 tmFc에서 등급을 잡았으면 과거 등급(예: 해제된 경보)은 무시
         if (target.latestActiveTmFc && rowTmFc < target.latestActiveTmFc) continue;
 
         if (!target.latestActiveTmFc || rowTmFc > target.latestActiveTmFc) {
@@ -754,7 +792,6 @@ function extractAreaWarnings(weather) {
     }
   }
 
-  // 예비특보는 최신 스냅샷 + 메시지에서 확인
   for (const row of [...sortedStatusRows, ...sortedMessageRows]) {
     const preliminaryLines = splitWeatherLines(row.preliminary_status || row.raw?.t7 || "");
     for (const area of WEATHER_AREA_LIST) {
@@ -784,13 +821,11 @@ function extractAreaWarnings(weather) {
 
     if (histState.hasHistory) {
       if (histState.isReleased) {
-        // 이력상 해제 이후 더 최신 스냅샷에 다시 발효된 경우만 살림
         if (!(target.currentDetails.length && target.latestActiveTmFc > histState.latestTmFc)) {
           target.currentDetails = [];
           target.preliminaryDetails = [];
         }
       } else if (latestHistory) {
-        // 최신 이력이 발효 중(예: 경보→주의보 변경)이면 무조건 이력의 등급과 시간을 최우선 적용
         target.currentDetails = [{
           type: latestHistory.type,
           text: `${latestHistory.type} : ${area.name}`,
