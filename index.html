@@ -136,9 +136,7 @@ html,body{
 .control-row .status-pill{background:var(--red)}
 .stopped-row .status-pill{background:var(--green)}
 .status-lines{min-width:0;flex:1 1 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:clamp(16.5px,1.46vw,22.5px);font-weight:800;overflow:hidden}
-.status-lines.two-line{gap:0;line-height:1.08}
 .status-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status-lines.two-line .status-line{white-space:normal;word-break:keep-all;line-height:1.08}
 .status-muted{color:var(--muted);font-weight:700}
 .footer{
   position:relative;height:var(--footer-h);display:flex;align-items:center;gap:12px;padding:0 16px;
@@ -395,52 +393,16 @@ function formatShipNameHtml(raw){
 }
 function renderStatusCell(status,reason){
   const text=String(reason||"").trim();
-  const rawLines=text?text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean):[];
-  const isTwoLine=rawLines.length>=2||(rawLines.length===1&&rawLines[0].length>=28);
-  const linesClass=isTwoLine?"status-lines two-line":"status-lines";
-
-  const linesHtml=rawLines.length
-    ?rawLines.slice(0,2).map(line=>`<span class="status-line">${escapeHtml(line)}</span>`).join("")
-    :'<span class="status-line status-muted">-</span>';
-
   if(status==="운항통제"){
-    return `<div class="status-cell"><span class="status-pill">운항통제</span><div class="${linesClass}">${rawLines.length?linesHtml:'<span class="status-line">운항통제</span>'}</div></div>`;
+    return `<div class="status-cell"><span class="status-pill">운항통제</span><div class="status-lines"><span class="status-line">${escapeHtml(text||"운항통제")}</span></div></div>`;
   }
   if(status==="비운항"){
-    return `<div class="status-cell"><span class="status-pill">비운항</span><div class="${linesClass}">${rawLines.length?linesHtml:'<span class="status-line">비운항</span>'}</div></div>`;
+    return `<div class="status-cell"><span class="status-pill">비운항</span><div class="status-lines"><span class="status-line">${escapeHtml(text||"비운항")}</span></div></div>`;
   }
-  if(!rawLines.length){
+  if(!text){
     return `<div class="status-cell"><div class="status-lines"><span class="status-line status-muted">-</span></div></div>`;
   }
-  return `<div class="status-cell"><div class="${linesClass}">${linesHtml}</div></div>`;
-}
-
-function fitReasonFontSizes(){
-  const cells=document.querySelectorAll(".ship-table tbody td:last-child .status-lines");
-  cells.forEach(linesEl=>{
-    linesEl.style.fontSize="";
-    const cell=linesEl.closest("td");
-    if(!cell)return;
-
-    const pill=cell.querySelector(".status-pill");
-    const pillW=pill?pill.offsetWidth+7:0;
-    const availW=Math.max(40,cell.clientWidth-18-pillW);
-    const availH=Math.max(20,cell.clientHeight-4);
-
-    let size=parseFloat(getComputedStyle(linesEl).fontSize)||18;
-    const minSize=11.5;
-
-    const overflows=()=>
-      linesEl.scrollHeight>availH+1||
-      Array.from(linesEl.querySelectorAll(".status-line")).some(line=>line.scrollWidth>availW+1);
-
-    let guard=0;
-    while(overflows()&&size>minSize&&guard<24){
-      size=Math.max(minSize,size-0.8);
-      linesEl.style.fontSize=`${size.toFixed(1)}px`;
-      guard++;
-    }
-  });
+  return `<div class="status-cell"><div class="status-lines"><span class="status-line">${escapeHtml(text)}</span></div></div>`;
 }
 
 function fitRowHeightToViewport(){
@@ -470,7 +432,6 @@ function fitRowHeightToViewport(){
 
   const clamped=Math.max(34,minAllowedRowH);
   document.documentElement.style.setProperty("--row-h",`${clamped}px`);
-  requestAnimationFrame(fitReasonFontSizes);
 }
 
 function sortCompanyShips(company,ships){
