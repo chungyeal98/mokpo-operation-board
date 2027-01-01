@@ -400,6 +400,50 @@ async function fetchShipBoard(env, requestUrl) {
   return result;
 }
 
+async function fetchReportBoard(env, requestUrl) {
+  const board = await fetchShipBoard(env, requestUrl);
+  const schedule = await fetchAllKompasRows(env, requestUrl);
+  const ships = FLEET.map(ship => {
+    const base = buildShipStatus(ship, schedule.rows, schedule.date);
+    const trips = schedule.rows
+      .filter(row => matchesFleetShip(ship, row))
+      .sort(compareScheduleRows)
+      .map((row, idx) => {
+        const st = getApiStatus(row);
+        return {
+          trip_no: Number(row?.nvg_tme ?? row?.trip_no) || idx + 1,
+          time: formatSailTime(row),
+          origin: String(row?.oport_nm || row?.oportNm || "").replace(/출항$/g, "").trim(),
+          destination: String(row?.dppt_nm || row?.arv_port_nm || row?.destination || "").trim(),
+          route: getApiRoute(row),
+          status: st.status,
+          reason: st.reason
+        };
+      });
+    return { ...base, trips };
+  });
+
+  const tripStats = ships.reduce((acc, s) => {
+    for (const t of s.trips || []) {
+      acc.total += 1;
+      if (t.status === "운항통제") acc.control += 1;
+      else if (t.status === "비운항") acc.stopped += 1;
+      else acc.normal += 1;
+    }
+    return acc;
+  }, { total: 0, control: 0, stopped: 0, normal: 0 });
+
+  return {
+    success: true,
+    version: WORKER_VERSION,
+    date: board.date,
+    updated_at: board.updated_at,
+    total_count: ships.length,
+    trip_stats: tripStats,
+    ships
+  };
+}
+
 function normalizeWeatherText(value) {
   return String(value || "")
     .replace(/&nbsp;/gi, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/gi, " ")
@@ -414,7 +458,7 @@ function formatKmaDateTime(value) {
   m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
   if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
   m = raw.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T](\d{1,2}):(\d{2})/);
-  if (m) return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
+  if (m) return `${m[1]}.${String(m[2]).padStart(2,"0")}.${String(m[3]).padStart(2,"0")} ${m[4]}:${m[5]}`;
   return "";
 }
 
@@ -774,6 +818,9 @@ export default {
       if (url.pathname === "/api/ships" || url.pathname.endsWith("/ships")) {
         return json(await fetchShipBoard(env, url));
       }
+      if (url.pathname === "/api/report" || url.pathname.endsWith("/report")) {
+        return json(await fetchReportBoard(env, url));
+      }
       if (
         url.pathname === "/api/weather" ||
         url.pathname === "/api/weather/areas" ||
@@ -785,6 +832,9 @@ export default {
           success: true, version: WORKER_VERSION, updated_at: weather.updated_at,
           cache_ttl_ms: WEATHER_CACHE_TTL_MS, areas: extractAreaWarnings(weather)
         });
+      }
+      if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+        return env.ASSETS.fetch(request);
       }
       return json({ success: false, error: "Not Found" }, 404);
     } catch (error) {
