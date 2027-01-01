@@ -10,7 +10,7 @@ const KMA_HISTORY_API_URL =
 const KMA_MSG_API_URL =
   "https://apis.data.go.kr/1360000/WthrWrnInfoService/getWthrWrnMsg";
 
-const WORKER_VERSION = "2027-01-02-two-line-compact-reason";
+const WORKER_VERSION = "2027-01-02-control-history-only";
 const SHIP_CACHE_TTL_MS = 5 * 60 * 1000;
 const WEATHER_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -322,7 +322,7 @@ function compressTripNumbers(tripNos) {
   return `${ranges.join(",")}항차`;
 }
 
-function formatEntryLine(entries, actionLabel, reason, isNormal = false) {
+function formatEntryLine(entries, actionLabel, reason) {
   if (!entries.length) return "";
   const tripNos = entries.map(({ row, idx }) => {
     const n = Number(row?.nvg_tme ?? row?.trip_no ?? idx + 1);
@@ -345,32 +345,39 @@ function formatEntryLine(entries, actionLabel, reason, isNormal = false) {
     prefix = `${tripLabel}(${portStr})`;
   }
 
-  return isNormal ? `${prefix} 정상운항` : `${prefix}${actionLabel}-${reason}`;
+  return `${prefix}${actionLabel}-${reason}`;
 }
 
-function buildCompactReason(ship, matchedRows, currentRow, currentStatus, effectiveTrips) {
+function buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips, today, nowMinutes) {
   if (RESERVE_SHIPS.has(ship.name)) {
     if (currentStatus.status === "운항통제") return currentStatus.reason || "운항통제";
     if (currentStatus.status === "비운항") return currentStatus.reason || "비운항";
     return "";
   }
 
-  const allEntries = matchedRows.map((row, idx) => ({ row, idx, st: getApiStatus(row) }));
-  const nonNormalEntries = allEntries.filter(item => item.st.status !== "운항 중");
-  const normalEntries = allEntries.filter(item => item.st.status === "운항 중");
+  const eligibleRows = matchedRows.filter(row => {
+    const rowDate = String(row.rlvt_ymd || today);
+    if (rowDate < today) return true;
+    if (rowDate > today) return false;
+    const rowMinutes = getScheduleMinutes(row);
+    return rowMinutes === null || rowMinutes <= nowMinutes;
+  });
 
-  // 전 항차 정상운항이면 비고란 비움
+  const sourceRows = eligibleRows.length ? eligibleRows : matchedRows;
+  const allEntries = sourceRows.map((row, idx) => ({ row, idx, st: getApiStatus(row) }));
+  const nonNormalEntries = allEntries.filter(item => item.st.status !== "운항 중");
+
+  // 통제/비운항 이력이 없으면 비고란 비움
   if (!nonNormalEntries.length) return "";
 
   const controlEntries = nonNormalEntries.filter(item => item.st.status === "운항통제");
   const stoppedEntries = nonNormalEntries.filter(item => item.st.status === "비운항");
 
   const isAllSameNonNormal =
-    matchedRows.length > 0 &&
-    !normalEntries.length &&
+    sourceRows.length > 0 &&
     (
-      (controlEntries.length && !stoppedEntries.length && (controlEntries.length === matchedRows.length || (effectiveTrips > 0 && controlEntries.length >= effectiveTrips))) ||
-      (stoppedEntries.length && !controlEntries.length && (stoppedEntries.length === matchedRows.length || (effectiveTrips > 0 && stoppedEntries.length >= effectiveTrips)))
+      (controlEntries.length && !stoppedEntries.length && (controlEntries.length === sourceRows.length || (effectiveTrips > 0 && controlEntries.length >= effectiveTrips))) ||
+      (stoppedEntries.length && !controlEntries.length && (stoppedEntries.length === sourceRows.length || (effectiveTrips > 0 && stoppedEntries.length >= effectiveTrips)))
     );
 
   if (isAllSameNonNormal) {
@@ -380,16 +387,12 @@ function buildCompactReason(ship, matchedRows, currentRow, currentStatus, effect
     return `전항차 ${actionLabel}-${reason}`;
   }
 
-  // 1줄: 통제/비운항, 2줄: 정상운항
   const lines = [];
   if (controlEntries.length) {
-    lines.push(formatEntryLine(controlEntries, "통제", controlEntries[0].st.reason || "운항통제", false));
+    lines.push(formatEntryLine(controlEntries, "통제", controlEntries[0].st.reason || "운항통제"));
   }
   if (stoppedEntries.length) {
-    lines.push(formatEntryLine(stoppedEntries, "비운항", stoppedEntries[0].st.reason || "비운항", false));
-  }
-  if (normalEntries.length) {
-    lines.push(formatEntryLine(normalEntries, "", "", true));
+    lines.push(formatEntryLine(stoppedEntries, "비운항", stoppedEntries[0].st.reason || "비운항"));
   }
 
   return lines.join("\n");
@@ -423,7 +426,7 @@ function buildShipStatus(ship, rows, dateStr) {
 
   const currentRow = matchedRows[currentIndex];
   const currentStatus = getApiStatus(currentRow);
-  const finalReason = buildCompactReason(ship, matchedRows, currentRow, currentStatus, effectiveTrips);
+  const finalReason = buildCompactReason(ship, matchedRows, currentStatus, effectiveTrips, today, nowMinutes);
   return { ...baseSpec, route, status: currentStatus.status, reason: finalReason, schedule_count: effectiveTrips };
 }
 
