@@ -7,7 +7,6 @@
 <style>
   :root{
     --navy:#0c2d5c;
-    --navy-soft:#e8f0f8;
     --line:#8fb2d4;
     --line-light:#d5e2ee;
     --bg:#eef4f9;
@@ -39,7 +38,6 @@
     display:grid; grid-template-rows:auto auto 1fr;
   }
 
-  /* 상단 네이비 헤더 */
   .top{
     background:linear-gradient(90deg, #09244b 0%, #123b73 100%);
     color:#fff; padding:9px 14px;
@@ -54,7 +52,6 @@
   .lg.stop{background:var(--green)}
   .lg.ok{background:var(--slate)}
 
-  /* 기상특보 요약 바 */
   .weather-bar{
     background:#e8f1f9; border-bottom:1px solid var(--line);
     padding:5px 12px; font-size:11px; font-weight:700; color:#183454;
@@ -66,7 +63,6 @@
   }
   .w-pill.warn{border-color:#e39aa3; color:var(--red); font-weight:800}
 
-  /* 3열 해역 그리드 */
   .grid{
     padding:8px;
     display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));
@@ -96,7 +92,6 @@
   }
   .ship-cell-trips{padding:3.5px 5px; vertical-align:middle}
 
-  /* 항차 칩: 흰/연회색 바탕 + 오른쪽 상태 뱃지만 포인트 */
   .trips{
     display:grid;
     grid-template-columns:repeat(2, minmax(0, 1fr));
@@ -162,14 +157,22 @@
 </section>
 
 <script>
-const ZONES = [
-  "서해남부북쪽안쪽먼바다",
-  "서해남부남쪽안쪽먼바다",
-  "남해서부서쪽먼바다",
-  "전남북부서해앞바다",
-  "전남남부서해앞바다",
-  "전남중부서해앞바다"
+const ZONE_CARDS = [
+  { id: "west_north_far", title: "서해남부북쪽안쪽먼바다" },
+  { id: "west_south_far", title: "서해남부남쪽안쪽먼바다" },
+  { id: "south_west_far", title: "남해서부서쪽먼바다" },
+  { id: "north_near", title: "전남북부서해앞바다" },
+  { id: "mid_near_a", title: "전남중부서해앞바다" },
+  { id: "mid_near_b", title: "전남중부서해앞바다" }
 ];
+
+const FIXED_MID_NEAR_A_SHIPS = new Set([
+  "천사1", "천사1호",
+  "천사3", "천사3호",
+  "퍼스트엔젤",
+  "우도랜드1호", "우도랜드",
+  "엔젤호", "엔젤"
+]);
 
 let mode = "all";
 let reportShips = [];
@@ -181,6 +184,10 @@ function escapeHtml(v){
   }[c]));
 }
 
+function normName(v){
+  return String(v || "").replace(/\s+/g, "").replace(/호$/, "");
+}
+
 function setMode(next){
   mode = next;
   document.getElementById("btnAll").classList.toggle("active", mode === "all");
@@ -188,13 +195,17 @@ function setMode(next){
   render();
 }
 
-function guessZone(route){
-  const r = String(route || "");
-  if (r.includes("홍도") || r.includes("우이") || r.includes("흑산") || r.includes("안마")) return "서해남부북쪽안쪽먼바다";
-  if (r.includes("가거") || r.includes("율목")) return "서해남부남쪽안쪽먼바다";
-  if (r.includes("제주")) return "남해서부서쪽먼바다";
-  if (r.includes("낙월") || r.includes("송이")) return "전남북부서해앞바다";
-  return "전남중부서해앞바다";
+function resolveZoneCardId(ship){
+  const n = normName(ship?.name);
+  if (FIXED_MID_NEAR_A_SHIPS.has(ship?.name) || FIXED_MID_NEAR_A_SHIPS.has(n)) {
+    return "mid_near_a";
+  }
+  const r = String(ship?.route || "");
+  if (r.includes("홍도") || r.includes("우이") || r.includes("흑산") || r.includes("안마")) return "west_north_far";
+  if (r.includes("가거") || r.includes("율목")) return "west_south_far";
+  if (r.includes("제주")) return "south_west_far";
+  if (r.includes("낙월") || r.includes("송이")) return "north_near";
+  return "mid_near_b";
 }
 
 function renderWeather(){
@@ -212,7 +223,7 @@ function renderWeather(){
 
 function render(){
   const grid = document.getElementById("zoneGrid");
-  const byZone = Object.fromEntries(ZONES.map(z => [z, []]));
+  const byCard = Object.fromEntries(ZONE_CARDS.map(c => [c.id, []]));
 
   for (const ship of reportShips){
     const trips = Array.isArray(ship.trips) ? ship.trips : [];
@@ -221,11 +232,11 @@ function render(){
       : trips.filter(t => t.status === "운항통제" || t.status === "비운항");
 
     if (mode === "abnormal" && !filteredTrips.length && ship.status === "운항 중") continue;
-    byZone[guessZone(ship.route)].push({ ...ship, visibleTrips: filteredTrips });
+    byCard[resolveZoneCardId(ship)].push({ ...ship, visibleTrips: filteredTrips });
   }
 
-  grid.innerHTML = ZONES.map(zone => {
-    const ships = byZone[zone];
+  grid.innerHTML = ZONE_CARDS.map(card => {
+    const ships = byCard[card.id];
     let bodyHtml = `<div class="empty-note">표시할 선박 없음</div>`;
 
     if (ships.length){
@@ -267,7 +278,7 @@ function render(){
     return `
       <section class="zone">
         <div class="zone-head">
-          <span>${escapeHtml(zone)}</span>
+          <span>${escapeHtml(card.title)}</span>
           <span class="zone-count">${ships.length}척</span>
         </div>
         ${bodyHtml}
